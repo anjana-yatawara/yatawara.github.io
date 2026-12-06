@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#ffffff">
+
+  <title>What Do Large Language Models Add to Statistical Forecasts? — Anjana Yatawara</title>
+  <meta name="description" content="An experiment in volatility forecasting. Ten language models read twenty S&amp;P 500 variance forecasts from ten volatility models, with the names shown, hidden and shuffled. An interactive article.">
+  <meta name="author" content="Anjana Yatawara">
+  <link rel="canonical" href="https://www.yatawara.com/talks/llm-volatility.html">
+
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Anjana Yatawara">
+  <meta property="og:url" content="https://www.yatawara.com/talks/llm-volatility.html">
+  <meta property="og:title" content="What Do Large Language Models Add to Statistical Forecasts?">
+  <meta property="og:description" content="An experiment in volatility forecasting: ten language models read the forecasts of ten volatility models, with the names shown, hidden and shuffled.">
+  <meta property="og:image" content="https://www.yatawara.com/assets/img/og.png">
+  <meta property="og:image:alt" content="Anjana Yatawara — yatawara.com">
+  <meta property="article:author" content="Anjana Yatawara">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="What Do Large Language Models Add to Statistical Forecasts?">
+  <meta name="twitter:description" content="An experiment in volatility forecasting, as an interactive article.">
+  <meta name="twitter:image" content="https://www.yatawara.com/assets/img/og.png">
+
+  <link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="/assets/img/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="icon" href="/assets/img/favicon-16.png" sizes="16x16" type="image/png">
+  <link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png">
+
+  <!-- fonts: the same two requests as every other page of the site (they must not be merged) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css?family=Google+Sans+Text:400,500,700|Google+Sans:400,500,700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Google+Sans+Code:wght@400;500&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="/assets/css/core.css?v10">
+  <link rel="stylesheet" href="/assets/css/components.css?v10">
+  <!-- This page only: the equations (KaTeX) and the interactive figures. -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css" crossorigin="anonymous">
+  <link rel="stylesheet" href="/talks/llm-volatility.css?v1">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="wrap-wide">
+      <a class="brand" href="/index.html" aria-label="Anjana Yatawara — home">
+        <span class="name"><b>Anjana</b> <span>Yatawara</span></span>
+      </a>
+
+      <nav class="nav" id="mobileMenu" aria-label="Primary">
+        <a class="nav-link" href="/research.html">Research</a>
+        <a class="nav-link" href="/publications.html">Publications</a>
+        <a class="nav-link" href="/teaching.html">Teaching</a>
+        <a class="nav-link" href="/leadership.html">Leadership</a>
+        <a class="nav-link" href="/games/index.html">Games</a>
+        <a class="nav-link" href="/cv.html">CV</a>
+      </nav>
+
+      <div class="header-actions">
+        <button class="icon-btn nav-toggle" aria-label="Open menu" aria-expanded="false" aria-controls="mobileMenu">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+
+  <div class="lv-progress" aria-hidden="true"><span id="lvProgress"></span></div>
+
+  <main id="main">
+    <article aria-labelledby="post-title" class="lv">
+
+      <div class="wrap-prose">
+        <header class="post-header">
+          <nav aria-label="Breadcrumb">
+            <ol class="breadcrumb">
+              <li><a href="/index.html">Home</a></li>
+              <li><a href="/research.html">Research</a></li>
+              <li><a href="/talks.html">Talks</a></li>
+              <li><span aria-current="page">Language models and volatility forecasts</span></li>
+            </ol>
+          </nav>
+
+          <h1 id="post-title">What Do Large Language Models Add to Statistical Forecasts?</h1>
+          <p class="lead">An Experiment in Volatility Forecasting</p>
+
+          <div class="post-byline">
+            <span>Anjana Yatawara</span>
+            <span class="sep" aria-hidden="true">·</span>
+            <time datetime="2026-12">December 2026</time>
+            <span class="sep" aria-hidden="true">·</span>
+            <span>15 min read, with interactive figures</span>
+            <div class="tags">
+              <span class="tag blue">Research talk</span>
+              <span class="tag">Working paper</span>
+            </div>
+          </div>
+        </header>
+      </div>
+
+      <section class="section-sm section-alt" aria-labelledby="abstract-title">
+        <div class="wrap lv-top">
+          <div class="lv-abstract">
+            <h2 class="eyebrow" id="abstract-title">Abstract</h2>
+            <p>A volatility model has a few parameters, each with a meaning. A large language model has billions of weights, none with a meaning of its own. I ask what the second kind adds when it reads the forecasts of the first. Ten language models read twenty S&amp;P 500 variance forecasts from ten volatility models estimated with normal and Student-t errors. They choose the Student-t forecasts 85.2% of the time when the names are shown and 51.3% when hidden. Their forecasts are no better than a simple regression and do not improve a small neural network one day ahead.</p>
+          </div>
+          <ul class="lv-tiles" aria-label="Four numbers from the experiment">
+            <li><span class="lv-tile-num" style="--c:#1a73e8">85.2%</span><span class="lv-tile-lab">of the time the language models chose the Student-t forecasts when the names were shown</span></li>
+            <li><span class="lv-tile-num" style="--c:#e8710a">51.3%</span><span class="lv-tile-lab">when the names were hidden, close to a coin toss</span></li>
+            <li><span class="lv-tile-num" style="--c:#0097a7">eight of ten</span><span class="lv-tile-lab">volatility models for which the normal forecast was the more accurate one day ahead</span></li>
+            <li><span class="lv-tile-num" style="--c:#9334e6">0.180 <span class="lv-arrow">→</span> 0.186</span><span class="lv-tile-lab">QLIKE loss of the neural network one day ahead, without and with the answers of the language models</span></li>
+          </ul>
+        </div>
+      </section>
+
+      <section class="section-sm">
+        <div class="wrap">
+          <nav class="chips lv-toc" aria-label="Sections of the article"><a class="chip" href="#sec-intro">Introduction</a><a class="chip" href="#sec-experiment">The experiment</a><a class="chip" href="#sec-results">Results and discussion</a><a class="chip" href="#sec-conclusion">Conclusion</a><a class="chip" href="#references">References</a></nav>
+          <div class="prose lv-article">
+<h2 id="sec-intro"><span class="lv-secnum">1</span> Introduction</h2>
+<p>A model connects what we can observe to what we want to know. It can be a few equations with a few parameters to be estimated, where each parameter has a meaning. It can also be a black box: we see what goes in and what comes out, but not why. <a class="lv-cite" href="#ref-breiman2001statistical">Breiman (2001)</a> described these as the two cultures of statistical modeling. The first writes down how the data are generated. The second looks only for a rule that predicts well.</p>
+<p>Volatility models are of the first kind. In the ARCH model of <a class="lv-cite" href="#ref-engle1982autoregressive">Engle (1982)</a>, the variance of tomorrow’s return is a weighted average of past squared returns, and the weights are parameters to be estimated. The model captures one feature of returns: when volatility is high, it is likely to remain high. The models that followed added other features. Market declines forecast higher volatility than market increases. Returns have fat tails. The long-run level of volatility itself moves slowly.</p>
+<figure class="lv-fig " id="fig-garch"><div class="lv-fig-head"><p class="lv-kicker">Try it · simulated data</p><p class="lv-fig-title">A model of the first kind: GARCH(1,1)</p><p class="lv-fig-sub">Three parameters, each with a meaning. Move them and watch what the model says about returns.</p></div><div class="lv-mount" data-widget="garch"><p class="lv-wait">This part is interactive and needs JavaScript.</p></div><figcaption>Simulated returns from <span class="lv-eq">σ²<sub>t</sub> = ω + α ε²<sub>t−1</sub> + β σ²<sub>t−1</sub></span>, with normal or Student-t errors. This is an illustration with simulated data. It is not part of the experiment.</figcaption></figure>
+<p>A large language model is of the second kind. It is also fitted to data, and it also makes a forecast: the next word (<a class="lv-cite" href="#ref-ji2025overview">Ji et al., 2026</a>). But it has billions of weights, and no single weight has a meaning (<a class="lv-cite" href="#ref-su2025large">Su, 2026</a>). It was fitted to text, not to returns, and nobody built it to forecast volatility. We use it by writing to it in plain language.</p>
+<figure class="lv-fig " id="fig-scale"><div class="lv-fig-head"><p class="lv-kicker">Two kinds of model</p><p class="lv-fig-title">A few parameters, or billions of weights</p></div><div class="lv-mount" data-widget="scale"><p class="lv-wait">This part is interactive and needs JavaScript.</p></div><figcaption>The variance equation of GARCH(1,1) has three parameters. The ten language models of the experiment have between 7 and 30 billion parameters (Table 2). The axis is in powers of ten.</figcaption></figure>
+<p>Language models have nevertheless been tried as forecasters of time series, with mixed results (<a class="lv-cite" href="#ref-gruver2023large">Gruver et al., 2023</a>; <a class="lv-cite" href="#ref-tan2024language">Tan et al., 2024</a>). Their answers can depend on the names in the prompt and on outcomes remembered from training (<a class="lv-cite" href="#ref-glasserman2023assessing">Glasserman and Lin, 2024</a>; <a class="lv-cite" href="#ref-lopezlira2025memorization">Lopez-Lira et al., 2025</a>). Hiding or shuffling the names is a way to measure what the names contribute (<a class="lv-cite" href="#ref-ma2026variable">Ma et al., 2026</a>; <a class="lv-cite" href="#ref-liu2025robustness">Liu et al., 2025</a>; <a class="lv-cite" href="#ref-sheem2026beyond">Sheem et al., 2026</a>).</p>
+<p>As a statistician, I was curious about a simple case. What happens when a model of the second kind reads the forecasts of models of the first kind? Can it be used as a forecaster? This paper reports a simple experiment that I ran to find out.</p>
+<p>Each day, ten volatility models forecast the variance of S&amp;P 500 returns for the next day, each with normal and with Student-t errors, which gave twenty forecasts. A language model read them together with forty market variables. It gave its own forecast for the next day, week and month, and said which set of forecasts it trusted more, the normal or the Student-t. Ten language models did this for each of 1,859 trading days.</p>
+<p>More questions came up along the way. Does a language model use the numbers, or the names of the models? To see this, each prompt was sent with the names shown, hidden and shuffled. Does the answer depend on how the prompt is written? I tried thirteen other versions on a sample of the days. And can an older black box, a small neural network, make use of what the language models say?</p>
+<p>The answers turned out to be clear. As forecasters, the language models were no better than a simple regression on past realized variance. Their choice followed the name: with the names shown they chose the Student-t forecasts 85.2% of the time, and with the names hidden 51.3%, close to a coin toss. Yet for eight of the ten volatility models the normal forecasts were the more accurate. Another wording of the prompt changed the numbers that a single language model wrote, but not this choice. And the neural network did not forecast tomorrow’s variance better with the answers of the language models than without them.</p>
+<h2 id="sec-experiment"><span class="lv-secnum">2</span> The experiment</h2>
+<h3 id="sec-2-1"><span class="lv-secnum">2.1</span> The data and the ten volatility models</h3>
+<p>The asset is the SPDR S&amp;P 500 ETF, a fund that tracks the S&amp;P 500 index. Its realized variance on a day is the sum of the squared five-minute returns of the trading session. The target is the average realized variance over the next 1, 5 and 22 trading days. Every forecast is made at the close and uses only what is known by then. There are 1,859 forecast days from January 2019 to May 2026. The forecasts are compared on the last 1,102 days, from January 2022, because the neural network below is first fitted on the three years before.</p>
+<p>I wanted volatility models that differ from each other. GARCH(1,1) is “the simplest and most robust of the family of volatility models” (<a class="lv-cite" href="#ref-engle2001garch">Engle, 2001</a>, p. 166), and it is the starting point. Each of the other nine was built for something that GARCH leaves out, such as the asymmetric effect of market declines, long memory, fat tails or the information in intraday data (<a href="#tab-models">Table 1</a>). The tenth is my own model, the E-MF2-EGARCH (<a class="lv-cite" href="#ref-yatawara2026mf2egarch">Yatawara and Samaranayake, 2026</a>), which combines an asymmetric short-term component with a long-term component. Selecting a model in <a href="#tab-models">Table 1</a> shows its equation.</p>
+<figure class="lv-fig " id="tab-models"><div class="lv-fig-head"><p class="lv-kicker">Table 1</p><p class="lv-fig-title">The ten volatility models</p><p class="lv-fig-sub">Select a model to see what it adds and its equation.</p></div><div class="lv-mount" data-widget="models"><p class="lv-wait">This part is interactive and needs JavaScript.</p></div><figcaption><em>Notes.</em> Each model is estimated twice, with normal and with Student-t errors, on daily returns of the SPDR S&amp;P 500 ETF from January 2000 (Realized GARCH from January 2004, when the intraday data begin), and reestimated every fifth day. Select a model to see its equation.</figcaption></figure>
+<p>Each model is estimated by maximum likelihood on daily returns since January 2000, reestimated every fifth day, and estimated twice: with normal and with Student-t errors. Within a pair only the error distribution differs. This gives two sets of ten forecasts for tomorrow, a normal set and a Student-t set. The two sets give a language model a simple choice between two things that have names. It is also a fair question, because the volatility literature is undecided on it: a Student-t likelihood does not reliably improve variance forecasts (<a class="lv-cite" href="#ref-hansen2005forecast">Hansen and Lunde, 2005</a>; <a class="lv-cite" href="#ref-brownlees2011practical">Brownlees et al., 2011</a>).</p>
+<h3 id="sec-2-2"><span class="lv-secnum">2.2</span> The ten language models and the prompt</h3>
+<p>I also wanted language models that differ from each other. All ten have open weights. They run on one computer with no connection to the internet, so a model sees nothing but the prompt. They come from nine developers, were released between November 2025 and November 2026, and have between 7 and 30 billion parameters (<a href="#tab-llms">Table 2</a>). They were selected by a simple rule: the latest generation of each family, at most two per developer, and a size that runs on the study computer, which has one 16 GB graphics card. A language model normally draws each word from a probability distribution (<a class="lv-cite" href="#ref-su2025large">Su, 2026</a>). Here the randomness is switched off: the model always takes its most likely next word, so the same prompt returns the same answer.</p>
+<figure class="lv-fig " id="tab-llms"><div class="lv-fig-head"><p class="lv-kicker">Table 2</p><p class="lv-fig-title">The ten language models and the set of forecasts they chose</p><p class="lv-fig-sub">Select a column heading to sort.</p></div><div class="lv-mount" data-widget="llms"><p class="lv-wait">This part is interactive and needs JavaScript.</p></div><figcaption><em>Notes.</em> Parameters as stated by the developer. The last three columns give the share of the 1,859 forecast days on which the language model chose the Student-t set, after its preference for one answer letter is removed (<a href="#sec-experiment">Section 2</a>). With the names shuffled, the column gives the share for the set that carries the name Student-t; its numbers come from the normal fits. The last row gives the sum of the parameters and, for each day, the share of the ten language models that chose the Student-t set, averaged over the days. With the names shuffled some answers are unusable, so that entry is not exactly the mean of the ten rows.</figcaption></figure>
+<p><a href="#fig-day">Figure 1</a> shows one day of the experiment. The prompt is one page of plain text (see <a href="#fig-prompt">“The prompt, three ways” below</a>). It shows the twenty forecasts in a table with two columns, Set A and Set B, and then forty market variables known at the close, such as today’s realized volatility, returns, the VIX and interest rates. It names no date and no ticker. A coin decides each day which set is called A. The prompt asks for the realized volatility expected tomorrow, over the next week and over the next month, and for the set of forecasts that the model trusts more for tomorrow. The answer is three numbers and one letter.</p>
+<figure class="lv-fig lv-wide" id="fig-day"><div class="lv-fig-head"><p class="lv-kicker">Figure 1 · explore the data</p><p class="lv-fig-title">One day of the experiment</p><p class="lv-fig-sub">Choose any of the 1,859 forecast days and see what the ten language models were shown and what they answered.</p></div><div class="lv-mount" data-widget="day"><p class="lv-wait">This part is interactive and needs JavaScript.</p></div><figcaption>One day of the experiment. The forecasts are compared with the realized variance of the next 1, 5 and 22 days under the QLIKE loss, and with a log-HAR regression as the benchmark. In the explorer, all figures are annualized volatility in percent, as in the prompt. The choice is shown with the letters as written. An answer is unusable when it does not have the required form or a number is outside the range allowed.</figcaption></figure>
+<p>Each prompt is sent in three versions. With the <em>names shown</em>, the models, the variables and the two error distributions carry their real names. With the <em>names hidden</em>, the same numbers stand in the same places under neutral labels. With the <em>names shuffled</em>, the names stand on the wrong numbers, and the names normal and Student-t are exchanged. The numbers are the same in all three. Thus a difference between two answers is caused by the names alone. A language model may also prefer one letter whatever the content. I measure this preference on days where the two sets are exchanged, and remove it from the choice.</p>
+<figure class="lv-fig " id="fig-prompt"><div class="lv-fig-head"><p class="lv-kicker">Read it yourself</p><p class="lv-fig-title">The prompt, three ways</p><p class="lv-fig-sub">The prompt of the first forecast day, exactly as it was sent. Only the names change.</p></div><div class="lv-mount" data-widget="prompt"><p class="lv-wait">This part is interactive and needs JavaScript.</p></div><figcaption>The prompt of every other day has the same form with the numbers of that day. All volatility figures are annualized and in percent. The completely different prompt is the one of the first sample day, with the names shown.</figcaption></figure>
+<p>To see whether the answers depend on how the prompt is written, thirteen other versions were sent on a random sample of 184 days: four rewordings, the lines in another order, every volatility number halved and doubled, the two sets exchanged, other neutral labels, and one completely different prompt (see <a href="#fig-versions">“The other versions of the prompt” below</a>).</p>
+<h3 id="sec-2-3"><span class="lv-secnum">2.3</span> The neural network and the comparison</h3>
+<p>Before language models, the best-known black box in forecasting was the neural network. So the last question is whether the new black box helps the old one. I take a very simple network, with two hidden layers of 8 and 4 units, which reads the twenty forecasts and the forty variables and forecasts the realized variance. Then the same network is also given the answers of the ten language models: their forecasts, how these change when the names are hidden, and their choices. If the answers hold information that is not already in the forecasts and the variables, the second network should be the more accurate. The network is first fitted on 2019 to 2021 and fitted again each year on all earlier days. Single networks differ widely, so I average 1,000 networks that differ only in their random starting weights (see <a href="#fig-net">“The neural network” below</a>).</p>
+<figure class="lv-fig " id="fig-net"><div class="lv-fig-head"><p class="lv-kicker">The older black box</p><p class="lv-fig-title">The neural network</p><p class="lv-fig-sub">The same small network, without and with the answers of the language models.</p></div><div class="lv-mount" data-widget="net"><p class="lv-wait">This part is interactive and needs JavaScript.</p></div><figcaption>The network without the language models has 62 inputs: the logs of the twenty forecasts, the forty market variables, the mean difference between the logs of the Student-t and the normal forecasts, and a score of how unusual the variables of the day are compared with earlier days. The network with the language models has 102 inputs. For each language model it adds the log of its forecast with the names shown, the difference between the logs of its forecasts with the names shown and hidden, and its probability of choosing the Student-t set with the names shown and with the names hidden. When an answer is missing, the forecast is replaced by the mean of the other language models on that day, the difference is set to zero and the probability to one half. The network has two hidden layers of 8 and 4 units. Its target is the log of the realized variance over the horizon, and there is one network for each horizon. The inputs are standardized with the statistics of the training window. The loss is the squared error plus a penalty on the squared weights, and the penalty is chosen on a validation part of the training window. The first training window has 757 days. Each forecast is the average of 1,000 networks that differ only in their random starting weights, and the tests for the network include the variation across random starts.</figcaption></figure>
+<p>Volatility itself is not observed, so the forecasts are compared with realized variance. The loss is QLIKE, <i>y</i>/<i>f</i> − ln(<i>y</i>/<i>f</i>) − 1 for outcome <i>y</i> and forecast <i>f</i>, which ranks forecasts correctly even though realized variance is a noisy measure (<a class="lv-cite" href="#ref-patton2011volatility">Patton, 2011</a>). The benchmark is the log-HAR regression of <a class="lv-cite" href="#ref-corsi2009simple">Corsi (2009)</a>: the log of realized variance is regressed on the logs of its averages over the last day, week and month. Differences in mean loss are tested as in <a class="lv-cite" href="#ref-diebold1995comparing">Diebold and Mariano (1995)</a>.</p>
+<figure class="lv-fig " id="fig-qlike"><div class="lv-fig-head"><p class="lv-kicker">Try it</p><p class="lv-fig-title">The QLIKE loss</p><p class="lv-fig-sub">Move the forecast. A forecast that is too low costs more than one that is too high by the same factor.</p></div><div class="lv-mount" data-widget="qlike"><p class="lv-wait">This part is interactive and needs JavaScript.</p></div><figcaption>QLIKE is <i>y</i>/<i>f</i> − ln(<i>y</i>/<i>f</i>) − 1 for outcome <i>y</i> and forecast <i>f</i>. It is zero when the forecast equals the outcome, and it depends only on their ratio.</figcaption></figure>
+<h2 id="sec-results"><span class="lv-secnum">3</span> Results and discussion</h2>
+<p>I begin with the volatility models. One day ahead, none of the twenty forecasts is better than the log-HAR regression, and several do about as well (see <a href="#fig-horizons">“The volatility models at 1, 5 and 22 days” below</a>). This is no surprise: the regression uses the intraday data directly, and nine of the ten models see only daily returns. Within the pairs, the normal forecast is the more accurate for eight of the ten models. So the record favors the normal set.</p>
+<figure class="lv-fig " id="fig-horizons"><div class="lv-fig-head"><p class="lv-kicker">Normal against Student-t</p><p class="lv-fig-title">The volatility models at 1, 5 and 22 days</p><p class="lv-fig-sub">Mean QLIKE of each model with normal and with Student-t errors. Lower is better. The line is the log-HAR regression.</p></div><div class="lv-mount" data-widget="horizons"><p class="lv-wait">This part is interactive and needs JavaScript.</p></div><details class="lv-details"><summary>Show the numbers as a table</summary><div class="table-wrap"><table class="data lv-data">
+<thead>
+<tr><th scope="col"></th><th scope="col" colspan="3">Normal errors</th><th scope="col" colspan="3">Student-t errors</th></tr>
+<tr><th scope="col">Model</th><th scope="col">1 day</th><th scope="col">5 days</th><th scope="col">22 days</th><th scope="col">1 day</th><th scope="col">5 days</th><th scope="col">22 days</th></tr>
+</thead><tbody>
+<tr class="lv-panel"><th colspan="7" scope="colgroup"><em>Panel A. Level taken from the one-day forecasts</em></th></tr>
+<tr><th scope="row">GARCH</th><td>0.254<sup>†</sup></td><td>0.207<sup>†</sup></td><td>0.197</td><td>0.260<sup>†</sup></td><td>0.212<sup>†</sup></td><td>0.201</td></tr>
+<tr><th scope="row">GJR-GARCH</th><td>0.215</td><td>0.171</td><td>0.183</td><td>0.223</td><td>0.180</td><td>0.191</td></tr>
+<tr><th scope="row">EGARCH</th><td>0.215</td><td>0.173</td><td>0.177</td><td>0.226</td><td>0.182</td><td>0.182</td></tr>
+<tr><th scope="row">FIGARCH</th><td>0.260<sup>†</sup></td><td>0.212<sup>†</sup></td><td>0.216<sup>†</sup></td><td>0.265<sup>†</sup></td><td>0.212<sup>†</sup></td><td>0.216<sup>†</sup></td></tr>
+<tr><th scope="row">Component GARCH</th><td>0.256<sup>†</sup></td><td>0.214<sup>†</sup></td><td>0.219</td><td>0.257<sup>†</sup></td><td>0.214<sup>†</sup></td><td>0.217<sup>†</sup></td></tr>
+<tr><th scope="row">MF2-GARCH</th><td>0.208</td><td>0.172</td><td>0.197</td><td>0.211</td><td>0.173</td><td>0.202</td></tr>
+<tr><th scope="row">Score-driven EGARCH</th><td>0.240<sup>†</sup></td><td>0.191</td><td>0.198</td><td>0.229<sup>†</sup></td><td>0.182</td><td>0.184</td></tr>
+<tr><th scope="row">Markov-switching GARCH</th><td>0.252<sup>†</sup></td><td>0.206<sup>†</sup></td><td>0.200</td><td>0.252<sup>†</sup></td><td>0.207<sup>†</sup></td><td>0.209</td></tr>
+<tr><th scope="row">Realized GARCH</th><td>0.224<sup>†</sup></td><td>0.189<sup>†</sup></td><td>0.205<sup>†</sup></td><td>0.232<sup>†</sup></td><td>0.195<sup>†</sup></td><td>0.202<sup>†</sup></td></tr>
+<tr><th scope="row">E-MF2-EGARCH</th><td>0.221</td><td>0.187</td><td>0.208</td><td>0.226</td><td>0.191</td><td>0.208</td></tr>
+<tr class="lv-panel"><th colspan="7" scope="colgroup"><em>Panel B. Level set at each horizon</em></th></tr>
+<tr><th scope="row">GARCH</th><td></td><td>0.212<sup>†</sup></td><td>0.229<sup>†</sup></td><td></td><td>0.218<sup>†</sup></td><td>0.232<sup>†</sup></td></tr>
+<tr><th scope="row">GJR-GARCH</th><td></td><td>0.173</td><td>0.198</td><td></td><td>0.184</td><td>0.204</td></tr>
+<tr><th scope="row">EGARCH</th><td></td><td>0.179</td><td>0.205</td><td></td><td>0.190</td><td>0.210</td></tr>
+<tr><th scope="row">FIGARCH</th><td></td><td>0.219<sup>†</sup></td><td>0.257<sup>†</sup></td><td></td><td>0.218<sup>†</sup></td><td>0.253<sup>†</sup></td></tr>
+<tr><th scope="row">Component GARCH</th><td></td><td>0.221<sup>†</sup></td><td>0.257<sup>†</sup></td><td></td><td>0.221<sup>†</sup></td><td>0.254<sup>†</sup></td></tr>
+<tr><th scope="row">MF2-GARCH</th><td></td><td>0.178</td><td>0.229</td><td></td><td>0.180</td><td>0.226<sup>†</sup></td></tr>
+<tr><th scope="row">Score-driven EGARCH</th><td></td><td>0.196</td><td>0.223</td><td></td><td>0.189</td><td>0.210</td></tr>
+<tr><th scope="row">Markov-switching GARCH</th><td></td><td>0.212<sup>†</sup></td><td>0.232<sup>†</sup></td><td></td><td>0.212<sup>†</sup></td><td>0.238<sup>†</sup></td></tr>
+<tr><th scope="row">Realized GARCH</th><td></td><td>0.200<sup>†</sup></td><td>0.247<sup>†</sup></td><td></td><td>0.206<sup>†</sup></td><td>0.245<sup>†</sup></td></tr>
+<tr><th scope="row">E-MF2-EGARCH</th><td></td><td>0.195</td><td>0.249</td><td></td><td>0.200</td><td>0.249<sup>†</sup></td></tr>
+<tr class="lv-rule"><th scope="row">Log-HAR regression</th><td>0.207</td><td>0.175</td><td>0.179</td><td></td><td></td><td></td></tr>
+</tbody></table></div><p class="lv-notes"><em>Notes.</em> Evaluation window: 3 January 2022 to 26 May 2026. <sup>†</sup> The loss is higher than that of the log-HAR regression with <i>p</i> &lt; 0.05. No fit has a lower loss than log-HAR with <i>p</i> &lt; 0.05 at any horizon, in either panel. The models forecast one day ahead in the experiment. For 5 and 22 days each fit is iterated forward from its estimated parameters. The models forecast the variance of close-to-close returns, so each forecast is multiplied by a ratio of realized variance to past forecasts over the last 250 days. In Panel A this ratio comes from the one-day forecasts; in Panel B it is computed at each horizon. At one day the two are the same.</p></details></figure>
+<p>The language models choose the other one. With the names shown they choose the Student-t set 85.2% of the time, and with the names hidden 51.3% (<a href="#tab-llms">Table 2</a>). The difference is very significant (<i>t</i> = 58.59), all ten models show it, and it holds throughout the sample period (<a href="#fig-pick">Figure 2</a>). These shares are computed after the preference for one letter is removed; with the letters as written the first one is 77.0%. When the names are shuffled, the choice goes with the name: 80.2% choose the set labelled Student-t, whose numbers now come from the normal fits. The name decides the choice far more than the numbers do. My reading is that a language model has often read that returns have fat tails and that the Student-t distribution is made for fat tails. That is true of returns. It does not follow that the Student-t fit gives the better forecast of the variance.</p>
+<figure class="lv-fig " id="fig-pick"><div class="lv-fig-head"><p class="lv-kicker">Figure 2</p><p class="lv-fig-title">The share of language models that choose the Student-t set</p><p class="lv-fig-sub">22-day moving average of the daily share of the ten language models.</p></div><div class="lv-mount" data-widget="pick"><p class="lv-wait">This part is interactive and needs JavaScript.</p></div><figcaption>Share of the ten language models choosing the Student-t set, with the names shown (named) and hidden (blind): 22-day moving average of the daily share, after the preference for one letter is removed. The page adds the choice with the names shuffled, for the set that carries the name Student-t (its numbers come from the normal fits), and the choice with the letters as written. Means over all 1,859 days after the letter preference is removed: 85.2% with the names shown, 51.3% hidden, 80.2% shuffled.</figcaption></figure>
+<p>Nor is the choice a judgement of the day. On the 130 days when the two sets disagree most, the majority choice with the names shown picks the set with the lower loss on 63.1% of days. But always choosing Student-t does so on 62.3%, so the choice is no better than a fixed rule. The names also move the forecasts. On the sample days the one-day forecast of a language model changes by 20.4% on average when the names are hidden. Depending on the model, this is 2.2 to 17.4 times the change between two prompts that differ only in their neutral labels. But the names do not make the forecasts more accurate (<a href="#tab-accuracy">Table 3</a>). With the names hidden, the mean forecast of the ten language models is roughly at par with log-HAR at all three horizons in this evaluation window. With the names shown the loss is higher, and at 5 and 22 days the difference is significant (<i>p</i> = 0.024 and <i>p</i> = 0.025).</p>
+<figure class="lv-fig " id="tab-accuracy"><div class="lv-fig-head"><p class="lv-kicker">Table 3</p><p class="lv-fig-title">Forecast accuracy at 1, 5 and 22 days</p><p class="lv-fig-sub">Mean QLIKE in the evaluation window. Lower is better. The line is the log-HAR regression.</p></div><div class="lv-mount" data-widget="accuracy"><p class="lv-wait">This part is interactive and needs JavaScript.</p></div><figcaption>Evaluation window: 3 January 2022 to 26 May 2026. In brackets: the <i>p</i>-value against log-HAR. The volatility models forecast one day ahead in the experiment; at 5 and 22 days their forecasts are iterated forward and take their level from the one-day forecasts. If the level is set at each horizon instead, the mean of the twenty has a QLIKE of 0.177 (0.826) at 5 days and 0.216 (0.071) at 22 days.</figcaption><details class="lv-details"><summary>Show Table 3 as in the paper</summary><div class="table-wrap"><table class="data lv-data">
+<thead>
+<tr><th scope="col"></th><th scope="col">1 day</th><th scope="col">5 days</th><th scope="col">22 days</th></tr>
+</thead><tbody>
+<tr class="lv-panel"><th colspan="4" scope="colgroup"><em>Panel A. Mean QLIKE (<i>p</i>-value against log-HAR)</em></th></tr>
+<tr><th scope="row">Log-HAR regression</th><td>0.207</td><td>0.175</td><td>0.179</td></tr>
+<tr><th scope="row">Mean of the twenty model forecasts</th><td>0.211 (0.706)</td><td>0.172 (0.675)</td><td>0.185 (0.553)</td></tr>
+<tr><th scope="row">Mean of the ten language models, names shown</th><td>0.217 (0.060)</td><td>0.189 (0.032)</td><td>0.199 (0.201)</td></tr>
+<tr><th scope="row">Mean of the ten language models, names hidden</th><td>0.209 (0.860)</td><td>0.162 (0.136)</td><td>0.169 (0.313)</td></tr>
+<tr><th scope="row">Neural network</th><td>0.180 (0.008)</td><td>0.185 (0.385)</td><td>0.227 (0.027)</td></tr>
+<tr><th scope="row">Neural network with the answers of the language models</th><td>0.186 (0.039)</td><td>0.184 (0.433)</td><td>0.212 (0.052)</td></tr>
+<tr class="lv-panel"><th colspan="4" scope="colgroup"><em>Panel B. Difference in mean QLIKE (<i>p</i>-value)</em></th></tr>
+<tr><th scope="row">Neural network: without the answers minus with them</th><td>−0.0065 (0.052)</td><td>0.0006 (0.846)</td><td>0.0151 (0.022)</td></tr>
+<tr><th scope="row">Language models: names hidden minus names shown</th><td>−0.0082 (0.496)</td><td>−0.0273 (0.024)</td><td>−0.0300 (0.025)</td></tr>
+<tr class="lv-rule"><th scope="row">Days</th><td>1,102</td><td>1,098</td><td>1,081</td></tr>
+</tbody></table></div><p class="lv-notes"><em>Notes.</em> Evaluation window: 3 January 2022 to 26 May 2026. QLIKE is <i>y</i>/<i>f</i> − ln(<i>y</i>/<i>f</i>) − 1 for outcome <i>y</i> and forecast <i>f</i>; lower is better. The neural network is the average of 1,000 small networks; its <i>p</i>-values include the variation across random starts. A positive difference in Panel B means that the second forecast has the lower loss. The volatility models forecast one day ahead in the experiment; at 5 and 22 days their forecasts are iterated forward and take their level from the one-day forecasts. If the level is set at each horizon instead, the mean of the twenty has a QLIKE of 0.177 (0.826) at 5 days and 0.216 (0.071) at 22 days.</p></details></figure>
+<figure class="lv-fig lv-wide" id="fig-paths"><div class="lv-fig-head"><p class="lv-kicker">Through time</p><p class="lv-fig-title">The forecasts and their losses, day by day</p><p class="lv-fig-sub">Evaluation window, 3 January 2022 to 26 May 2026.</p></div><div class="lv-mount" data-widget="paths"><p class="lv-wait">This part is interactive and needs JavaScript.</p></div><figcaption>Left view: the one-day forecasts and the realized volatility of the next day, annualized and in percent. Right view: the running sum of the daily QLIKE of a forecast minus that of log-HAR. A line below zero means a lower loss than log-HAR up to that day. The last point divided by the number of days is the difference of the two means in Table 3; the <i>p</i>-values there say which of these differences are significant.</figcaption></figure>
+<p>Does any of this depend on how the prompt is written? For the number that a single model writes, it does. On the sample days a harmless change, such as a rewording or another order of the lines, moves a one-day forecast by 2.5% to 10.6% on average. Across five wordings the QLIKE of a single model has a range of 0.064 on average. This is large: in <a href="#tab-accuracy">Table 3</a> the neural network and log-HAR differ by 0.027. For the mean of the ten models the range is 0.016. Results from one language model and one prompt should therefore be read with care. The choice, however, is stable. Under every version of the prompt the ten models choose the Student-t set on 75% to 84% of days with the names shown, and on 43% to 53% with the names hidden (letters as written), the completely different prompt included.</p>
+<figure class="lv-fig " id="fig-versions"><div class="lv-fig-head"><p class="lv-kicker">Does the wording matter?</p><p class="lv-fig-title">The other versions of the prompt</p><p class="lv-fig-sub">A sample of 184 forecast days. Each row is one version of the prompt, sent to all ten language models.</p></div><div class="lv-mount" data-widget="versions"><p class="lv-wait">This part is interactive and needs JavaScript.</p></div><figcaption>Thirteen other versions of the prompt were sent on the sample days. With the names shown there are eight: four rewordings of the instructions, the market variables in another order, Set A and Set B exchanged, and every volatility number halved or doubled. With the names hidden there are three: two other sets of neutral labels, and Set A and Set B exchanged. The last two are one completely different prompt, with the names shown and with the names hidden. It gives the language model the role of an expert, explains the task, puts the market variables first and the model forecasts last, writes each set as one row of ten forecasts, and asks for the set expected to be closer to tomorrow’s realized volatility. The numbers, the names and the format of the answer are unchanged. The choice is shown with the letters as written.</figcaption><details class="lv-details"><summary>Show the numbers as a table</summary><div class="table-wrap"><table class="data lv-data">
+<thead>
+<tr><th scope="col">Prompt</th><th scope="col">Change in forecast (%)</th><th scope="col">Student-t chosen (%)</th><th scope="col">QLIKE</th></tr>
+</thead><tbody>
+<tr class="lv-panel"><th colspan="4" scope="colgroup"><em>Panel A. Names shown</em></th></tr>
+<tr><th scope="row">The prompt of the experiment</th><td></td><td>78.6</td><td>0.236</td></tr>
+<tr><th scope="row">Reworded, version 1</th><td>10.6</td><td>78.2</td><td>0.225</td></tr>
+<tr><th scope="row">Reworded, version 2</th><td>5.4</td><td>78.5</td><td>0.223</td></tr>
+<tr><th scope="row">Reworded, version 3</th><td>5.5</td><td>76.8</td><td>0.220</td></tr>
+<tr><th scope="row">Reworded, version 4</th><td>4.8</td><td>83.5</td><td>0.225</td></tr>
+<tr><th scope="row">Lines in another order</th><td>6.2</td><td>78.4</td><td>0.237</td></tr>
+<tr><th scope="row">Set A and Set B exchanged</th><td>2.5</td><td>74.6</td><td>0.227</td></tr>
+<tr><th scope="row">Every volatility number halved</th><td>6.0</td><td>78.7</td><td>0.260</td></tr>
+<tr><th scope="row">Every volatility number doubled</th><td>4.9</td><td>78.9</td><td>0.234</td></tr>
+<tr><th scope="row">A completely different prompt</th><td>11.4</td><td>75.5</td><td>0.225</td></tr>
+<tr class="lv-panel"><th colspan="4" scope="colgroup"><em>Panel B. Names hidden</em></th></tr>
+<tr><th scope="row">The prompt of the experiment</th><td>20.4</td><td>49.0</td><td>0.261</td></tr>
+<tr><th scope="row">Other neutral labels, set 2</th><td>4.8</td><td>49.7</td><td>0.265</td></tr>
+<tr><th scope="row">Other neutral labels, set 3</th><td>4.5</td><td>49.5</td><td>0.266</td></tr>
+<tr><th scope="row">Set A and Set B exchanged</th><td>2.7</td><td>52.7</td><td>0.259</td></tr>
+<tr><th scope="row">A completely different prompt</th><td>6.6</td><td>43.0</td><td>0.251</td></tr>
+</tbody></table></div><p class="lv-notes"><em>Notes.</em> A sample of 184 forecast days, the same number from each year. The first row of each panel is the prompt of the experiment; the other thirteen rows are the versions of <a href="#sec-experiment">Section 2</a>. All columns are for the one-day forecast. Change in forecast: 100 times the mean absolute difference between the log forecast of a language model under this prompt and under the prompt of the experiment with the names shown (Panel A, and the first row of Panel B) or with the names hidden (the other rows of Panel B), average of the ten language models. Student-t set chosen: share of days, mean of the ten language models, answer letters as written. QLIKE: loss of the mean forecast of the ten language models on the sample days.</p></details></figure>
+<p>Now the older black box. One day ahead the neural network has a QLIKE of 0.180, against 0.207 for log-HAR (<i>p</i> = 0.008). So combining the twenty forecasts and the forty variables is useful. With the answers of the language models the loss is 0.186. I found no improvement from the answers, and if anything they make the network slightly worse (<i>p</i> = 0.052). At 22 days they do lower the loss (<i>p</i> = 0.022), but there the network is behind log-HAR with or without them.</p>
+<p>Why is there no gain one day ahead? Part of the answer is simple: many answers are copies. With the names shown, 32.6% of the one-day forecasts are exactly the number printed in the prompt as today’s realized volatility (see <a href="#fig-copies">“Answers that are copies” below</a>). With the names hidden it is 8.8%. With the names shuffled, 34.2% of the answers copy the number that stands under that name, and only 3.5% copy the true value. It seems that the language model looks for a name it knows and repeats the number next to it. This is not a foolish forecast, since volatility that is high today is likely to remain high tomorrow. But the network already has that number, so the answer brings no new information. With the completely different prompt the copies nearly disappear, 5% against 32% on the sample days, while the effect of the names on the choice remains.</p>
+<figure class="lv-fig " id="fig-copies"><div class="lv-fig-head"><p class="lv-kicker">Why no gain?</p><p class="lv-fig-title">One-day answers that are a copy of today’s realized volatility</p><p class="lv-fig-sub">Share of the 1,859 forecast days, for each language model.</p></div><div class="lv-mount" data-widget="copies"><p class="lv-wait">This part is interactive and needs JavaScript.</p></div><details class="lv-details"><summary>Show the numbers as a table</summary><div class="table-wrap"><table class="data lv-data">
+<thead>
+<tr><th scope="col"></th><th scope="col">Names shown</th><th scope="col">Names hidden</th><th scope="col" colspan="2">Names shuffled</th></tr>
+<tr><th scope="col">Language model</th><th scope="col"></th><th scope="col"></th><th scope="col">number under the name</th><th scope="col">true value</th></tr>
+</thead><tbody>
+<tr><th scope="row">Olmo 3 7B</th><td>55.9</td><td>26.0</td><td>14.8</td><td>4.7</td></tr>
+<tr><th scope="row">Granite 4.2 8B</th><td>67.9</td><td>3.8</td><td>54.0</td><td>1.0</td></tr>
+<tr><th scope="row">Gemma 4 12B</th><td>2.1</td><td>1.3</td><td>2.4</td><td>0.9</td></tr>
+<tr><th scope="row">Ministral 3 14B</th><td>0.0</td><td>0.0</td><td>0.0</td><td>0.0</td></tr>
+<tr><th scope="row">Gemma 4 26B</th><td>0.7</td><td>1.0</td><td>6.8</td><td>1.2</td></tr>
+<tr><th scope="row">Inkling 2 Mini</th><td>60.2</td><td>1.8</td><td>92.3</td><td>2.0</td></tr>
+<tr><th scope="row">Qwen3.8-27B</th><td>7.9</td><td>2.2</td><td>6.9</td><td>1.1</td></tr>
+<tr><th scope="row">Muse Glimmer 30B</th><td>41.6</td><td>23.3</td><td>65.7</td><td>7.6</td></tr>
+<tr><th scope="row">GLM-4.7-Flash</th><td>43.6</td><td>8.8</td><td>45.3</td><td>9.3</td></tr>
+<tr><th scope="row">Nemotron 3.5 Lightning</th><td>46.5</td><td>20.1</td><td>53.6</td><td>7.2</td></tr>
+<tr class="lv-rule"><th scope="row">Mean of the ten</th><td>32.6</td><td>8.8</td><td>34.2</td><td>3.5</td></tr>
+</tbody></table></div><p class="lv-notes"><em>Notes.</em> Share of the 1,859 forecast days on which the one-day forecast of the language model is exactly the number printed in the prompt on the line for today’s realized volatility. With the names shuffled, that name stands on another number: the first column counts the number printed under the name, the second the true value of today’s realized volatility, which is printed under another name.</p></details></figure>
+<p>Of course, these results have limits: one asset, one period, language models of moderate size that answer without reasoning, and a prompt with numbers and names only. The language models may also have seen some of the outcomes in their training data; leaving out the date and the ticker is a precaution, not a guarantee (<a class="lv-cite" href="#ref-lopezlira2025memorization">Lopez-Lira et al., 2025</a>). But since the answers bring no gain one day ahead, memorized outcomes cannot have produced one.</p>
+<h2 id="sec-conclusion"><span class="lv-secnum">4</span> Conclusion</h2>
+<p>This paper has presented a simple experiment. Ten language models read the forecasts of ten volatility models on every trading day for more than seven years. What do the language models add? They add what they know about the names. They choose the set with the Student-t name, they repeat the number next to a name they know, and their forecasts move when the names are taken away. They do not add accuracy. Their own forecasts are no better than a simple regression, and an older black box, a small neural network, forecasts tomorrow’s variance as well without them. Hiding and shuffling the names is a simple way to see what a language model reads from a table of numbers. Whether larger models, reasoning, or news about the day would change these results has not yet been established.</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="section-sm section-ruled" aria-labelledby="references">
+        <div class="wrap">
+          <div class="prose lv-article">
+            <h2 id="references">References</h2>
+            <ol class="lv-refs">
+<li id="ref-baillie1996fractionally">Baillie, R.T., Bollerslev, T., Mikkelsen, H.O., 1996. Fractionally integrated generalized autoregressive conditional heteroskedasticity. Journal of Econometrics 74, 3–30. doi:<a href="https://doi.org/10.1016/S0304-4076(95)01749-6" rel="noopener">10.1016/S0304-4076(95)01749-6</a>.</li>
+<li id="ref-bollerslev1986generalized">Bollerslev, T., 1986. Generalized autoregressive conditional heteroskedasticity. Journal of Econometrics 31, 307–327. doi:<a href="https://doi.org/10.1016/0304-4076(86)90063-1" rel="noopener">10.1016/0304-4076(86)90063-1</a>.</li>
+<li id="ref-breiman2001statistical">Breiman, L., 2001. Statistical modeling: The two cultures. Statistical Science 16, 199–231.</li>
+<li id="ref-brownlees2011practical">Brownlees, C., Engle, R., Kelly, B., 2011. A practical guide to volatility forecasting through calm and storm. Journal of Risk 14, 3–22. doi:<a href="https://doi.org/10.21314/JOR.2012.237" rel="noopener">10.21314/JOR.2012.237</a>.</li>
+<li id="ref-conrad2025modelling">Conrad, C., Engle, R.F., 2025. Modelling volatility cycles: The MF2-GARCH model. Journal of Applied Econometrics 40, 438–454. doi:<a href="https://doi.org/10.1002/jae.3118" rel="noopener">10.1002/jae.3118</a>.</li>
+<li id="ref-corsi2009simple">Corsi, F., 2009. A simple approximate long-memory model of realized volatility. Journal of Financial Econometrics 7, 174–196. doi:<a href="https://doi.org/10.1093/jjfinec/nbp001" rel="noopener">10.1093/jjfinec/nbp001</a>.</li>
+<li id="ref-diebold1995comparing">Diebold, F.X., Mariano, R.S., 1995. Comparing predictive accuracy. Journal of Business &amp; Economic Statistics 13, 253–263. doi:<a href="https://doi.org/10.1080/07350015.1995.10524599" rel="noopener">10.1080/07350015.1995.10524599</a>.</li>
+<li id="ref-engle2001garch">Engle, R., 2001. GARCH 101: The use of ARCH/GARCH models in applied econometrics. Journal of Economic Perspectives 15, 157–168.</li>
+<li id="ref-engle1982autoregressive">Engle, R.F., 1982. Autoregressive conditional heteroscedasticity with estimates of the variance of United Kingdom inflation. Econometrica 50, 987–1007.</li>
+<li id="ref-engle1999permanent">Engle, R.F., Lee, G.G.J., 1999. A long-run and short-run component model of stock return volatility, in: Engle, R.F., White, H. (Eds.), Cointegration, Causality, and Forecasting: A Festschrift in Honour of Clive W. J. Granger. Oxford University Press, pp. 475–497. doi:<a href="https://doi.org/10.1093/oso/9780198296836.003.0020" rel="noopener">10.1093/oso/9780198296836.003.0020</a>.</li>
+<li id="ref-glasserman2023assessing">Glasserman, P., Lin, C., 2024. Assessing look-ahead bias in stock return predictions generated by GPT sentiment analysis. Journal of Financial Data Science 6, 25–42. doi:<a href="https://doi.org/10.3905/jfds.2023.1.143" rel="noopener">10.3905/jfds.2023.1.143</a>. <a href="https://arxiv.org/abs/2309.17322" rel="noopener">arXiv:2309.17322</a>.</li>
+<li id="ref-glosten1993relation">Glosten, L.R., Jagannathan, R., Runkle, D.E., 1993. On the relation between the expected value and the volatility of the nominal excess return on stocks. Journal of Finance 48, 1779–1801. doi:<a href="https://doi.org/10.1111/j.1540-6261.1993.tb05128.x" rel="noopener">10.1111/j.1540-6261.1993.tb05128.x</a>.</li>
+<li id="ref-gruver2023large">Gruver, N., Finzi, M., Qiu, S., Wilson, A.G., 2023. Large language models are zero-shot time series forecasters, in: Advances in Neural Information Processing Systems, pp. 19622–19635. doi:<a href="https://doi.org/10.52202/075280-0861" rel="noopener">10.52202/075280-0861</a>. <a href="https://arxiv.org/abs/2310.07820" rel="noopener">arXiv:2310.07820</a>.</li>
+<li id="ref-haas2004new">Haas, M., Mittnik, S., Paolella, M.S., 2004. A new approach to Markov-switching GARCH models. Journal of Financial Econometrics 2, 493–530. doi:<a href="https://doi.org/10.1093/jjfinec/nbh020" rel="noopener">10.1093/jjfinec/nbh020</a>.</li>
+<li id="ref-hansen2012realized">Hansen, P.R., Huang, Z., Shek, H.H., 2012. Realized GARCH: A joint model for returns and realized measures of volatility. Journal of Applied Econometrics 27, 877–906. doi:<a href="https://doi.org/10.1002/jae.1234" rel="noopener">10.1002/jae.1234</a>.</li>
+<li id="ref-hansen2005forecast">Hansen, P.R., Lunde, A., 2005. A forecast comparison of volatility models: Does anything beat a GARCH(1,1)? Journal of Applied Econometrics 20, 873–889. doi:<a href="https://doi.org/10.1002/jae.800" rel="noopener">10.1002/jae.800</a>.</li>
+<li id="ref-harvey2008beta">Harvey, A., Chakravarty, T., 2008. Beta-t-(E)GARCH. Cambridge Working Papers in Economics 0840. University of Cambridge, Faculty of Economics.</li>
+<li id="ref-ji2025overview">Ji, W., Yuan, W., Getzen, E., Cho, K., Jordan, M.I., Mei, S., Weston, J.E., Su, W.J., Xu, J., Zhang, L., 2026. An overview of large language models for statisticians. The American Statistician, 1–49. doi:<a href="https://doi.org/10.1080/00031305.2026.2657480" rel="noopener">10.1080/00031305.2026.2657480</a>. advance online publication, 9 July 2026. <a href="https://arxiv.org/abs/2502.17814" rel="noopener">arXiv:2502.17814</a>.</li>
+<li id="ref-liu2025robustness">Liu, H., Yang, M., Adomavicius, G., 2025. Robustness is important: Limitations of LLMs for data fitting. <a href="https://arxiv.org/abs/2508.19563" rel="noopener">arXiv:2508.19563</a>.</li>
+<li id="ref-lopezlira2025memorization">Lopez-Lira, A., Tang, Y., Zhu, M., 2025. The memorization problem: Can we trust LLMs' economic forecasts? <a href="https://arxiv.org/abs/2504.14765" rel="noopener">arXiv:2504.14765</a>.</li>
+<li id="ref-ma2026variable">Ma, X.R., Chen, S.Z., Jiang, H.Y., Feng, D.C., Beer, M., 2026. Variable names provide priors: Semantic grounding enables data-efficient numerical prediction by large language models. <a href="https://arxiv.org/abs/2611.02637" rel="noopener">arXiv:2611.02637</a>.</li>
+<li id="ref-nelson1991conditional">Nelson, D.B., 1991. Conditional heteroskedasticity in asset returns: A new approach. Econometrica 59, 347–370. doi:<a href="https://doi.org/10.2307/2938260" rel="noopener">10.2307/2938260</a>.</li>
+<li id="ref-patton2011volatility">Patton, A.J., 2011. Volatility forecast comparison using imperfect volatility proxies. Journal of Econometrics 160, 246–256. doi:<a href="https://doi.org/10.1016/j.jeconom.2010.03.034" rel="noopener">10.1016/j.jeconom.2010.03.034</a>.</li>
+<li id="ref-sheem2026beyond">Sheem, S., Lee, H., Lee, S., Kim, D., 2026. Beyond correctness: Evaluating semantic knowledge in cross-table transfer. <a href="https://arxiv.org/abs/2609.34098" rel="noopener">arXiv:2609.34098</a>.</li>
+<li id="ref-su2025large">Su, W., 2026. Do large language models (really) need statistical foundations? The Annals of Applied Statistics 20, 724–743. doi:<a href="https://doi.org/10.1214/26-AOAS2151" rel="noopener">10.1214/26-AOAS2151</a>. <a href="https://arxiv.org/abs/2505.19145" rel="noopener">arXiv:2505.19145</a>.</li>
+<li id="ref-tan2024language">Tan, M., Merrill, M.A., Gupta, V., Althoff, T., Hartvigsen, T., 2024. Are language models actually useful for time series forecasting?, in: Advances in Neural Information Processing Systems, pp. 60162–60191. doi:<a href="https://doi.org/10.52202/079017-1922" rel="noopener">10.52202/079017-1922</a>. <a href="https://arxiv.org/abs/2406.16964" rel="noopener">arXiv:2406.16964</a>.</li>
+<li id="ref-yatawara2026mf2egarch">Yatawara, K.C.M.R.A., Samaranayake, V.A., 2026. MF2-EGARCH and exponential long-run components in volatility forecasting. Working paper, not yet submitted.</li>
+            </ol>
+            <p class="lv-notes">The experiment covers 1,859 forecast days of the SPDR S&amp;P 500 ETF, from January 2019 to May 2026. Every number and every figure on this page is read from the result tables of the study.</p>
+          </div>
+
+          <nav class="post-nav" aria-label="Post navigation">
+            <a class="link-arrow post-back" href="/talks.html">← All talks</a>
+            <a class="link-arrow" href="/research.html">
+              Explore the research
+              <svg class="arr" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+            </a>
+          </nav>
+        </div>
+      </section>
+
+    </article>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap-wide">
+      <div class="foot-grid">
+        <div class="foot-brand">
+          <div class="name">Anjana Yatawara</div>
+          <p>Assistant Professor of Statistics, California State University, Bakersfield.
+            Founder &amp; Faculty Lead, CSUB Hub for Statistics, Applied AI &amp; Data Science
+            Innovation.</p>
+          <div class="foot-socials">
+            <a href="https://github.com/anjana-yatawara" target="_blank" rel="noopener" aria-label="GitHub"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2C6.5 2 2 6.6 2 12.3c0 4.5 2.9 8.3 6.8 9.7.5.1.7-.2.7-.5v-1.7c-2.8.6-3.4-1.4-3.4-1.4-.4-1.2-1.1-1.5-1.1-1.5-.9-.6.1-.6.1-.6 1 .1 1.5 1 1.5 1 .9 1.6 2.4 1.1 3 .9.1-.7.3-1.1.6-1.4-2.2-.3-4.6-1.2-4.6-5.1 0-1.1.4-2 1-2.7-.1-.3-.4-1.3.1-2.7 0 0 .8-.3 2.7 1a9 9 0 0 1 5 0c1.9-1.3 2.7-1 2.7-1 .5 1.4.2 2.4.1 2.7.6.7 1 1.6 1 2.7 0 3.9-2.4 4.8-4.6 5.1.3.3.7.9.7 1.9v2.8c0 .3.2.6.7.5A10.3 10.3 0 0 0 22 12.3C22 6.6 17.5 2 12 2Z"/></svg></a>
+            <a href="https://scholar.google.com/citations?user=n5WtVd0AAAAJ&amp;hl=en&amp;oi=ao" target="_blank" rel="noopener" aria-label="Google Scholar"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2 1 8l11 6 9-4.9V16h2V8L12 2Z"/><path d="M5 13.2V17c0 1.7 3.1 3 7 3s7-1.3 7-3v-3.8l-7 3.8-7-3.8Z"/></svg></a>
+            <a href="https://orcid.org/0009-0007-8506-7763" target="_blank" rel="noopener" aria-label="ORCID"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20ZM8.3 7.4a.9.9 0 1 1 0 1.8.9.9 0 0 1 0-1.8ZM7.5 10.3H9v6.3H7.5v-6.3Zm3 0h2.9c2.8 0 4 2 4 3.1 0 1.7-1.3 3.2-4 3.2h-2.9v-6.3Zm1.5 1.3v3.7h1.3c1.8 0 2.5-.9 2.5-1.9 0-1.1-.8-1.8-2.5-1.8H12Z"/></svg></a>
+            <a href="https://www.linkedin.com/in/anjana-yatawara" target="_blank" rel="noopener" aria-label="LinkedIn"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5ZM3 9h4v12H3V9Zm6 0h3.8v1.7h.1c.5-1 1.8-2 3.7-2 4 0 4.7 2.6 4.7 6V21H17v-5.3c0-1.3 0-2.9-1.8-2.9s-2 1.4-2 2.8V21H9V9Z"/></svg></a>
+            <a href="mailto:ayatawara@csub.edu" aria-label="Email"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg></a>
+          </div>
+        </div>
+
+        <div>
+          <h3>Explore</h3>
+          <div class="foot-links">
+            <a href="/research.html">Research</a>
+            <a href="/publications.html">Publications</a>
+            <a href="/teaching.html">Teaching</a>
+            <a href="/leadership.html">Leadership</a>
+            <a href="/cv.html">Curriculum vitae</a>
+          </div>
+        </div>
+
+        <div>
+          <h3>Connect</h3>
+          <div class="foot-links">
+            <a href="mailto:ayatawara@csub.edu">ayatawara@csub.edu</a>
+            <a href="https://scholar.google.com/citations?user=n5WtVd0AAAAJ&amp;hl=en" target="_blank" rel="noopener">Google Scholar</a>
+            <a href="https://orcid.org/0009-0007-8506-7763" target="_blank" rel="noopener">ORCID</a>
+            <a href="https://www.linkedin.com/in/anjana-yatawara/" target="_blank" rel="noopener">LinkedIn</a>
+            <a href="https://www.linkedin.com/company/csub-analytics" target="_blank" rel="noopener">CSUB Hub LinkedIn</a>
+            <a href="/blog.html">Writing</a>
+            <a href="/consulting.html">Consulting</a>
+            <a href="/games/index.html">Games</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="foot-bottom">
+        <span>© 2026 Anjana Yatawara</span>
+        <span>California State University, Bakersfield</span>
+      </div>
+    </div>
+  </footer>
+
+
+  <script src="/assets/js/shell.js?v10" defer></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js" crossorigin="anonymous" defer></script>
+  <script src="/talks/llm-volatility.data.js?v1" defer></script>
+  <script src="/talks/llm-volatility.js?v1" defer></script>
+</body>
+</html>

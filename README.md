@@ -18,6 +18,8 @@ teaching.html         Courses, philosophy, AI tools, mentorship
 consulting.html       Services, process, credentials
 kernelstats.html      The KernelStats platform
 cv.html               Curriculum vitae (+ /assets/Yatawara_CV.pdf)
+talks.html            Talks (under Research): index of research talks
+talks/llm-volatility.*  Talk article with interactive figures (page, styles, script, data)
 blog.html             Writing index
 blog/nothing-ever-fully-goes-away.html   Featured essay (+ kernel playground)
 games/                Games hub + the 3 standalone games (preserved as-is)
