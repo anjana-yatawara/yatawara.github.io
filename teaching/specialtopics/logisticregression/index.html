@@ -663,14 +663,14 @@ input[type=range]{touch-action:pan-y}
       <article class="lcard wide" id="cardWatch">
         <span class="how">Watch</span>
         <h3>The video lecture</h3>
-        <p class="time">About 16 minutes, with captions. It asks you to pause and try things.</p>
+        <p class="time">About 16 minutes, with captions. It asks you to pause and try things. The narration is computer-generated.</p>
         <video id="lecVideo" controls preload="none" playsinline poster="media/logistic-regression-lecture-poster.jpg" src="media/logistic-regression-lecture.mp4"><track kind="captions" src="media/logistic-regression-lecture.vtt" srclang="en" label="English" default></video>
         <details class="chap" id="lecChap" data-open-wide><summary>Chapters</summary><ol></ol></details>
       </article>
       <article class="lcard" id="cardListen">
         <span class="how">Listen</span>
         <h3>The podcast</h3>
-        <p class="time">About 13 minutes. A conversation that talks through the lesson. No screen needed.</p>
+        <p class="time">About 13 minutes. A conversation that talks through the lesson. No screen needed. The two voices are computer-generated.</p>
         <audio id="podAudio" controls preload="none" src="media/logistic-regression-podcast.mp3"></audio>
         <div class="speed" role="group" aria-label="Playback speed"><span class="lbl">Speed</span><button type="button" class="btn sm" data-rate="1" aria-pressed="true">1×</button><button type="button" class="btn sm" data-rate="1.25" aria-pressed="false">1.25×</button><button type="button" class="btn sm" data-rate="1.5" aria-pressed="false">1.5×</button><button type="button" class="btn sm" data-rate="2" aria-pressed="false">2×</button></div>
         <details class="chap" id="podChap" data-open-wide><summary>Chapters</summary><ol></ol></details>
@@ -1538,14 +1538,18 @@ window.LESSON_CHAPTERS = {
     { title: "How sure are we?", start: 823 },
     { title: "Summary", start: 869 }
   ],
-  podcast: [ /* PLACEHOLDER: estimates */
+  podcast: [
     { title: "The question", start: 0 },
-    { title: "Odds", start: 90 },
-    { title: "Why not a straight line?", start: 240 },
-    { title: "The model", start: 375 },
-    { title: "Using the model", start: 510 },
-    { title: "What the slope means", start: 630 },
-    { title: "Wrap-up", start: 735 }
+    { title: "The data", start: 45 },
+    { title: "Probability, odds and log-odds", start: 87 },
+    { title: "The odds ratio", start: 212 },
+    { title: "Why not a straight line?", start: 265 },
+    { title: "The line goes on the log-odds", start: 342 },
+    { title: "How the model is fitted", start: 403 },
+    { title: "Predicting for 3 hours and 6 hours", start: 449 },
+    { title: "What the 0.7 means", start: 557 },
+    { title: "How sure, and what we can claim", start: 674 },
+    { title: "Recap: three sentences", start: 724 }
   ]
 };
 /* ================= END OF CHAPTERS ================= */
