@@ -187,70 +187,1075 @@ table.t.tight{font-size:21px} table.t.tight td{padding:6px 14px 6px 0} table.t.t
 .card{border:1.5px solid var(--ink);border-radius:24px;padding:24px 28px}
 table.t.data{font:400 20px/1.3 var(--mono);width:auto} table.t.data th{font:500 18px var(--mono);padding:6px 34px 6px 0} table.t.data td{padding:6px 34px 6px 0}
 table.t.wide{font-size:23px;margin-top:4px} table.t.wide th{width:190px;border-bottom:1px solid var(--line);font:500 20px var(--sans);color:var(--ink2)} table.t.wide td{text-align:center;padding:9px 0}
+
+/* ---- v5 additions ---- */
+.g-map{grid-template-columns:57fr 43fr;gap:40px}
+.side h2{font:700 46px/1.08 var(--disp);letter-spacing:-.02em;margin:12px 0 10px;color:var(--ink)}
+.side p{font-size:27px;line-height:1.34;margin:0 0 12px}
+.side p.xs{font-size:19px;margin-top:6px}
+.tagp{display:inline-block;font:600 19px/1 var(--sans);padding:9px 15px;border-radius:999px;background:var(--panel);color:var(--ink2)}
+.tagp.now{background:var(--blue);color:#fff} .tagp.ok{background:var(--ink);color:#fff}
+.mapn{cursor:pointer} .mapn text{pointer-events:none}
+.flow{display:flex;align-items:stretch;gap:8px;margin:18px 0 6px}
+.flow .st{flex:1;background:var(--panel);border-radius:18px;padding:14px 16px}
+.flow .st b{display:block;font:600 17px/1.2 var(--sans);color:var(--ink2);margin-bottom:5px}
+.flow .st span{font:600 23px/1.2 var(--sans)}
+.flow .st.hi{background:var(--blue-soft)} .flow .st.hi b{color:var(--blue)}
+.flow .ar{align-self:center;font:500 26px/1 var(--sans);color:var(--ink3)}
+table.mini{border-collapse:collapse;font:500 21px/1.2 var(--mono);width:100%;margin:14px 0 4px;font-variant-numeric:tabular-nums}
+table.mini th{font:600 16px/1.2 var(--mono);color:var(--ink2);text-align:right;padding:7px 12px;border-bottom:1.5px solid var(--ink3)}
+table.mini td{text-align:right;padding:7px 12px;border-bottom:1px solid var(--line)}
+table.mini .y{background:var(--blue-soft)} table.mini th.y{color:var(--blue)}
+table.mini .dots td{border:0;color:var(--ink3);padding-top:2px}
+.lead{font-size:29px;line-height:1.32;margin:0 0 6px}
+.qgrid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.qcard{border:1.5px solid var(--line);border-radius:22px;padding:20px 24px 18px;min-height:172px;cursor:pointer;background:#fff;text-align:left;font:600 27px/1.22 var(--disp);letter-spacing:-.01em;color:var(--ink);display:flex;flex-direction:column;justify-content:space-between}
+.qcard:hover{border-color:var(--ink3)}
+.qcard .ans{font:600 23px/1.2 var(--sans);letter-spacing:0;margin-top:12px;visibility:hidden}
+.qcard.open .ans{visibility:visible}
+.qcard.open.num{background:var(--panel);border-color:var(--ink)}
+.qcard.open.cat{background:var(--blue-soft);border-color:var(--blue)} .qcard.open.cat .ans{color:var(--blue)}
+.kinds{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin-top:16px;flex:1;min-height:0}
+.kind{border:1.5px solid var(--line);border-radius:26px;padding:24px 28px 22px;display:flex;flex-direction:column}
+.kind.now{border:3px solid var(--blue);padding:22.5px 26.5px 20.5px}
+.kind h2{font:700 36px/1.12 var(--disp);letter-spacing:-.018em;margin:16px 0 6px;color:var(--ink)}
+.kind .yv{font:500 23px/1.3 var(--sans);color:var(--ink2);margin:0 0 6px}
+.kind ul{margin:8px 0 0;padding-left:26px;font-size:27px;line-height:1.55}
+.kind .viz{margin-top:auto;padding-top:12px}
+.chips{display:flex;gap:12px;margin-top:auto;padding-top:12px;flex-wrap:wrap}
+.chips span{font:700 30px/1 var(--disp);border:2px solid var(--ink3);border-radius:16px;padding:18px 0;width:78px;text-align:center}
+.chips+.sm{margin:12px 0 0;font-size:20px}
+.kind .mod{margin-top:18px;padding-top:14px;border-top:1px solid var(--line);font:500 21px/1.3 var(--sans);color:var(--ink2)}
+.kind .mod b{color:var(--ink)}
+
+.notes{display:none}
+#notesPanel{display:none;position:absolute;left:60px;right:60px;bottom:64px;max-height:330px;overflow:auto;background:rgba(20,22,26,.96);color:#fff;border-radius:22px;padding:14px 28px;z-index:30}
+#notesPanel p{font:400 22px/1.4 var(--sans);margin:9px 0;color:#fff}
+#stage.shownotes #notesPanel{display:block}
+
+/* ---- v5, second pass: key line, pipeline band, picture cards ---- */
+.say{margin:auto 0 0;padding:12px 0 0 24px;border-top:1px solid var(--line);font:500 24px/1.3 var(--sans);color:var(--ink2);position:relative}
+.say::before{content:'';position:absolute;left:2px;top:22px;width:10px;height:10px;border-radius:50%;background:var(--blue)}
+.g+.say,.kinds+.say{margin-top:12px}
+.pipe{position:relative;display:grid;align-items:center;gap:30px;padding:46px 176px 46px 30px;margin-top:18px}
+.pipe::before{content:'';position:absolute;inset:0;background:var(--blue-soft);clip-path:polygon(0 12%,90.5% 12%,90.5% 0,100% 50%,90.5% 100%,90.5% 88%,0 88%)}
+.pipe>*{position:relative}
+.pipe.p3,.pipecap.p3{grid-template-columns:1.5fr 1fr 1fr} .pipe.p4,.pipecap.p4{grid-template-columns:1fr 1.05fr 1.1fr .8fr}
+.pipecap{display:grid;gap:30px;padding:12px 176px 0 30px;font:400 24px/1.3 var(--sans);text-align:center}
+.pipecap b{font-weight:700}
+.pcard{background:#fff;border-radius:16px;padding:6px 14px 10px}
+.pcard table.mini{margin:0;font-size:19px} .pcard table.mini th{font-size:15px;padding:6px 10px} .pcard table.mini td{padding:6px 10px}
+.pcard table.mini tr:last-child td{border-bottom:0}
+.pbox{background:#fef7e0;border-radius:16px;padding:18px 20px;text-align:center}
+.pbox svg{display:block;width:100%;height:auto}
+.pmodel{text-align:center;font-size:52px}
+.exs{margin-top:22px} .exs h2{font:600 26px/1.2 var(--sans);color:var(--ink);margin:0 0 6px}
+.exs ul{margin:0;padding-left:28px;font-size:27px;line-height:1.5}
+.pics{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-top:12px}
+.pic{display:grid;grid-template-columns:120px 1fr;gap:10px 24px;align-items:center;border:1.5px solid var(--line);border-radius:24px;padding:24px 26px;background:#fff;cursor:pointer;text-align:left;min-height:236px;align-content:center;color:var(--ink)}
+.pic:hover{border-color:var(--ink3)}
+.pic svg{width:120px;height:120px}
+.pic .qq{font:600 30px/1.18 var(--disp);letter-spacing:-.012em;align-self:center}
+.pic .aa{grid-column:1/3;display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;font:600 21px/1.2 var(--sans);visibility:hidden;min-height:42px}
+.pic .aa b{font-weight:700;margin-right:4px}
+.pic .aa span{padding:8px 15px;border-radius:999px;white-space:nowrap}
+.pic .aa .o1{background:var(--blue);color:#fff} .pic .aa .o0{background:#fff;border:3px solid var(--orange);padding:5px 12px;color:var(--ink)} .pic .aa .on{background:var(--panel2);color:var(--ink)}
+.pic.open .aa{visibility:visible}
+.pic.open.num{border-color:var(--ink)}
+.pic.open.cat{border-color:var(--blue);background:var(--blue-soft)}
+.chips.ord{gap:5px;align-items:center;flex-wrap:nowrap} .chips.ord span{width:50px;padding:13px 0;font-size:25px} .chips.ord i{font:600 24px/1 var(--sans);font-style:normal;color:var(--ink3)}
+.kind .chips{margin-bottom:6px}
+.res{margin:0 0 16px} .res .eq{margin:0 0 4px;font-size:34px} .res p{font-size:25px;line-height:1.34;margin:0}
+ul.plain{margin:10px 0 0;padding-left:26px;font-size:24px;line-height:1.5}
+#alSteps{gap:18px 16px} #alSteps .t{font-size:30px}
+#linePlot{width:88%} #slopePlot{width:91%} #scalePlot{width:92%}
+.pic[data-c="1"] .aa b{flex-basis:100%;margin:0}
+
+/* bottom bar: no timer and no 'leave by' on screen (they stay in the notes window and the notes PDF) */
+#aim,#clock,#tBtn{display:none}
+
+/* three candidate functions */
+.cands{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-top:10px}
+.cand{display:flex;flex-direction:column;gap:6px;border:1.5px solid var(--line);border-radius:24px;padding:18px 22px 18px;background:#fff;cursor:pointer;text-align:left;color:var(--ink);font:inherit}
+.cand:hover{border-color:var(--ink3)}
+.cand .ceq{font-size:30px;min-height:66px;display:flex;align-items:center}
+.cand .cf{display:flex;flex-direction:column;gap:4px;font:400 23px/1.3 var(--sans);visibility:hidden;min-height:132px}
+.cand.open .cf{visibility:visible}
+.cand .verdict{align-self:flex-start;font:700 21px/1 var(--sans);padding:8px 16px;border-radius:999px;margin-bottom:4px}
+.cand .verdict.no{background:var(--red-soft);color:var(--red)} .cand .verdict.yes{background:#e6f4ea;color:#188038}
+.cand.open{border-color:var(--ink)} 
+ol.plain{margin:10px 0 0;padding-left:30px;font-size:26px;line-height:1.5}
+table.t.tight td{padding:6px 14px 6px 0;font-size:24px} table.t.tight th{padding:4px 14px 6px 0}
+.cmp{margin-top:10px} .cmp p{display:grid;grid-template-columns:104px 1fr;gap:18px;align-items:start;font-size:25px;line-height:1.32;margin:0 0 10px}
+.cmp .mult{background:var(--ink);color:#fff;font:700 24px/1 var(--sans);padding:10px 0;border-radius:999px;text-align:center;margin-top:2px}
+.pics3{display:grid;grid-template-columns:repeat(3,1fr);gap:44px;margin-top:12px}
+.pic3{position:relative;border:1.5px solid var(--line);border-radius:24px;padding:16px 20px 14px}
+.pic3 h2{font:700 30px/1.1 var(--disp);letter-spacing:-.015em;color:var(--ink);margin:10px 0 2px}
+.pic3 .eq{font-size:26px;margin:6px 0 6px;min-height:66px;display:flex;align-items:center}
+.pic3 p{font-size:23px;line-height:1.3;margin:6px 0 0}
+.pic3+.pic3::before{content:'→';position:absolute;left:-36px;top:46%;font:600 30px/1 var(--sans);color:var(--ink3)}
+#clPlot{width:90%}
+#clTable td{font-size:22px;padding:5px 14px 5px 0}
+
+
+/* confusion matrix on the threshold slide */
+table.cm{border-collapse:separate;border-spacing:6px 6px;width:100%;margin:6px 0 0 -6px;font:500 21px var(--sans)}
+table.cm th{font-weight:500;color:var(--ink2);font-size:19px;line-height:1.15;text-align:center;padding:0 4px 2px;vertical-align:bottom}
+table.cm th.c0{text-align:left;color:var(--ink);font-weight:700;font-size:21px}
+table.cm th.r{text-align:left;color:var(--ink);font-size:21px;white-space:nowrap;vertical-align:middle;padding:0 8px 0 6px}
+table.cm td{text-align:center;padding:9px 6px;border-radius:12px;width:27%}
+table.cm td b{font:700 32px/1 var(--disp);font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+table.cm td span{font-size:17px;color:var(--ink2);margin-left:9px}
+table.cm td.ok{background:#eaf1ff} table.cm td.no{background:#fdecea}
+
+/* ---- final round: meaning of the coefficients, practice, summary ---- */
+table.lad{border-collapse:separate;border-spacing:0 10px;width:100%;margin-top:2px}
+table.lad th{font:500 20px var(--sans);color:var(--ink2);text-align:center;padding:0 6px}
+table.lad td{padding:17px 8px;background:var(--panel);vertical-align:middle}
+table.lad td:first-child{border-radius:18px 0 0 18px;padding-left:22px} table.lad td:last-child{border-radius:0 18px 18px 0;padding-right:16px}
+table.lad .nm{font:700 25px var(--sans);white-space:nowrap}
+table.lad .v{font:700 38px/1 var(--disp);text-align:center;font-variant-numeric:tabular-nums;letter-spacing:-.02em;width:18%}
+table.lad .op{text-align:center;width:20%}
+table.lad .op span{display:inline-block;font:700 26px/1 var(--disp);padding:9px 16px;border-radius:999px;white-space:nowrap}
+table.lad tr.same td{background:var(--blue-soft)}
+table.lad tr.same .op span{background:var(--blue);color:#fff}
+table.lad tr.diff .op span{background:#fff;color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink3)}
+table.lad .wh{font:500 19px/1.2 var(--sans);color:var(--ink2);width:20%}
+.q.tight{padding:9px 0} .q.tight p{font-size:25px} .q.tight .a{font-size:22px;padding:9px 18px}
+ol.three.sum li{font-size:25px;line-height:1.36;padding:13px 0 13px 62px} ol.three.sum li::before{top:13px;width:40px;height:40px;line-height:40px;font-size:20px}
+table.cmpt th{font-size:19px;padding:6px 12px} table.cmpt th:first-child{padding-left:0}
+table.cmpt td{font-size:21px;line-height:1.25;padding:9px 12px} table.cmpt td:first-child{font-weight:600;white-space:nowrap;padding-left:0}
+table.cmpt td:last-child,table.cmpt th:last-child{background:var(--blue-soft)}
+table.cmpt tr:first-child th:last-child{border-radius:14px 14px 0 0} table.cmpt tr:last-child td:last-child{border-radius:0 0 14px 14px}
+table.lad .nm small{display:block;font:500 17px/1.2 var(--sans);color:var(--ink2);margin-top:4px;white-space:nowrap}
+table.lad .nm small sup{font-size:12px}
+.fitrow{display:grid;grid-template-columns:290px 1fr;gap:26px;align-items:center;margin-top:6px}
+.fitrow .read .k{line-height:1.25}
+.steps.s3{grid-template-columns:44px auto 1fr;gap:12px 20px;margin:8px 0 12px}
+.steps.s3 .w{font:500 21px/1.25 var(--sans);color:var(--ink2)}
+.rd{display:flex;align-items:center;gap:26px;margin-top:6px;font-size:27px} .rd p{margin:0;font:500 24px/1.3 var(--sans)}
+.bridge{display:flex;align-items:center;gap:20px;margin:10px 0 0;font-size:24px} .bridge > span:last-child{font:500 22px/1.3 var(--sans);color:var(--ink2)}
+.rd .tex{white-space:nowrap;flex:0 0 auto}
+.bridge .tex{white-space:nowrap}
+.qr{text-align:center} .qr svg{width:400px;height:400px;display:block;margin:0 auto;border-radius:18px;box-shadow:0 0 0 2px var(--line)}
+.qrurl{font:700 40px/1.1 var(--disp);letter-spacing:-.01em;margin:18px 0 0}
+.qrpath{font:500 21px/1.2 var(--mono);color:var(--ink2);margin:6px 0 0}
 </style>
 </head>
 <body>
 <main id="stage">
 
-<!-- 1 -->
+<!-- 01-title.html [final] -->
 <section class="slide title" data-sec="" data-aim="" data-title="Title" data-demo="title">
   <div id="titleArt" class="viz" aria-hidden="true"></div>
   <h1>Logistic<br>regression</h1>
-  <p class="sub">From odds to a model for a yes-or-no response</p>
+  <p class="sub">From odds to a model for yes or no</p>
   <div class="meta"><b>STAT 3530 Applied Linear Models</b><br>Anjana Yatawara</div>
 </section>
 
-<!-- 2 -->
-<section class="slide" data-sec="Where we are" data-aim="1:30" data-title="Where we are">
-  <h1>Where we are in STAT 3530</h1>
-  <div class="g g-60">
-    <div>
-      <h2>So far</h2>
-      <ul class="done">
-        <li>The linear model in algebraic and matrix form: <span class="tex" data-tex="\mathbf{y}=\mathbf{X}\boldsymbol\beta+\boldsymbol\varepsilon"></span></li>
-        <li>Least squares: <span class="tex" data-tex="\hat{\boldsymbol\beta}=(\mathbf{X}'\mathbf{X})^{-1}\mathbf{X}'\mathbf{y}"></span></li>
-        <li>Inference: <i>t</i> and <i>F</i> tests, confidence and prediction intervals</li>
-        <li>Diagnostics and transformations</li>
-        <li>Polynomial terms and dummy regressors</li>
-        <li>Model selection</li>
-      </ul>
-    </div>
-    <div>
-      <h2>You also bring</h2>
-      <ul class="done">
-        <li>Bernoulli and binomial, expected value</li>
-        <li>Logarithms and <span class="tex" data-tex="e^{x}"></span></li>
-        <li>R</li>
-      </ul>
-    </div>
-  </div>
-  <div class="today">Every response so far has been a number. Today the response is yes or no.</div>
+<!-- 02-map.html [final] -->
+<section class="slide" data-sec="Where we are" data-aim="" data-title="Where are we?" data-demo="map">
+  <h1>Where are we?</h1>
+  <div class="viz" id="mapTree" style="margin-top:4px"></div>
+  <p class="say">So far: regression, the answer is a number. Today: classification, the answer is a category.</p>
 </section>
 
-<!-- 3 -->
-<section class="slide" data-sec="Today's question" data-aim="4:00" data-title="Today's question" data-demo="hook">
-  <h1>Your friend studied <span id="hookD1">3 hours</span> for the exam.<br>Will they pass?</h1>
+<!-- 03-regression.html [final] -->
+<section class="slide" data-sec="Where we are" data-aim="" data-title="So far: regression">
+  <h1>So far: regression</h1>
+  <p class="lead">In regression, we use predictors to predict a <b>number</b>.</p>
+  <div class="pipe p3">
+    <div class="pcard">
+      <table class="mini">
+        <tr><th style="text-align:left">car</th><th>weight</th><th>transmission</th><th class="y">mpg</th></tr>
+        <tr><td style="text-align:left">Mazda RX4</td><td>2.620</td><td>manual</td><td class="y"><b>21.0</b></td></tr>
+        <tr><td style="text-align:left">Datsun 710</td><td>2.320</td><td>manual</td><td class="y"><b>22.8</b></td></tr>
+        <tr><td style="text-align:left">Hornet 4 Drive</td><td>3.215</td><td>automatic</td><td class="y"><b>21.4</b></td></tr>
+        <tr><td style="text-align:left">Valiant</td><td>3.460</td><td>automatic</td><td class="y"><b>18.1</b></td></tr>
+      </table>
+    </div>
+    <div class="pmodel"><span class="tex" data-tex="\hat y=\mathbf{x}'\hat{\boldsymbol\beta}"></span></div>
+    <div class="pbox">
+      <svg viewBox="0 0 300 96" role="img" aria-label="A number line from minus infinity to infinity">
+        <line x1="40" y1="60" x2="260" y2="60" stroke="#14161a" stroke-width="3"/>
+        <path d="M40 60 l14 -8 v16 z M260 60 l-14 -8 v16 z" fill="#14161a"/>
+        <text x="16" y="69" text-anchor="middle" style="font:500 26px var(--sans);fill:#14161a">−∞</text><text x="284" y="69" text-anchor="middle" style="font:500 26px var(--sans);fill:#14161a">∞</text>
+        <circle cx="128" cy="60" r="10" fill="#f9ab00" stroke="#fff" stroke-width="3"/><text x="128" y="34" text-anchor="middle" style="font:italic 600 28px var(--sans);fill:#14161a">ŷ</text>
+      </svg>
+    </div>
+  </div>
+  <div class="pipecap p3"><div><b>Input:</b> predictors<br><span style="font-size:20px;color:var(--ink2)">numbers, or categories coded 0 and 1</span></div><div><b>Model:</b> a linear combination</div><div><b>Output:</b> a number<br><span style="font-size:20px;color:var(--ink2)">any number</span></div></div>
+  <div class="exs"><h2>Examples</h2>
+    <ul><li>Predict a car’s <b>miles per gallon</b> from its weight and transmission.</li><li>Predict a <b>house price</b> from its size.</li><li>Predict a <b>salary</b> from years of experience.</li></ul>
+  </div>
+  <p class="say">Predictors go in, we take a linear combination, and a number comes out. It can be any number.</p>
+</section>
+
+<!-- 04-classification.html [final] -->
+<section class="slide" data-sec="Where we are" data-aim="" data-title="Now: classification" data-demo="path">
+  <h1>Now: classification</h1>
+  <p class="lead">In classification, we use predictors to predict a <b>category</b>.</p>
+  <div class="pipe p4">
+    <div class="pcard"><table class="mini" id="pcTable"></table></div>
+    <div class="pmodel" style="font-size:44px"><span class="tex" data-tex="\hat\pi=\sigma(\mathbf{x}'\hat{\boldsymbol\beta})"></span></div>
+    <div class="pbox" style="text-align:left;font-size:26px;line-height:1.5">If <span class="tex" data-tex="\hat\pi\ge t"></span>: predict <b>1</b><br>If <span class="tex" data-tex="\hat\pi&lt;t"></span>: predict <b>0</b></div>
+    <div class="pbox" style="background:#e6f4ea;font-size:26px;line-height:1.35"><span class="tex" data-tex="\hat y=1\ \text{or}\ 0" style="font-size:32px"></span><br><span style="font-size:21px">passed, or did not</span></div>
+  </div>
+  <div class="pipecap p4"><div><b>Input:</b> predictors</div><div><b>Model:</b> linear part, then an S-curve <span class="tex" data-tex="\sigma"></span></div><div><b>Decision rule:</b> we choose the threshold <i>t</i></div><div><b>Output:</b> a class</div></div>
+  <div class="exs"><ul><li><span class="tex" data-tex="\hat\pi"></span> is a <b>probability</b>: a number between 0 and 1.</li><li>A common threshold is <i>t</i> = 0.5. It is a choice, not a rule.</li></ul></div>
+  <p class="say">First the model gives a probability. Then a decision rule turns it into a class.</p>
+</section>
+
+<!-- 05-game.html [final] -->
+<section class="slide" data-sec="Where we are" data-aim="" data-title="Number or category?" data-demo="game">
+  <h1>Number or category?</h1>
+  <div class="pics" id="gmGrid"></div>
+  <div class="ctl" style="margin-top:12px"><button class="btn" id="gmAll">Show all</button><button class="btn" id="gmReset">Start again</button></div>
+  <p class="say">A number: regression. A category: classification.</p>
+</section>
+
+<!-- 06-kinds.html [final] -->
+<section class="slide" data-sec="Where we are" data-aim="" data-title="Kinds of classification" data-demo="kinds">
+  <h1>Kinds of classification</h1>
+  <div class="kinds">
+    <div class="kind now">
+      <div><span class="tagp now">Today</span></div>
+      <h2>Binary: two classes</h2>
+      <p class="yv">We code <i>y</i> as 1 or 0. The “yes” class is 1.</p>
+      <ul><li>1 = passed, 0 = did not pass</li><li>1 = disease, 0 = healthy</li><li>1 = spam, 0 = not spam</li></ul>
+      <div class="viz" id="kdBin"></div>
+      <p class="mod">Model: <b>logistic regression</b></p>
+    </div>
+    <div class="kind">
+      <div><span class="tagp">Later</span></div>
+      <h2>Multiclass: no order</h2>
+      <p class="yv">Three or more classes.</p>
+      <ul><li>Blood type</li><li>Which major a student picks</li><li>A handwritten digit, 0 to 9</li></ul>
+      <div class="chips"><span>A</span><span>B</span><span>AB</span><span>O</span></div>
+      <p class="mod">Model: <b>multinomial</b> logistic regression</p>
+    </div>
+    <div class="kind">
+      <div><span class="tagp">Later</span></div>
+      <h2>Ordinal: in order</h2>
+      <p class="yv">Three or more classes, ranked.</p>
+      <ul><li>Letter grade</li><li>A rating from 1 to 5 stars</li><li>Pain: none, mild, severe</li></ul>
+      <div class="chips ord"><span>F</span><i>&lt;</i><span>D</span><i>&lt;</i><span>C</span><i>&lt;</i><span>B</span><i>&lt;</i><span>A</span></div>
+      <p class="mod">Model: <b>ordinal</b> logistic regression</p>
+    </div>
+  </div>
+  <p class="say">Today we do binary: two classes, coded 1 and 0.</p>
+</section>
+
+<!-- 07-plan.html [final] -->
+<section class="slide" data-sec="Today's example" data-aim="" data-title="Logistic regression: goals">
+  <h1>Logistic regression</h1>
+  <h2 style="margin-top:10px">By the end of today, you can</h2>
+  <ol class="goals">
+    <li>Turn a probability into odds and back.</li>
+    <li>Explain why a straight line is the wrong model for a 0 or 1 response.</li>
+    <li>Write the logistic regression model in algebraic and matrix form, and use it to predict a probability.</li>
+    <li>Say what β₀ and β₁ mean, using odds.</li>
+  </ol>
+  <p class="say">It is called regression because it models a probability with a linear part. We use that probability to classify: <i>y</i> = 1 or 0.</p>
+</section>
+
+<!-- 08-example.html [final] -->
+<section class="slide" data-sec="Today's example" data-aim="" data-title="Today's example: 200 students" data-demo="example">
+  <h1>Today’s example: 200 students, one exam</h1>
   <div class="g g-36">
     <div>
-      <div class="ask" style="margin-top:6px"><span class="who">Predict first</span><p>What is the chance they pass? Write a percent on your handout.</p></div>
-      <p class="sm">We have data on 200 students from one introductory statistics class: how many hours each studied for the exam, and whether they passed.</p>
-      <p class="sm">Last week the response would have been the exam score. Today all we record is pass or did not pass.</p>
+      <table class="mini" id="exTable"></table>
+      <div class="read" style="margin-top:20px"><div class="k" id="exLab">Out of 200 students</div><div class="v mid" id="exCount"></div></div>
+      <p class="xs" style="margin-top:14px">Simulated data for teaching.</p>
+    </div>
+    <div><div class="viz" id="exPlot"></div><div class="ctl" style="margin-top:0;justify-content:flex-end"><button class="btn" id="exPlay">Play again</button></div></div>
+  </div>
+  <p class="say"><i>x</i> is the hours a student studied. <i>y</i> is 1 if the student passed, and 0 if not.</p>
+</section>
+
+<!-- 09-friend.html [final] -->
+<section class="slide" data-sec="Today's example" data-aim="" data-title="Your friend studied 3 hours" data-demo="friend">
+  <h1>Your friend studied 3 hours for the exam.<br>Will they pass?</h1>
+  <div class="g g-36">
+    <div>
+      <div class="ask" style="margin-top:6px"><p>What is the chance they pass? Write down a percent.</p></div>
+    </div>
+    <div><div class="viz" id="frPlot"></div></div>
+  </div>
+  <p class="say">We cannot be sure of yes or no. We can give a chance.</p>
+</section>
+
+<!-- 10-odds-general.html [final] -->
+<section class="slide" data-sec="1 Odds" data-aim="" data-title="Probability and odds: definitions">
+  <h1>Probability and odds: two ways to say a chance</h1>
+  <div class="two" style="margin-top:8px">
+    <div class="panel"><h2>Probability of an event</h2>
+      <div class="eq tex" style="font-size:29px;margin:10px 0 12px" data-tex="P(\text{event})=\dfrac{\text{outcomes where it happens}}{\text{all outcomes}}"></div>
+      <p class="sm ink" style="margin:0">Always between 0 and 1. We write <span class="tex" data-tex="\pi"></span> for a probability.</p></div>
+    <div class="panel"><h2>Odds of an event</h2>
+      <div class="eq tex" style="font-size:29px;margin:10px 0 12px" data-tex="\text{odds}=\dfrac{\text{outcomes where it happens}}{\text{outcomes where it does not}}=\dfrac{\pi}{1-\pi}"></div>
+      <p class="sm ink" style="margin:0">From 0 up, with no upper limit. Odds of 1 are an even chance.</p></div>
+  </div>
+  <div class="g g-50" style="margin-top:26px;align-items:center">
+    <div>
+      <p style="margin-bottom:10px"><b>Example.</b> Roll a fair die. The event: a six.</p>
+      <div class="viz" style="max-width:600px"><svg viewBox="0 0 692 112" role="img" aria-label="Six faces of a die. The six is the event. The other five faces are not."><rect x="20" y="10" width="92" height="92" rx="18" fill="#fff" stroke="#f2622e" stroke-width="5"/><circle cx="66" cy="56" r="8.5" fill="#14161a"/><rect x="132" y="10" width="92" height="92" rx="18" fill="#fff" stroke="#f2622e" stroke-width="5"/><circle cx="154" cy="32" r="8.5" fill="#14161a"/><circle cx="202" cy="80" r="8.5" fill="#14161a"/><rect x="244" y="10" width="92" height="92" rx="18" fill="#fff" stroke="#f2622e" stroke-width="5"/><circle cx="266" cy="32" r="8.5" fill="#14161a"/><circle cx="290" cy="56" r="8.5" fill="#14161a"/><circle cx="314" cy="80" r="8.5" fill="#14161a"/><rect x="356" y="10" width="92" height="92" rx="18" fill="#fff" stroke="#f2622e" stroke-width="5"/><circle cx="378" cy="32" r="8.5" fill="#14161a"/><circle cx="426" cy="32" r="8.5" fill="#14161a"/><circle cx="378" cy="80" r="8.5" fill="#14161a"/><circle cx="426" cy="80" r="8.5" fill="#14161a"/><rect x="468" y="10" width="92" height="92" rx="18" fill="#fff" stroke="#f2622e" stroke-width="5"/><circle cx="490" cy="32" r="8.5" fill="#14161a"/><circle cx="538" cy="32" r="8.5" fill="#14161a"/><circle cx="514" cy="56" r="8.5" fill="#14161a"/><circle cx="490" cy="80" r="8.5" fill="#14161a"/><circle cx="538" cy="80" r="8.5" fill="#14161a"/><rect x="580" y="10" width="92" height="92" rx="18" fill="#1463ff" stroke="#1463ff" stroke-width="5"/><circle cx="602" cy="32" r="8.5" fill="#fff"/><circle cx="650" cy="32" r="8.5" fill="#fff"/><circle cx="602" cy="56" r="8.5" fill="#fff"/><circle cx="650" cy="56" r="8.5" fill="#fff"/><circle cx="602" cy="80" r="8.5" fill="#fff"/><circle cx="650" cy="80" r="8.5" fill="#fff"/></svg></div>
+      <p class="sm" style="margin-top:10px">1 face is a six. 5 faces are not.</p>
     </div>
     <div>
-      <div class="viz" id="hookField"></div>
-      <div class="ctl">
-        <div class="slider"><label for="hookDist">Hours studied<output id="hookDistOut"></output></label><input type="range" id="hookDist" min="0" max="10" step="1" value="3"></div>
-        <button class="btn pri" id="hookTen">Show 10 students</button>
-        <button class="btn" id="hookAll">Show every student</button>
+      <div class="res"><div class="eq tex" data-tex="\pi=\dfrac{1}{6}=0.17"></div><p>1 out of all 6 faces.</p></div>
+      <div class="res" style="margin-bottom:0"><div class="eq tex" data-tex="\text{odds}=\dfrac{1}{5}=0.20"></div><p>1 against the 5 that are not. We say “1 to 5”.</p></div>
+    </div>
+  </div>
+  <p class="say">Probability compares with all outcomes. Odds compare with the outcomes where it does not happen.</p>
+</section>
+
+<!-- 11-odds-define.html [final] -->
+<section class="slide" data-sec="1 Odds" data-aim="" data-title="Probability and odds for our students" data-demo="oddsA">
+  <h1>Our students who studied 3 hours</h1>
+  <div class="two" style="margin-top:6px">
+    <div class="panel" id="oaCardP"><h2>Probability of passing</h2><div class="eq tex" style="margin:6px 0 10px;font-size:29px" data-tex="\pi=\dfrac{\text{number who passed }(y=1)}{\text{number of students}}"></div></div>
+    <div class="panel" id="oaCardO"><h2>Odds of passing</h2><div class="eq tex" style="margin:6px 0 10px;font-size:29px" data-tex="\text{odds}=\dfrac{\text{number who passed }(y=1)}{\text{number who did not }(y=0)}=\dfrac{\pi}{1-\pi}"></div></div>
+  </div>
+  <div class="g g-40" style="margin-top:16px;gap:44px">
+    <div>
+      <div class="ctl" style="margin:0 0 2px"><span class="sm ink">Studied 3 hours</span><div class="seg" role="group" aria-label="Step"><button class="btn" id="oaS0" aria-pressed="true">Count</button><button class="btn" id="oaS1" aria-pressed="false">Probability</button><button class="btn" id="oaS2" aria-pressed="false">Odds</button></div></div>
+      <div class="viz" id="oaDots"></div>
+    </div>
+    <div>
+      <div class="res reveal" id="oaResP"><div class="eq" id="oaEqP"></div><p><b>How to read it:</b> out of every 100 students like these, about 33 pass.</p></div>
+      <div class="res reveal" id="oaResO"><div class="eq" id="oaEqO"></div><p><b>How to read it:</b> 1 student passes for every 2 who do not. We say “1 to 2”.</p></div>
+    </div>
+  </div>
+  <p class="say">Probability compares with everyone. Odds compare with those who did not.</p>
+</section>
+
+<!-- 12-odds-scales.html [final] -->
+<section class="slide" data-sec="1 Odds" data-aim="" data-title="The same chance on two scales" data-demo="oddsScale">
+  <h1>The same chance on two scales</h1>
+  <div class="g g-36">
+    <div>
+      <p style="margin-bottom:4px"><span class="tex" data-tex="\pi"></span> is the chance of <b>passing</b>. <span class="tex" data-tex="1-\pi"></span> is the chance of <b>not passing</b>. The odds compare the two.</p>
+      <div class="eq tex" style="margin:8px 0 10px" data-tex="\text{odds}=\dfrac{\pi}{1-\pi}\qquad\pi=\dfrac{\text{odds}}{1+\text{odds}}"></div>
+      <p style="margin:0;font-size:25px"><b>Probability:</b> always between 0 and 1.</p>
+      <p style="margin:0 0 4px;font-size:25px"><b>Odds:</b> from 0 up, with no upper limit.</p>
+      <table class="t tight" style="width:100%;margin-top:6px">
+        <tr><th>Probability</th><th>Odds</th><th>Pass to not pass</th></tr>
+        <tr><td>0.10</td><td>0.11</td><td>1 to 9</td></tr>
+        <tr><td>0.25</td><td>0.33</td><td>1 to 3</td></tr>
+        <tr><td><b>0.50</b></td><td><b>1</b></td><td><b>1 to 1, even</b></td></tr>
+        <tr><td>0.75</td><td>3</td><td>3 to 1</td></tr>
+        <tr><td>0.90</td><td>9</td><td>9 to 1</td></tr>
+      </table>
+    </div>
+    <div>
+      <div class="viz" id="osPlot"></div>
+      <div class="reads" style="margin:4px 0 0;flex-wrap:nowrap"><div class="read" style="flex:0 0 36%"><div class="k" id="osKP"></div><div class="v mid" id="osVP"></div></div><div class="read" style="flex:1;min-width:0"><div class="k" id="osKO"></div><div class="v mid" id="osVO"></div></div></div>
+      <div class="ctl" style="margin-top:6px"><div class="slider"><label for="osP">Out of 100 students, how many pass?<output id="osPo"></output></label><input type="range" id="osP" min="1" max="99" step="1" value="33"></div><button class="btn" data-os="25">25</button><button class="btn" data-os="50">50</button><button class="btn" data-os="75">75</button><button class="btn" data-os="90">90</button><button class="btn" data-os="99">99</button></div>
+    </div>
+  </div>
+  <p class="say">Probability stays between 0 and 1. Odds start at 0 and have no upper limit.</p>
+</section>
+
+<!-- 13-odds-turn.html [final] -->
+<section class="slide" data-sec="1 Odds" data-aim="" data-title="Your turn: 5 hours" data-demo="oddsB">
+  <h1>Your turn: 5 hours</h1>
+  <div class="g g-46">
+    <div>
+      <div class="viz" id="obDots"></div>
+    </div>
+    <div>
+      <div class="ask" style="margin-top:0"><p>28 students studied 5 hours. 19 passed and 9 did not. Find the probability and the odds.</p></div>
+      <div class="res reveal" id="obResP"><div class="eq" id="obEqP"></div><p><b>Read it:</b> about 68 of every 100 students like these pass.</p></div>
+      <div class="res reveal" id="obResO"><div class="eq" id="obEqO"></div><p><b>Read it:</b> about 2 pass for every 1 who does not. “2 to 1”.</p></div>
+      <div class="ctl"><button class="btn pri" id="obShowP">Show the probability</button><button class="btn pri" id="obShowO">Show the odds</button><button class="btn" id="obReset">Start again</button></div>
+    </div>
+  </div>
+  <p class="say">Odds above 1: passing is more likely than not passing.</p>
+</section>
+
+<!-- 14-odds-compare.html [final] -->
+<section class="slide" data-sec="1 Odds" data-aim="" data-title="How much better is 5 hours than 3 hours?" data-demo="oddsC">
+  <h1>How much better is 5 hours than 3 hours?</h1>
+  <p class="lead" style="margin-bottom:0">We can compare the two groups with probabilities, or with odds. The two answers are different.</p>
+  <div class="viz" id="ocPlot" style="margin-top:22px"></div>
+  <div class="ctl" style="margin-top:14px"><button class="btn pri" id="ocP">Compare the probabilities</button><button class="btn pri" id="ocO">Compare the odds</button><button class="btn" id="ocReset">Start again</button></div>
+  <div class="cmp" style="margin-top:18px">
+    <p class="reveal" id="ocS1"><span class="mult">× 2.0</span><span>A student who studied 5 hours is about <b>2 times as likely to pass</b> as a student who studied 3 hours.</span></p>
+    <p class="reveal" id="ocS2"><span class="mult">× 4.2</span><span>The <b>odds of passing</b> for a student who studied 5 hours are <b>4.2 times the odds</b> for a student who studied 3 hours. This number is the <b>odds ratio</b>.</span></p>
+  </div>
+  <p class="say">Compare probabilities, or compare odds. The odds ratio is the one that logistic regression uses.</p>
+</section>
+
+<!-- 15-odds-quick.html [final] -->
+<section class="slide" data-sec="1 Odds" data-aim="" data-title="Quick practice: odds" data-demo="quick">
+  <h1>Quick practice</h1>
+  <div class="q"><p><span class="n">1</span>The chance of rain tomorrow is 0.20. What are the odds of rain?</p>
+    <button class="btn" data-qa="qa1">Show</button><div class="a gone" id="qa1"><span class="tex" data-tex="\dfrac{0.20}{0.80}=0.25"></span>. One wet day for every 4 dry days: “1 to 4”.</div></div>
+  <div class="q"><p><span class="n">2</span>A team has odds of 4 to 1 to win. What is the probability that it wins?</p>
+    <button class="btn" data-qa="qa2">Show</button><div class="a gone" id="qa2"><span class="tex" data-tex="\dfrac{4}{1+4}=0.80"></span>. Four wins for every loss is 4 wins out of 5 games.</div></div>
+  <p class="say">odds = π / (1 − π), and π = odds / (1 + odds).</p>
+</section>
+
+<!-- 16-line.html [final] -->
+<section class="slide" data-sec="2 Why not a line?" data-aim="" data-title="First idea: a straight line" data-demo="ols01">
+  <h1>First idea: use the tool we know, a straight line</h1>
+  <div class="g g-36">
+    <div>
+      <p style="margin-bottom:4px">Least squares, with <i>y</i> coded 1 and 0:</p>
+      <div class="eq tex" style="margin-top:4px" data-tex="\hat y = 0.041 + 0.112\,(\text{hours})"></div>
+      <div class="read" style="margin-top:14px"><div class="k" id="olK"></div><div class="v" id="olV"></div></div>
+      <p style="margin:16px 0 4px"><b>Problems</b></p>
+      <ul class="plain" style="margin-top:0;font-size:26px"><li>The output <span class="tex" data-tex="\hat y"></span> can be outside the range 0 to 1.</li><li>Some outputs cannot be interpreted. What does 1.16 mean? What would −0.2 mean?</li></ul>
+    </div>
+    <div>
+      <div class="viz" id="olPlot"></div>
+      <div class="ctl" style="margin-top:2px"><div class="slider"><label for="olD">Check the line at<output id="olDo"></output></label><input type="range" id="olD" min="0" max="10" step="1" value="4"></div></div>
+      <p class="xs" style="margin-top:4px">Dashed: the same line, continued past our data.</p>
+    </div>
+  </div>
+  <p class="say">A straight line can leave the range 0 to 1. Our <i>y</i> cannot.</p>
+</section>
+
+<!-- 17-averages-regression.html [final] -->
+<section class="slide" data-sec="2 Why not a line?" data-aim="" data-title="Back to basics: the graph of averages" data-demo="avgReg">
+  <h1>Back to basics: the graph of averages</h1>
+  <div class="g g-36">
+    <div>
+      <p>Least squares is not a good fit for a 0 or 1 response. Let us start fresh.</p>
+      <p>How does regression predict? For an input <i>x</i>: take the cases near <i>x</i>, <b>average their <i>y</i></b>, and predict that.</p>
+      <div class="read"><div class="k" id="arK"></div><div class="v" id="arV"></div></div>
+      <p class="reveal" id="arObs" style="margin-top:14px">The averages fall close to a straight line. That line is what least squares finds.</p>
+    </div>
+    <div>
+      <div class="viz" id="arPlot"></div>
+      <div class="ctl" style="margin-top:2px">
+        <div class="slider"><label for="arX">Parents’ height<output id="arXo"></output></label><input type="range" id="arX" min="64" max="72" step="1" value="66"></div>
+        <button class="btn pri" id="arAll">Average at every x</button><button class="btn" id="arLine">Add the line</button><button class="btn" id="arReset">Start again</button>
       </div>
-      <div class="kicks" id="hookKicks"></div>
-      <p id="hookText" class="sm ink" style="margin-top:10px" aria-live="polite"></p>
+      <p class="xs" style="margin-top:6px">A classic regression example: heights of parents and their grown children. Simulated here.</p>
+    </div>
+  </div>
+  <p class="say">For each <i>x</i>, average the <i>y</i> values nearby. For a numeric <i>y</i>, the averages fall close to a line.</p>
+</section>
+
+<!-- 18-averages.html [final] -->
+<section class="slide" data-sec="2 Why not a line?" data-aim="" data-title="The graph of averages for our students" data-demo="avg">
+  <h1>The graph of averages for our students</h1>
+  <div class="g g-36">
+    <div>
+      <p>The same recipe. At each number of hours, <b>average <i>y</i></b>. Here <i>y</i> is 1 or 0.</p>
+      <div class="read"><div class="k" id="avK"></div><div class="v" id="avV"></div></div>
+      <div class="reveal" id="avObs" style="margin-top:14px">
+        <p style="margin-bottom:6px"><b>What we see</b></p>
+        <ul class="plain" style="margin-top:0;font-size:26px"><li>A better fit than the straight line.</li><li>Every prediction is between 0 and 1.</li><li>The predictions do not follow a line. They follow an <b>S</b>.</li></ul>
+      </div>
+    </div>
+    <div>
+      <div class="viz" id="avPlot"></div>
+      <div class="ctl" style="margin-top:2px">
+        <div class="slider"><label for="avX">Hours studied<output id="avXo"></output></label><input type="range" id="avX" min="0" max="10" step="1" value="3"></div>
+        <button class="btn pri" id="avAll">Average at every hour</button><button class="btn" id="avReset">Start again</button>
+      </div>
+    </div>
+  </div>
+  <p class="say">For a 0 or 1 response, the averages stay between 0 and 1, and they follow an S.</p>
+</section>
+
+<!-- 19-probability.html [final] -->
+<section class="slide" data-sec="2 Why not a line?" data-aim="" data-title="Each average is a probability" data-demo="prob">
+  <h1>Each average is a probability</h1>
+  <div class="g g-46" style="grid-template-columns:44fr 56fr">
+    <div>
+      <p style="margin-bottom:6px">To get the average at one value of <i>x</i>:</p>
+      <ol class="plain" style="margin-top:0"><li>Count the students with <i>y</i> = 1.</li><li>Divide by the number of students at that <i>x</i>.</li></ol>
+      <div class="eq tex" style="font-size:26px;margin-top:18px" data-tex="P(Y=1\mid x)=\dfrac{\text{number with } y=1 \text{ at } x}{\text{number of students at } x}"></div>
+      <div class="eq" id="pbEq" style="font-size:32px;margin-top:22px"></div>
+      <p style="margin-top:16px">So each point estimates the <b>probability that <i>y</i> is 1</b> at that <i>x</i>. We call this probability <span class="tex" data-tex="\pi"></span>.</p>
+      <p class="sm ink"><b>New goal:</b> a model for this probability.</p>
+    </div>
+    <div>
+      <div class="viz" id="pbPlot"></div>
+      <div class="ctl" style="margin-top:2px"><div class="slider"><label for="pbX">Hours studied<output id="pbXo"></output></label><input type="range" id="pbX" min="0" max="10" step="1" value="3"></div></div>
+    </div>
+  </div>
+  <p class="say">Each average estimates a probability: the probability that <i>y</i> is 1, for that <i>x</i>.</p>
+</section>
+
+<!-- 20-need.html [final] -->
+<section class="slide" data-sec="3 The model" data-aim="" data-title="What we need: any number in, a probability out">
+  <h1>What we need: any number in, a probability out</h1>
+  <p class="lead">The averages follow an S, between 0 and 1. A straight line cannot do that. We need a new function.</p>
+  <div class="viz" style="margin-top:10px">
+    <svg viewBox="0 0 1416 400" role="img" aria-label="Any number goes in at the top. A number between 0 and 1 must come out at the bottom.">
+      <g stroke="#cfd3da" stroke-width="2.5" fill="none"><path d="M230 92 C230 200 590 200 590 304"/><path d="M470 92 C470 200 650 200 650 304"/><path d="M708 92 V304"/><path d="M946 92 C946 200 766 200 766 304"/><path d="M1186 92 C1186 200 826 200 826 304"/></g>
+      <line x1="120" y1="92" x2="1296" y2="92" stroke="#14161a" stroke-width="4"/><path d="M104 92 l22 -11 v22 z M1312 92 l-22 -11 v22 z" fill="#14161a"/>
+      <g fill="#14161a"><circle cx="230" cy="92" r="8"/><circle cx="470" cy="92" r="8"/><circle cx="708" cy="92" r="8"/><circle cx="946" cy="92" r="8"/><circle cx="1186" cy="92" r="8"/></g>
+      <text x="70" y="102" text-anchor="middle" style="font:600 30px var(--sans);fill:#14161a">−∞</text><text x="1348" y="102" text-anchor="middle" style="font:600 30px var(--sans);fill:#14161a">∞</text>
+      <text x="708" y="46" text-anchor="middle" style="font:600 27px var(--sans);fill:#14161a">Input: the linear part β₀ + β₁x can be any number</text>
+      <rect x="508" y="166" width="400" height="68" rx="34" fill="#14161a"/><text x="708" y="211" text-anchor="middle" style="font:700 30px var(--sans);fill:#fff">a function: which one?</text>
+      <line x1="560" y1="304" x2="856" y2="304" stroke="#1463ff" stroke-width="10" stroke-linecap="round"/>
+      <g fill="#1463ff"><circle cx="590" cy="304" r="9" stroke="#fff" stroke-width="3"/><circle cx="650" cy="304" r="9" stroke="#fff" stroke-width="3"/><circle cx="708" cy="304" r="9" stroke="#fff" stroke-width="3"/><circle cx="766" cy="304" r="9" stroke="#fff" stroke-width="3"/><circle cx="826" cy="304" r="9" stroke="#fff" stroke-width="3"/></g>
+      <text x="530" y="314" text-anchor="middle" style="font:600 30px var(--sans);fill:#14161a">0</text><text x="886" y="314" text-anchor="middle" style="font:600 30px var(--sans);fill:#14161a">1</text>
+      <text x="708" y="364" text-anchor="middle" style="font:600 27px var(--sans);fill:#14161a">Output: a probability must be between 0 and 1</text>
+    </svg>
+  </div>
+  <p class="say">We need a function that takes any number and returns a number between 0 and 1.</p>
+</section>
+
+<!-- 21-log-warmup.html [final] -->
+<section class="slide" data-sec="3 The model" data-aim="" data-title="Warm-up: what does the log do?" data-demo="logwarm">
+  <h1>Warm-up: what does the log do?</h1>
+  <div class="g g-36">
+    <div>
+      <p>A function takes each input to an output. Start with one we know: the natural <b>log</b>.</p>
+      <p>We put in numbers between 0 and ∞. What values can come out?</p>
+      <div class="read"><div class="k" id="lwK"></div><div class="v mid" id="lwV"></div></div>
+      <div class="ctl"><button class="btn pri" id="lwShow">Show the answer</button></div>
+      <div class="key reveal" id="lwAns"><p>The log takes inputs in <b>(0, ∞)</b> to outputs in <b>(−∞, ∞)</b>.</p><p class="sm ink" style="margin:8px 0 0">Near 0 it goes down without limit. For large <i>x</i> it keeps growing. It always increases.</p></div>
+    </div>
+    <div>
+      <div class="viz" id="lwPlot"></div>
+      <div class="ctl" style="margin-top:2px"><div class="slider"><label for="lwX"><span>Input <i>x</i></span><output id="lwXo"></output></label><input type="range" id="lwX" min="0.05" max="8" step="0.05" value="1"></div></div>
+    </div>
+  </div>
+  <p class="say">The log takes a positive number in, and any number can come out.</p>
+</section>
+
+<!-- 22-candidates.html [final] -->
+<section class="slide" data-sec="3 The model" data-aim="" data-title="Which function works?" data-demo="cands">
+  <h1>Which function works?</h1>
+  <p class="lead">It must accept any number, and its output must stay between 0 and 1.</p>
+  <div class="cands" id="cdGrid"></div>
+  <div class="ctl" style="margin-top:10px"><button class="btn" id="cdAll">Show all</button><button class="btn" id="cdReset">Start again</button><span class="sm" style="flex:1">The blue band is where a probability must stay: between 0 and 1.</span></div>
+  <p class="say">Only the third function accepts every number and always stays between 0 and 1.</p>
+</section>
+
+<!-- 23-sigmoid.html [final] -->
+<section class="slide" data-sec="3 The model" data-aim="" data-title="The logistic function" data-demo="sigm">
+  <h1>The logistic function</h1>
+  <div class="g g-36">
+    <div>
+      <div class="eq tex" style="font-size:38px;margin-top:4px" data-tex="\sigma(z)=\dfrac{1}{1+e^{-z}}"></div>
+      <p class="sm ink">Also called the <b>sigmoid</b>. Logistic regression is named after it.</p>
+      <ul class="plain" style="font-size:27px"><li>Input: any number.</li><li>Output: always between 0 and 1.</li><li>At <i>z</i> = 0 it is exactly <span class="tex" data-tex="\tfrac12"></span>.</li><li>Far left: close to 0. Far right: close to 1.</li><li>It always increases, in an S shape.</li></ul>
+      <div class="read" style="margin-top:14px"><div class="k" id="sgK"></div><div class="v mid" id="sgV"></div></div>
+    </div>
+    <div>
+      <div class="viz" id="sgPlot"></div>
+      <div class="ctl" style="margin-top:2px"><div class="slider"><label for="sgZ"><span>Input <i>z</i></span><output id="sgZo"></output></label><input type="range" id="sgZ" min="-6" max="6" step="0.1" value="0"></div></div>
+    </div>
+  </div>
+  <p class="say">The logistic function: any number in, a number between 0 and 1 out.</p>
+</section>
+
+<!-- 24-dials.html [final] -->
+<section class="slide" data-sec="3 The model" data-aim="" data-title="Shift it and scale it" data-demo="dials">
+  <h1>Shift it and scale it: put a line inside the S-curve</h1>
+  <div class="g g-60" style="gap:40px">
+    <div>
+      <div class="viz" id="dlPlot"></div>
+      <div class="ctl">
+        <div class="slider"><label for="dlB0">Shift it left or right: β₀<output id="dlB0o"></output></label><input type="range" id="dlB0" min="-8" max="3" step="0.05" value="0"></div>
+        <div class="slider"><label for="dlB1">Make it steeper: β₁<output id="dlB1o"></output></label><input type="range" id="dlB1" min="-0.5" max="2" step="0.01" value="1"></div>
+      </div>
+    </div>
+    <div>
+      <div class="panel now" style="margin-top:0"><h2>Simple logistic regression</h2><div class="eq tex" style="font-size:34px;margin:8px 0 6px" data-tex="\pi=\sigma(\beta_0+\beta_1x)"></div><p class="sm ink" style="margin:0">where <span class="tex" style="font-size:26px" data-tex="\sigma(z)=\dfrac{1}{1+e^{-z}}"></span></p></div>
+      <div class="eq" id="dlEq" style="font-size:30px;margin-top:22px"></div>
+      <p class="sm ink" id="dlHalf" style="min-height:31px"></p>
+      <ul class="plain"><li><b>β₁</b> larger: steeper. Below 0: the curve flips.</li><li><b>β₀</b>: moves the curve left or right.</li></ul>
+      <div class="ctl"><button class="btn pri" id="dlFitBtn">Use the fitted values</button><button class="btn" id="dlReset">Start again</button></div>
+      <p class="reveal sm ink" id="dlFit" style="margin-top:12px">For our students the computer finds <span class="tex" data-tex="\hat\beta_0=-2.8"></span> and <span class="tex" data-tex="\hat\beta_1=0.7"></span>. A hat means: estimated from the data. How it finds them comes at the end.</p>
+    </div>
+  </div>
+  <p class="say">β₀ shifts the curve. β₁ sets how steep it is.</p>
+</section>
+
+<!-- 25-model.html [final] -->
+<section class="slide" data-sec="3 The model" data-aim="" data-title="The logistic regression model">
+  <h1>The logistic regression model</h1>
+  <div class="g g-50">
+    <div>
+      <div class="two">
+        <div class="panel"><h2>Linear regression</h2>
+          <div class="eq tex" style="font-size:38px;margin:18px 0 14px" data-tex="\hat y=\mathbf{x}'\hat{\boldsymbol\beta}"></div>
+          <p class="sm ink" style="margin:0">Output: any number.</p>
+        </div>
+        <div class="panel now"><h2>Logistic regression</h2>
+          <div class="eq tex" style="font-size:38px;margin:18px 0 14px" data-tex="\hat\pi=\sigma(\mathbf{x}'\hat{\boldsymbol\beta})"></div>
+          <p class="sm ink" style="margin:0">Output: a probability.</p>
+        </div>
+      </div>
+      <p style="margin-top:20px"><b>Step 1</b>, the linear part: <span class="tex" data-tex="\mathbf{x}'\boldsymbol\beta=\beta_0+\beta_1x_1+\dots+\beta_px_p"></span>, as in regression.</p>
+      <p><b>Step 2</b>: the logistic function <span class="tex" data-tex="\sigma(z)=\dfrac{1}{1+e^{-z}}"></span> turns it into a probability.</p>
+      <p class="sm ink">Here <span class="tex" data-tex="\pi"></span> is <span class="tex" data-tex="P(Y=1\mid\mathbf{x})"></span>: the probability that <i>y</i> is 1 for a case with predictors <b>x</b>.</p>
+      <p class="sm ink">There is no error term <span class="tex" data-tex="+\,\varepsilon"></span>. The randomness is in <i>y</i> itself: <i>y</i> is 1 with probability <span class="tex" data-tex="\pi"></span>, and 0 with probability <span class="tex" data-tex="1-\pi"></span>.</p>
+    </div>
+    <div>
+      <h2 style="margin-top:6px">Three ways to write the same model</h2>
+      <div class="eq tex" style="font-size:31px;margin:20px 0" data-tex="P(Y=1\mid\mathbf{x})=\sigma(\mathbf{x}'\boldsymbol\beta)"></div>
+      <div class="eq tex" style="font-size:31px;margin:20px 0" data-tex="P(Y=1\mid\mathbf{x})=\dfrac{1}{1+e^{-\mathbf{x}'\boldsymbol\beta}}"></div>
+      <div class="eq tex" style="font-size:31px;margin:20px 0" data-tex="P(Y=1\mid\mathbf{x})=\dfrac{1}{1+e^{-(\beta_0+\beta_1x_1+\dots+\beta_px_p)}}"></div>
+      <p class="sm ink" style="margin-top:22px">Our students have one predictor, hours studied: <span class="tex" data-tex="\pi=\sigma(\beta_0+\beta_1x)"></span>. For all 200 at once: <span class="tex" data-tex="\boldsymbol\pi=\sigma(\mathbf{X}\boldsymbol\beta)"></span>.</p>
+    </div>
+  </div>
+  <p class="say">Logistic regression: the linear part we know, then the logistic function.</p>
+</section>
+
+<!-- 26-compute.html [final] -->
+<section class="slide" data-sec="3 The model" data-aim="" data-title="Compute a probability" data-demo="calc">
+  <h1>Compute a probability for one student</h1>
+  <p class="lead" style="margin-bottom:0">A student who studied <b id="cpD1">3 hours</b>.</p>
+  <div class="g g-46">
+    <div>
+      <div class="eq tex" style="margin-top:0" data-tex="\hat\pi=\sigma(-2.8+0.7\,\text{hours})"></div>
+      <div class="steps" id="cpSteps">
+        <div class="n">1</div><div class="t"><b>The linear part.</b> <span id="cpS1"></span><div class="sm ink" style="margin-top:6px">In matrix form: <span id="cpMat"></span></div></div>
+        <div class="n">2</div><div class="t"><b>The S-curve.</b> <span id="cpS2"></span></div>
+      </div>
+      <div class="ctl" style="margin:4px 0 8px"><button class="btn pri" id="cpNext">Show the next step</button></div>
+      <p class="sm ink" id="cpObs" style="min-height:30px"></p>
+      <div class="ask"><p>A student who studied 6 hours: find the linear part, then the probability.</p></div>
+    </div>
+    <div>
+      <div class="viz" id="cpPlot"></div>
+      <div class="ctl"><div class="slider"><label for="cpD">Hours studied<output id="cpDo"></output></label><input type="range" id="cpD" min="0" max="10" step="1" value="3"></div><button class="btn" data-cp="3">3 hours</button><button class="btn" data-cp="6">6 hours</button></div>
+    </div>
+  </div>
+  <p class="say">Two steps: the linear part, then the S-curve.</p>
+</section>
+
+<!-- 27-meaning-question.html [final] -->
+<section class="slide" data-sec="4 What β₀ and β₁ mean" data-aim="" data-title="What do β₀ and β₁ mean?" data-demo="meanQ">
+  <h1>What do β₀ and β₁ mean?</h1>
+  <p class="lead" style="margin-bottom:0">In linear regression, one more unit of <i>x</i> adds the slope to the prediction. Is it the same here?</p>
+  <div class="g" style="grid-template-columns:42fr 58fr;gap:36px;margin-top:8px">
+    <div>
+      <div class="viz" id="mqL"></div>
+      <p style="margin:2px 0 0;font-size:24px;line-height:1.32" id="mqLt"></p>
+      <p class="bridge"><span class="tex" data-tex="\hat y=\beta_0+\beta_1x"></span><span>The linear part stands alone.</span></p>
+    </div>
+    <div>
+      <div class="viz" id="mqR"></div>
+      <div class="ctl" style="margin-top:0"><div class="slider"><label for="mqX">One more hour of study, starting from<output id="mqXo"></output></label><input type="range" id="mqX" min="0" max="9" step="1" value="3"></div></div>
+      <p style="margin:4px 0 0;font-size:24px;line-height:1.32" id="mqRt"></p>
+      <p class="bridge"><span class="tex" data-tex="\pi=\dfrac{1}{1+e^{-(\beta_0+\beta_1x)}}"></span><span>The linear part is inside the S-curve.</span></p>
+    </div>
+  </div>
+  <p class="say">On a line, one more unit of <i>x</i> always adds the same amount. On the S-curve it does not: β₁ is not a change in probability.</p>
+</section>
+
+<!-- 28-linear-part-alone.html [final] -->
+<section class="slide" data-sec="4 What β₀ and β₁ mean" data-aim="" data-title="Get the linear part alone" data-demo="algebra">
+  <h1>Get the linear part alone</h1>
+  <p class="lead" style="margin-bottom:0">The slope of a line is easy to read because β₀ + β₁<i>x</i> stands alone. Let us get it alone here too.</p>
+  <div class="g" style="grid-template-columns:48fr 52fr;gap:48px;margin-top:10px">
+    <div>
+      <div class="steps s3" id="alSteps">
+        <div class="n" data-st="1">1</div><div class="t tex" data-st="1" data-tex="\pi=\dfrac{1}{1+e^{-(\beta_0+\beta_1x)}}"></div><div class="w" data-st="1">the model</div>
+        <div class="n hide" data-st="2">2</div><div class="t tex hide" data-st="2" data-tex="\dfrac{1}{\pi}=1+e^{-(\beta_0+\beta_1x)}"></div><div class="w hide" data-st="2">take 1 over each side</div>
+        <div class="n hide" data-st="3">3</div><div class="t tex hide" data-st="3" data-tex="\dfrac{1-\pi}{\pi}=e^{-(\beta_0+\beta_1x)}"></div><div class="w hide" data-st="3">subtract 1</div>
+        <div class="n hide" data-st="4">4</div><div class="t tex hide" data-st="4" data-tex="\dfrac{\pi}{1-\pi}=e^{\beta_0+\beta_1x}"></div><div class="w hide" data-st="4">take 1 over each side again</div>
+        <div class="n hide" data-st="5">5</div><div class="t tex hide" data-st="5" data-tex="\log\dfrac{\pi}{1-\pi}=\beta_0+\beta_1x"></div><div class="w hide" data-st="5">take the log</div>
+      </div>
+      <div class="ctl"><button class="btn pri" id="alNext">Next step</button><button class="btn" id="alReset">Start again</button></div>
+    </div>
+    <div>
+      <h2 style="margin:0 0 10px">Read it like a line</h2>
+      <div class="panel" style="padding:14px 22px;margin-bottom:12px"><h2 style="font-size:20px">Linear regression</h2>
+        <div class="rd"><span class="tex" data-tex="\hat y=\beta_0+\beta_1x"></span><p>One more unit of <i>x</i> adds β₁ to <span class="tex" data-tex="\hat y"></span>.</p></div></div>
+      <div class="reveal" id="alRead">
+        <div class="panel now" style="padding:14px 22px"><h2 style="font-size:20px">Logistic regression</h2>
+          <div class="rd"><span class="tex" data-tex="\log\dfrac{\pi}{1-\pi}=\beta_0+\beta_1x"></span><p>One more unit of <i>x</i> adds β₁ to <span class="tex" data-tex="\log\dfrac{\pi}{1-\pi}"></span>.</p></div></div>
+        <p style="margin:18px 0 0;font-size:26px"><b>The same reading, with a new left side.</b> But what is <span class="tex" data-tex="\log\dfrac{\pi}{1-\pi}"></span>&nbsp;?</p>
+      </div>
+    </div>
+  </div>
+  <p class="say">With the linear part alone, we can read β₁ as on a line. Only the left side is new.</p>
+</section>
+
+<!-- 29-log-odds-scale.html [final] -->
+<section class="slide" data-sec="4 What β₀ and β₁ mean" data-aim="" data-title="The left side is the log of the odds" data-demo="scales3">
+  <h1>The left side is the log of the odds</h1>
+  <p class="lead" style="margin-bottom:0"><span class="tex" data-tex="\dfrac{\pi}{1-\pi}"></span> is the <b>odds</b>, from the start of class. Its log is called the <b>log-odds</b>.</p>
+  <div class="g" style="grid-template-columns:58fr 42fr;gap:40px;margin-top:4px">
+    <div>
+      <div class="viz" id="s3Plot"></div>
+      <div class="ctl" style="margin-top:0;flex-wrap:wrap;gap:8px 10px">
+        <div class="slider" style="flex:1 0 100%"><label for="s3P">Probability<output id="s3Po"></output></label><input type="range" id="s3P" min="1" max="99" step="1" value="33"></div>
+        <button class="btn" data-s3x="0.333333">8 of 24</button><button class="btn" data-s3="10">0.10</button><button class="btn" data-s3="25">0.25</button><button class="btn" data-s3="50">0.50</button><button class="btn" data-s3="75">0.75</button><button class="btn" data-s3="90">0.90</button>
+      </div>
+    </div>
+    <div>
+      <div class="steps" style="margin:0 0 8px;gap:12px 14px;align-items:start">
+        <div class="n">1</div><div class="t" style="font-size:24px;line-height:1.3"><b>Odds:</b> the chance it happens, over the chance it does not. From 0 up, with no upper limit.</div>
+        <div class="n">2</div><div class="t" style="font-size:24px;line-height:1.3"><b>Log-odds:</b> the log of the odds. It can be any number, like a line.</div>
+      </div>
+      <table class="t tight" style="margin-top:2px">
+        <tr><th></th><th>Lowest</th><th>Even chance</th><th>Highest</th></tr>
+        <tr><td>Probability</td><td>0</td><td>0.5</td><td>1</td></tr>
+        <tr><td>Odds</td><td>0</td><td>1</td><td>no limit</td></tr>
+        <tr><td>Log-odds</td><td>no limit</td><td>0</td><td>no limit</td></tr>
+      </table>
+      <div class="key" style="margin:12px 0 0;padding:14px 20px"><p style="font-size:24px">For each one-unit increase in <i>x</i>, the <b>log-odds go up by β₁</b>.</p></div>
+      <p class="sm ink" style="margin:10px 0 0">Log means the natural log. The log-odds is also called the <b>logit</b>.</p>
+    </div>
+  </div>
+  <p class="say">The left side of the model is the log-odds. One more unit of <i>x</i> adds β₁ to the log-odds.</p>
+</section>
+
+<!-- 30-three-pictures.html [final] -->
+<section class="slide" data-sec="4 What β₀ and β₁ mean" data-aim="" data-title="On the log-odds scale, the model is a straight line" data-demo="threePics">
+  <h1>On the log-odds scale, the model is a straight line</h1>
+  <p class="lead" style="margin-bottom:0">The same model for the same students, drawn on three vertical scales.</p>
+  <div class="pics3" id="tpGrid">
+    <div class="pic3"><span class="tagp ok">The model</span><h2>Probability</h2>
+      <div class="eq tex" data-tex="\pi=\dfrac{1}{1+e^{-(\beta_0+\beta_1x)}}"></div><div class="viz" id="tpP"></div><p>Not a line in <i>x</i>. Always between 0 and 1.</p></div>
+    <div class="pic3 hide"><span class="tagp ok">Divide by 1 − π</span><h2>Odds</h2>
+      <div class="eq tex" data-tex="\dfrac{\pi}{1-\pi}=e^{\beta_0+\beta_1x}"></div><div class="viz" id="tpO"></div><p>Not a line in <i>x</i>. From 0 up, no limit.</p></div>
+    <div class="pic3 hide"><span class="tagp now">Take the log</span><h2>Log-odds</h2>
+      <div class="eq tex" data-tex="\log\dfrac{\pi}{1-\pi}=\beta_0+\beta_1x"></div><div class="viz" id="tpL"></div><p><b>A straight line in <i>x</i>.</b> It can be any number.</p></div>
+  </div>
+  <div class="ctl" style="margin-top:8px"><button class="btn pri" id="tpNext">Next step</button><button class="btn" id="tpReset">Start again</button><span class="sm" style="flex:1">Curves use the fitted values −2.8 and 0.7. Blue dot, 3 hours: <span class="tex" data-tex="\hat\pi=0.33"></span>, odds 0.50, log-odds −0.7.</span></div>
+  <p class="say">The probability is not a linear function of <i>x</i>. The log-odds are. It is one model, on different vertical scales.</p>
+</section>
+
+<!-- 31-slope.html [final] -->
+<section class="slide" data-sec="4 What β₀ and β₁ mean" data-aim="" data-title="What does the slope 0.7 mean?" data-demo="slopeM">
+  <h1>What does the slope 0.7 mean?</h1>
+  <div class="g" style="grid-template-columns:44fr 56fr;gap:44px;margin-top:6px">
+    <div>
+      <p class="sm ink" style="margin:0 0 2px">The fitted model, on the log-odds scale:</p>
+      <div class="eq tex" style="font-size:30px;margin:6px 0 10px" data-tex="\log\dfrac{\hat\pi}{1-\hat\pi}=-2.8+0.7\,(\text{hours})"></div>
+      <div class="steps" style="margin:6px 0 8px;gap:12px 14px;align-items:start">
+        <div class="n">1</div><div class="t" style="font-size:25px;line-height:1.32">For each extra hour of study, the log-odds of passing <b>go up by 0.7</b>. This is the slope of the line.</div>
+        <div class="n">2</div><div class="t" style="font-size:25px;line-height:1.32">Adding 0.7 to the log of the odds <b>multiplies</b> the odds by <span class="tex" data-tex="e^{0.7}"></span>:
+          <div class="tex" style="font-size:24px;margin-top:8px" data-tex="\dfrac{\text{odds at }x+1}{\text{odds at }x}=\dfrac{e^{\beta_0+\beta_1(x+1)}}{e^{\beta_0+\beta_1x}}=e^{\beta_1}=e^{0.7}=2.0"></div></div>
+      </div>
+      <div class="key" style="margin:10px 0 0;padding:16px 22px"><p style="font-size:26px">For each extra hour of study, the <b>odds of passing are multiplied by 2.0</b>. The odds double.</p><p class="sm ink" style="margin:8px 0 0"><span class="tex" data-tex="e^{\beta_1}"></span> is the <b>odds ratio</b> for one more unit of <i>x</i>.</p></div>
+    </div>
+    <div>
+      <div class="ctl" style="margin:0 0 6px"><div class="seg" id="smSeg"><button class="btn" data-sm="1" aria-pressed="true">1 more hour</button><button class="btn" data-sm="2" aria-pressed="false">2 more hours</button></div>
+        <div class="slider"><label for="smX">starting from<output id="smXo"></output></label><input type="range" id="smX" min="0" max="9" step="1" value="3"></div></div>
+      <table class="lad">
+        <tr><th></th><th id="smH0"></th><th></th><th id="smH1"></th><th></th></tr>
+        <tr class="same"><td class="nm">Log-odds<small>= −2.8 + 0.7 (hours)</small></td><td class="v" id="smL0"></td><td class="op"><span id="smLop"></span></td><td class="v" id="smL1"></td><td class="wh">always the same</td></tr>
+        <tr class="same"><td class="nm">Odds<small>= <i>e</i><sup> log-odds</sup></small></td><td class="v" id="smO0"></td><td class="op"><span id="smOop"></span></td><td class="v" id="smO1"></td><td class="wh">always the same</td></tr>
+        <tr class="diff"><td class="nm">Probability<small>= odds / (1 + odds)</small></td><td class="v" id="smP0"></td><td class="op"><span id="smPop"></span></td><td class="v" id="smP1"></td><td class="wh">depends on the start</td></tr>
+      </table>
+      <p style="margin:12px 0 0;font-size:24px;line-height:1.32" id="smSay"></p>
+    </div>
+  </div>
+  <p class="say">Each extra hour of study adds 0.7 to the log-odds, so it multiplies the odds of passing by 2.0.</p>
+</section>
+
+<!-- 32-intercept.html [final] -->
+<section class="slide" data-sec="4 What β₀ and β₁ mean" data-aim="" data-title="What does the intercept −2.8 mean?" data-demo="intercept">
+  <h1>What does the intercept −2.8 mean?</h1>
+  <div class="g" style="grid-template-columns:48fr 52fr;gap:44px;margin-top:6px">
+    <div>
+      <p style="margin:0 0 6px">Put <i>x</i> = 0 in the fitted model.</p>
+      <div class="steps" style="margin:8px 0;gap:12px 14px">
+        <div class="n">1</div><div class="t" style="font-size:25px"><b>Log-odds:</b> <span class="tex" data-tex="-2.8+0.7(0)=-2.8"></span></div>
+        <div class="n">2</div><div class="t" style="font-size:25px"><b>Odds:</b> <span class="tex" data-tex="e^{-2.8}=0.06"></span></div>
+        <div class="n">3</div><div class="t" style="font-size:25px"><b>Probability:</b> <span class="tex" data-tex="\dfrac{0.06}{1+0.06}=0.06"></span></div>
+      </div>
+      <div class="key" style="margin:10px 0 0;padding:16px 22px"><p style="font-size:26px">For a student who studied <b>0 hours</b>, the odds of passing are 0.06. That is about 1 to 16. The probability of passing is about 0.06.</p></div>
+      <p class="sm ink" style="margin:12px 0 0">In the data, 0 of the 8 students who studied 0 hours passed.</p>
+      <p class="sm ink" style="margin:6px 0 0">As in linear regression, the intercept has a meaning only if <i>x</i> = 0 makes sense. Here it does.</p>
+    </div>
+    <div>
+      <div class="viz" id="icPlot"></div>
+    </div>
+  </div>
+  <p class="say">β₀ is the log-odds when <i>x</i> = 0. For a student who studied 0 hours, the odds of passing are 0.06.</p>
+</section>
+
+<!-- 33-practice.html [final] -->
+<section class="slide" data-sec="4 What β₀ and β₁ mean" data-aim="" data-title="Practice: read the coefficients" data-demo="quick">
+  <h1>Practice: read the coefficients</h1>
+  <p class="sub" style="margin-bottom:2px;font-size:23px">Fitted model: <span class="tex" data-tex="\log\dfrac{\hat\pi}{1-\hat\pi}=-2.8+0.7\,(\text{hours})"></span></p>
+  <div class="q tight"><p><span class="n">1</span>A classmate says: “Every extra hour of study doubles my chance of passing.” Fix the sentence.</p>
+    <button class="btn" data-qa="pr1">Show</button><div class="a gone" id="pr1">Every extra hour of study doubles the <b>odds</b> of passing, not the probability. At 6 hours the probability is already 0.80. It cannot double to 1.60.</div></div>
+  <div class="q tight"><p><span class="n">2</span>One student studied 2 hours more than another. Compare their odds of passing.</p>
+    <button class="btn" data-qa="pr2">Show</button><div class="a gone" id="pr2"><span class="tex" data-tex="e^{0.7\times 2}=e^{1.4}=4.1"></span>. The odds of passing for the student who studied 2 hours more are about 4 times the odds for the other student.</div></div>
+  <div class="q tight"><p><span class="n">3</span>At how many hours of study is the probability of passing one half?</p>
+    <button class="btn" data-qa="pr3">Show</button><div class="a gone" id="pr3">A probability of 0.5 means odds of 1, and log-odds of 0. Solve <span class="tex" data-tex="-2.8+0.7x=0"></span>: <i>x</i> = 4 hours.</div></div>
+  <div class="q tight"><p><span class="n">4</span>For the same students, a model with hours of gaming as the only predictor has slope −0.4. What does it say?</p>
+    <button class="btn" data-qa="pr4">Show</button><div class="a gone" id="pr4"><span class="tex" data-tex="e^{-0.4}=0.67"></span>. Each extra hour of gaming multiplies the odds of passing by 0.67. The odds go down by about a third. A negative slope means the odds go down as <i>x</i> goes up.</div></div>
+  <p class="say">To read a slope: say odds, give the multiplier, and name the unit of <i>x</i>.</p>
+</section>
+
+<!-- 34-threshold.html [final] -->
+<section class="slide" data-sec="5 A decision" data-aim="" data-title="From a probability to a decision" data-demo="cut">
+  <h1>From a probability to a decision</h1>
+  <div class="g g-36" style="grid-template-columns:44fr 56fr;gap:40px">
+    <div>
+      <p style="margin-bottom:8px">The model gives a probability. To say pass or not pass, we choose a <b>threshold</b>.</p>
+      <div class="key" style="margin:6px 0 8px;padding:14px 22px"><p id="ctRule" style="font-size:24px;margin:0"></p></div>
+      <table class="cm" id="ctCM">
+        <tr><th class="c0">Confusion matrix</th><th>The rule says<br>pass</th><th>The rule says<br>not pass</th></tr>
+        <tr><th class="r">Passed (y = 1)</th><td class="ok"><b id="cmTP"></b><span>right</span></td><td class="no"><b id="cmFN"></b><span>mistake</span></td></tr>
+        <tr><th class="r">Did not pass (y = 0)</th><td class="no"><b id="cmFP"></b><span>mistake</span></td><td class="ok"><b id="cmTN"></b><span>right</span></td></tr>
+      </table>
+      <p style="margin:4px 0 0;font-size:24px"><b>Right: <span id="ctAcc"></span>.</b> <span id="ctMis"></span></p>
+      <p style="margin:10px 0 0;font-size:23px;line-height:1.32"><b>How do we choose the threshold?</b> It is our decision. Raise it, and we wrongly say “pass” less often, but we miss more students who do pass. Choose by which mistake costs more. If both cost the same, 0.5 is the usual start.</p>
+    </div>
+    <div>
+      <div class="viz" id="ctPlot"></div>
+      <div class="ctl" style="margin-top:2px"><div class="slider"><label for="ctT">Threshold on the probability<output id="ctTo"></output></label><input type="range" id="ctT" min="0.1" max="0.9" step="0.05" value="0.5"></div><button class="btn" id="ctHalf">Back to 0.5</button></div>
+    </div>
+  </div>
+  <p class="say">The model gives a probability. The threshold is our choice, and it trades one kind of mistake for the other.</p>
+</section>
+
+<!-- 35-summary.html [final] -->
+<section class="slide" data-sec="Summary" data-aim="" data-title="Summary">
+  <h1>Summary</h1>
+  <div class="g" style="grid-template-columns:54fr 46fr;gap:48px;margin-top:4px">
+    <div>
+      <ol class="three sum">
+        <li><span class="tex" data-tex="\text{odds}=\dfrac{\pi}{1-\pi}"></span>. Probability and odds are two scales for one chance.</li>
+        <li>A straight line is the wrong model for a 1 or 0 response. It leaves the range 0 to 1.</li>
+        <li>Logistic regression: <span class="tex" data-tex="\pi=\sigma(\mathbf{x}'\boldsymbol\beta)"></span>. On the log-odds scale it is a line: <span class="tex" data-tex="\log\dfrac{\pi}{1-\pi}=\mathbf{x}'\boldsymbol\beta"></span>.</li>
+        <li><span class="tex" data-tex="e^{\beta_1}"></span> multiplies the odds for each extra unit of <i>x</i>. For our students <span class="tex" data-tex="e^{0.7}=2.0"></span>: each extra hour of study doubles the odds of passing.</li>
+      </ol>
+      <p style="margin:14px 0 0;font-size:25px">Your friend who studied 3 hours: <span class="tex" data-tex="\hat\pi=0.33"></span>. About one chance in three. Compare it with your guess.</p>
+    </div>
+    <div>
+      <table class="t tight cmpt">
+        <tr><th></th><th>Linear regression</th><th>Logistic regression</th></tr>
+        <tr><td>Response <i>y</i></td><td>a number</td><td>1 or 0</td></tr>
+        <tr><td>We model</td><td>the mean of <i>y</i></td><td>the probability that <span style="white-space:nowrap"><i>y</i> = 1</span></td></tr>
+        <tr><td>A line on</td><td>the scale of <i>y</i></td><td>the log-odds scale</td></tr>
+        <tr><td>Slope β₁</td><td>added to <span class="tex" data-tex="\hat y"></span> per unit of <i>x</i></td><td><span class="tex" data-tex="e^{\beta_1}"></span> multiplies the odds per unit of <i>x</i></td></tr>
+        <tr><td>Fitted by</td><td>least squares</td><td>maximum likelihood</td></tr>
+      </table>
     </div>
   </div>
 </section>
 
-<!-- 4 -->
-<section class="slide" data-sec="Today's question" data-aim="4:45" data-title="The data" data-demo="data">
+<!-- 36-website.html [final] -->
+<section class="slide" data-sec="Summary" data-aim="" data-title="Keep going: the course page">
+  <h1>Keep going on the course page</h1>
+  <div class="g" style="grid-template-columns:40fr 60fr;gap:64px;margin-top:10px;align-items:center">
+    <div class="qr"><svg role="img" aria-label="QR code for the lesson page on yatawara.com" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 410 410" class="segno"><g transform="scale(10)"><path fill="#fff" d="M0 0h41v41h-41z"/><path class="qrline" stroke="#14161a" d="M2 2.5h7m1 0h1m2 0h2m1 0h1m1 0h1m2 0h2m1 0h5m3 0h7m-37 1h1m5 0h1m1 0h2m2 0h1m1 0h4m1 0h1m1 0h2m2 0h2m1 0h1m1 0h1m5 0h1m-37 1h1m1 0h3m1 0h1m1 0h1m2 0h1m7 0h1m1 0h1m1 0h1m1 0h3m2 0h1m1 0h3m1 0h1m-37 1h1m1 0h3m1 0h1m6 0h2m1 0h2m2 0h2m1 0h3m2 0h1m1 0h1m1 0h3m1 0h1m-37 1h1m1 0h3m1 0h1m1 0h1m3 0h1m1 0h2m3 0h4m1 0h1m3 0h1m1 0h1m1 0h3m1 0h1m-37 1h1m5 0h1m2 0h1m1 0h1m2 0h1m5 0h1m1 0h2m1 0h2m1 0h1m1 0h1m5 0h1m-37 1h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7m-23 1h1m1 0h3m6 0h1m2 0h1m-29 1h1m2 0h11m5 0h1m1 0h4m1 0h4m2 0h1m1 0h3m-35 1h2m5 0h1m1 0h2m3 0h1m1 0h1m3 0h3m2 0h1m3 0h2m2 0h1m-36 1h1m2 0h6m1 0h2m1 0h4m1 0h8m1 0h1m2 0h2m4 0h1m-37 1h2m2 0h2m1 0h1m2 0h1m1 0h2m2 0h2m1 0h2m1 0h1m3 0h3m2 0h1m1 0h4m-34 1h1m2 0h1m1 0h3m1 0h2m1 0h1m4 0h1m3 0h1m2 0h1m2 0h1m2 0h1m2 0h1m-37 1h3m1 0h2m2 0h6m1 0h2m4 0h1m1 0h1m1 0h5m2 0h2m-31 1h1m1 0h2m1 0h1m1 0h2m1 0h4m1 0h2m7 0h1m4 0h5m-36 1h5m1 0h1m1 0h1m2 0h1m1 0h1m4 0h1m1 0h3m2 0h1m1 0h4m1 0h2m1 0h1m-35 1h2m1 0h2m2 0h1m1 0h1m2 0h1m2 0h3m1 0h2m1 0h2m1 0h2m1 0h1m3 0h3m-33 1h2m1 0h2m1 0h2m2 0h1m2 0h1m4 0h1m4 0h1m3 0h1m2 0h1m-35 1h1m1 0h2m2 0h3m2 0h3m2 0h4m1 0h1m1 0h1m1 0h3m2 0h1m5 0h1m-34 1h3m2 0h1m1 0h1m1 0h1m2 0h2m1 0h3m1 0h2m1 0h1m1 0h1m1 0h1m3 0h1m2 0h1m-36 1h2m2 0h4m2 0h1m4 0h2m1 0h1m3 0h2m1 0h7m-33 1h1m2 0h1m3 0h1m3 0h3m1 0h1m1 0h3m2 0h2m3 0h1m1 0h1m2 0h1m1 0h2m-33 1h1m1 0h3m2 0h1m3 0h3m4 0h1m1 0h1m3 0h5m1 0h1m2 0h1m-35 1h1m1 0h2m1 0h1m2 0h1m3 0h1m1 0h1m1 0h1m5 0h1m1 0h1m1 0h1m2 0h4m-35 1h3m2 0h7m1 0h1m1 0h1m1 0h1m2 0h5m3 0h1m1 0h2m-32 1h1m1 0h2m1 0h1m2 0h4m1 0h1m4 0h2m2 0h2m1 0h1m1 0h3m2 0h1m-33 1h2m4 0h1m2 0h1m3 0h3m5 0h2m4 0h1m1 0h3m3 0h2m-37 1h1m2 0h2m2 0h3m4 0h1m1 0h1m2 0h1m4 0h1m1 0h1m1 0h2m1 0h1m2 0h2m-36 1h1m2 0h1m2 0h1m1 0h1m2 0h2m2 0h1m3 0h2m1 0h1m1 0h2m2 0h9m-29 1h3m1 0h1m1 0h2m1 0h6m4 0h2m3 0h1m1 0h2m-36 1h7m1 0h6m1 0h1m1 0h4m2 0h2m1 0h1m1 0h1m1 0h1m1 0h1m3 0h1m-37 1h1m5 0h1m1 0h1m1 0h1m8 0h3m1 0h1m1 0h1m1 0h2m3 0h1m3 0h1m-37 1h1m1 0h3m1 0h1m1 0h1m2 0h1m1 0h1m2 0h1m1 0h1m1 0h2m1 0h2m1 0h7m2 0h2m-37 1h1m1 0h3m1 0h1m1 0h1m1 0h2m8 0h1m1 0h2m6 0h1m2 0h1m2 0h1m-37 1h1m1 0h3m1 0h1m2 0h2m2 0h2m3 0h1m4 0h1m2 0h1m1 0h2m2 0h1m1 0h1m1 0h1m-37 1h1m5 0h1m3 0h2m2 0h2m1 0h1m6 0h1m1 0h1m3 0h1m1 0h5m-37 1h7m1 0h2m2 0h1m3 0h1m2 0h2m2 0h2m1 0h1m1 0h4m1 0h1m2 0h1"/></g></svg><p class="qrurl">yatawara.com</p><p class="qrpath">/teaching/specialtopics/logisticregression</p></div>
+    <div>
+      <p style="font-size:30px;margin:0 0 14px">Scan the code, or type the address. Everything from today is there:</p>
+      <ul style="font-size:28px;line-height:1.5;margin:0;padding-left:30px">
+        <li>these slides, with every tool you saw today</li>
+        <li>the handout and its answer key</li>
+        <li>a video and a podcast of this lesson</li>
+        <li>practice games on odds and on reading the coefficients</li>
+        <li>the data for the 200 students</li>
+      </ul>
+      <p class="sm ink" style="margin:18px 0 0">The data are simulated for teaching.</p>
+    </div>
+  </div>
+  <p class="say">Thank you. Everything from today is at yatawara.com.</p>
+</section>
+
+<!-- 37-fit.html [final] -->
+<section class="slide" data-sec="Next class" data-aim="" data-title="How do we find β₀ and β₁?" data-demo="mle">
+  <h1>How do we find β₀ and β₁?</h1>
+  <div class="g" style="grid-template-columns:43fr 57fr;gap:40px;margin-top:6px">
+    <div>
+      <div class="two" style="gap:12px">
+        <div class="panel" style="padding:14px 18px"><h2 style="font-size:21px">Linear regression</h2><p style="margin:6px 0 0;font-size:22px;line-height:1.3">Make the sum of squared errors as <b>small</b> as possible. <b>Least squares.</b> A formula: <span class="tex" data-tex="\hat{\boldsymbol\beta}=(\mathbf{X}'\mathbf{X})^{-1}\mathbf{X}'\mathbf{y}"></span></p></div>
+        <div class="panel now" style="padding:14px 18px"><h2 style="font-size:21px">Logistic regression</h2><p style="margin:6px 0 0;font-size:22px;line-height:1.3">Make the data we saw as <b>probable</b> as possible. <b>Maximum likelihood.</b> No formula: the computer searches.</p></div>
+      </div>
+      <div class="steps" style="margin:14px 0 6px;gap:10px 14px;align-items:start">
+        <div class="n">1</div><div class="t" style="font-size:23px;line-height:1.3">Choose β₀ and β₁. They give one curve.</div>
+        <div class="n">2</div><div class="t" style="font-size:23px;line-height:1.3">For each student, take the probability the curve gives to <b>what really happened</b>: <span class="tex" data-tex="\pi_i"></span> if the student passed, <span class="tex" data-tex="1-\pi_i"></span> if not.</div>
+        <div class="n">3</div><div class="t" style="font-size:23px;line-height:1.3">Multiply over all 200 students. That is the <b>likelihood</b>. In practice we add the logs: the log-likelihood.</div>
+        <div class="n">4</div><div class="t" style="font-size:23px;line-height:1.3">Keep the curve with the largest value.</div>
+      </div>
+      <p class="sm ink" style="margin:8px 0 0">In R: <code>glm(passed ~ hours_studied, family = binomial)</code></p>
+    </div>
+    <div>
+      <div class="viz" id="mlPlot"></div>
+      <div class="ctl" style="margin-top:0">
+        <div class="slider"><label for="mlB0">β₀<output id="mlB0o"></output></label><input type="range" id="mlB0" min="-8" max="3" step="0.05" value="-1"></div>
+        <div class="slider"><label for="mlB1">β₁<output id="mlB1o"></output></label><input type="range" id="mlB1" min="-0.5" max="2" step="0.01" value="0.2"></div>
+      </div>
+      <div class="fitrow">
+        <div class="read" style="margin:0"><div class="k">Log-likelihood of this curve. Higher is better.</div><div class="v mid" id="mlLL"></div></div>
+        <div><div class="meter" style="margin:0 0 8px"><i id="mlMeter"></i></div><p class="sm" id="mlBest" style="margin:0"></p></div>
+      </div>
+      <div class="ctl" style="margin-top:8px"><button class="btn pri" id="mlML">Let the computer search</button><button class="btn" id="mlReset">Start again</button></div>
+    </div>
+  </div>
+  <p class="say">A good curve gives high probability to what really happened. Maximum likelihood keeps the curve that does this best.</p>
+</section>
+
+<!-- 60-backup-fit-likelihood.html [final] -->
+<section class="slide extra" data-sec="Backup" data-aim="" data-title="The likelihood: score a curve" data-demo="lik">
+  <span class="labtag">Backup</span>
+  <h1>The likelihood of a curve</h1>
+  <div class="g g-64">
+    <div>
+      <p class="sm ink" style="margin-bottom:4px">Twelve of the students. Each bar is the probability the current model gave to what actually happened: <span class="tex" data-tex="\pi_i"></span> if the student passed, <span class="tex" data-tex="1-\pi_i"></span> if not.</p>
+      <div class="lik" id="likBars"></div>
+      <div class="ctl">
+        <div class="slider"><label for="likLevel">Shift the curve</label><input type="range" id="likLevel" min="-3" max="3" step="0.01" value="0"></div>
+        <div class="slider"><label for="likSlope">Make it steeper<output id="likSlopeOut"></output></label><input type="range" id="likSlope" min="-0.5" max="2" step="0.01" value="0"></div>
+      </div>
+    </div>
+    <div>
+      <div class="eq" id="likEq" style="margin-top:0;font-size:26px"></div>
+      <div class="reads"><div class="read"><div class="k">Likelihood: multiply the 12 bars</div><div class="v mid" id="likL"></div></div><div class="read"><div class="k">Log-likelihood: add their logs</div><div class="v mid" id="likLL"></div></div></div>
+      <div class="eq tex" style="font-size:26px" data-tex="L(\boldsymbol\beta)=\prod_{i=1}^{n}\pi_i^{\,y_i}(1-\pi_i)^{1-y_i}"></div>
+      <div class="ctl"><button class="btn pri" id="likBest">Best curve for these 12</button><button class="btn" id="likNew">Another 12 students</button></div>
+      <p class="sm" id="likText" style="margin-top:14px"></p>
+    </div>
+  </div>
+  <p class="say">Each bar is the probability the curve gave to what really happened. Multiply the bars: that is the likelihood.</p>
+</section>
+
+<!-- 61-backup-fit-iterate.html [final] -->
+<section class="slide extra" data-sec="Backup" data-aim="" data-title="The search: step by step" data-demo="climb">
+  <span class="labtag">Backup</span>
+  <h1>The computer searches, step by step</h1>
+  <div class="g g-50">
+    <div><div class="viz" id="clPlot"></div></div>
+    <div>
+      <p style="margin-bottom:8px">Least squares had a formula. Maximum likelihood has none here. So the computer starts from a guess, improves it, and repeats.</p>
+      <table class="t tight" id="clTable" style="font-size:22px"></table>
+      <div class="ctl"><button class="btn pri" id="clStep">One more step</button><button class="btn" id="clReset">Start again from zero</button></div>
+      <p class="sm" id="clText" style="margin-top:10px;min-height:62px"></p>
+      <p class="xs" style="margin:0">Each step is a weighted least-squares fit. In R: <code>glm(passed ~ hours_studied, family = binomial)</code>.</p>
+    </div>
+  </div>
+  <p class="say">Start from a guess, improve it, repeat. The computer stops when the likelihood no longer goes up.</p>
+</section>
+
+<!-- 62-backup-r-output.html [final] -->
+<section class="slide extra" data-sec="Backup" data-aim="" data-title="The fitted model in R" data-demo="backup">
+  <span class="labtag">Backup</span>
+  <h1>The fitted model in R</h1>
+  <pre class="r" id="bkR" style="font-size:22px"></pre>
+  <p class="sm" style="margin-top:18px">Wald <i>z</i> statistics and the deviance are next class. The estimates are the maximum likelihood fit to all 200 students.</p>
+</section>
+
+<!-- 63-backup-fit-check.html [final] -->
+<section class="slide extra" data-sec="Backup" data-aim="" data-title="Does the model fit?" data-demo="backup">
+  <span class="labtag">Backup</span>
+  <h1>Does the model fit?</h1>
+  <div class="g g-50">
+    <div><table class="t" id="bkFit"></table></div>
+    <div>
+      <p>Observed and fitted proportions agree closely in every group of hours.</p>
+      <p class="sm ink">Adding a squared term for hours changes almost nothing (likelihood-ratio statistic 0.01 on 1 df). That is no surprise here: the data were simulated from a model that is linear on the log-odds scale. With real data this check matters, and it is where the next classes go.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 64-backup-how-sure.html [final] -->
+<section class="slide extra" data-sec="Backup" data-aim="" data-title="How sure are we?" data-demo="sim">
+  <span class="labtag">Backup</span>
+  <h1>How sure are we about this curve?</h1>
+  <div class="g g-36">
+    <div>
+      <p>These data are simulated, so we can do something impossible in real life: run the semester again with a new class.</p>
+      <div class="ctl" style="margin-bottom:10px"><span class="sm ink">Class size</span><div class="seg"><button class="btn" data-n="50" aria-pressed="true">50</button><button class="btn" data-n="200" aria-pressed="false">200</button><button class="btn" data-n="1000" aria-pressed="false">1,000</button></div></div>
+      <div class="ctl"><button class="btn pri" id="simOne">New class, refit</button><button class="btn" id="simMany">50 more classes</button><button class="btn" id="simClear">Clear</button></div>
+      <p class="sm ink" id="simText" style="margin-top:16px;min-height:62px" aria-live="polite">No new classes yet.</p>
+      <div class="key"><p style="font-size:24px">Each class gives a different curve. More students, less wobble. Next time: standard errors, intervals and tests for <span class="tex" data-tex="\boldsymbol\beta"></span>.</p></div>
+    </div>
+    <div>
+      <div class="viz" id="simPlot"></div>
+      <div class="legend"><span><i class="ln"></i>fit to our 200 students</span><span><i class="ln b"></i>fit to one new class</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- 65-backup-second-predictor.html [final] -->
+<section class="slide extra" data-sec="Backup" data-aim="" data-title="Next class: a second predictor" data-demo="two">
+  <span class="labtag">Backup</span>
+  <h1>Next class: add hours of gaming</h1>
+  <div class="g g-46">
+    <div>
+      <div class="eq" id="twoEq" style="margin-top:0;font-size:24px"></div>
+      <table class="t" id="twoTable" style="font-size:21px;margin-top:8px"></table>
+      <p class="sm ink" style="margin-top:14px">Holding gaming fixed, each hour of study still roughly doubles the odds of passing. Holding study fixed, each hour of gaming cuts the odds by about a quarter.</p>
+      <p class="sm ink">In matrix form nothing new happens: <span class="tex" data-tex="\mathbf{X}"></span> gains a column, <span class="tex" data-tex="\text{logit}(\boldsymbol\pi)=\mathbf{X}\boldsymbol\beta"></span> stays.</p>
+      <div class="ctl"><div class="slider"><label for="twoG">Hours of gaming that week<output id="twoGOut"></output></label><input type="range" id="twoG" min="0" max="8" step="1" value="3"></div></div>
+      <p class="sm ink" id="twoRead" style="margin-top:12px"></p>
+    </div>
+    <div><div class="viz" id="twoPlot"></div></div>
+  </div>
+</section>
+
+<!-- 66-backup-scales-with-data.html [final] -->
+<section class="slide extra" data-sec="Backup" data-aim="" data-title="Three scales, with the data" data-demo="scale">
+  <span class="labtag">Backup</span>
+  <h1>One model, three scales</h1>
+  <div class="g g-36">
+    <div>
+      <p id="scaleText"></p>
+      <div class="ask"><p>On which scale is the model a straight line?</p></div>
+      <div id="scaleModel" class="reveal">
+        <p style="margin-top:18px">On the log-odds scale the model is a line:</p>
+        <div class="eq big tex" data-tex="\log\dfrac{\pi_i}{1-\pi_i}=\beta_0+\beta_1x_i"></div>
+        <p>So we read the slope on the <b>log-odds</b> scale.</p>
+      </div>
+    </div>
+    <div>
+      <div class="ctl" style="margin:0 0 6px">
+        <div class="seg"><button class="btn" data-scale="p" aria-pressed="true">Probability</button><button class="btn" data-scale="o" aria-pressed="false">Odds</button><button class="btn" data-scale="l" aria-pressed="false">Log-odds</button></div>
+        <label class="chk"><input type="checkbox" id="scaleLine"> show the fitted model</label>
+      </div>
+      <div class="viz" id="scalePlot"></div>
+      <p class="xs" id="scaleNote"></p>
+    </div>
+  </div>
+</section>
+
+<!-- 67-backup-line-diagnostics.html [final] -->
+<section class="slide extra" data-sec="Backup" data-aim="" data-title="What else is wrong with the straight line?" data-demo="line">
+  <span class="labtag">Backup</span>
+  <h1>What else is wrong with the straight line?</h1>
+  <div class="g g-36">
+    <div>
+      <div class="eq tex" data-tex="\hat\pi = 0.041 + 0.112\,(\text{hours})"></div>
+      <div class="ask" style="margin:10px 0 12px"><p>At 10 hours, what does the line predict? What is wrong?</p></div>
+      <div class="read"><div class="k" id="lineK"></div><div class="v" id="lineV"></div></div>
+      <p class="sm ink reveal" id="lineNote" style="margin-top:8px">22 students studied 9 or 10 hours. The line gives every one of them a chance above 100%.</p>
+      <div class="ctl" style="margin-top:10px"><span class="sm ink" style="flex:1"><b>Diagnostics:</b> which assumptions fail?</span><button class="btn" id="lineWhy">Show the list</button></div>
+      <div id="lineList" class="reveal" style="margin-top:8px">
+        <p class="sm ink" style="margin-bottom:4px"><b>Linearity:</b> fitted values leave [0, 1].</p>
+        <p class="sm ink" style="margin-bottom:4px"><b>Constant variance:</b> <span class="tex" data-tex="\pi(1-\pi)"></span> changes with <i>x</i>.</p>
+        <p class="sm ink" style="margin:0"><b>Normal errors:</b> a residual takes two values.</p>
+      </div>
+    </div>
+    <div>
+      <div class="ctl" style="margin:0 0 6px"><div class="seg"><button class="btn" id="lineFit" aria-pressed="true">Fitted line</button><button class="btn" id="lineRes" aria-pressed="false">Residuals</button></div><span class="xs">This is called the linear probability model.</span></div>
+      <div class="viz" id="linePlot"></div>
+      <div class="ctl" id="lineCtl" style="margin-top:4px"><div class="slider"><label for="lineD">Check the line at<output id="lineDOut"></output></label><input type="range" id="lineD" min="0" max="10" step="1" value="4"></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- 68-backup-lm-vs-logistic.html [final] -->
+<section class="slide extra" data-sec="Backup" data-aim="" data-title="Linear model and logistic regression">
+  <span class="labtag">Backup</span>
+  <h1>The linear model and logistic regression</h1>
+  <table class="t" style="font-size:25px;margin-top:10px">
+    <tr><th></th><th>Linear model</th><th>Logistic regression</th></tr>
+    <tr><td>Response</td><td>Quantitative, normal errors</td><td>0/1, Bernoulli</td></tr>
+    <tr><td>Mean response</td><td><span class="tex" data-tex="\mu_i"></span>, any real number</td><td><span class="tex" data-tex="\pi_i"></span>, between 0 and 1</td></tr>
+    <tr><td>Linear predictor</td><td><span class="tex" data-tex="\mu_i=\mathbf{x}_i'\boldsymbol\beta"></span></td><td><span class="tex" data-tex="\text{logit}(\pi_i)=\mathbf{x}_i'\boldsymbol\beta"></span></td></tr>
+    <tr><td>Variance</td><td><span class="tex" data-tex="\sigma^2"></span>, constant</td><td><span class="tex" data-tex="\pi_i(1-\pi_i)"></span>, set by the mean</td></tr>
+    <tr><td>Estimation</td><td>Least squares, closed form</td><td>Maximum likelihood, iterative</td></tr>
+    <tr><td>Slope</td><td>Change in the mean per unit of <i>x</i></td><td><span class="tex" data-tex="e^{\beta_j}"></span> multiplies the odds per unit of <i>x</i></td></tr>
+    <tr><td>Inference</td><td>Exact <i>t</i> and <i>F</i></td><td>Large-sample <i>z</i> and likelihood-ratio tests</td></tr>
+  </table>
+</section>
+
+<!-- 69-backup-the-data.html [final] -->
+<section class="slide extra" data-sec="Backup" data-aim="" data-title="The data" data-demo="data">
+  <span class="labtag">Backup</span>
   <h1>The data</h1>
   <div class="g g-40">
     <div>
@@ -271,461 +1276,8 @@ table.t.wide{font-size:23px;margin-top:4px} table.t.wide th{width:190px;border-b
       <table class="t data" id="dataRows"></table>
     </div>
   </div>
-  <h2 style="margin-top:18px">All 200 students, counted by hours studied (also on your handout)</h2>
+  <h2 style="margin-top:18px">All 200 students, counted by hours studied</h2>
   <table class="t wide" id="dataByHour"></table>
-</section>
-
-<!-- 5 -->
-<section class="slide" data-sec="Today's question" data-aim="5:30" data-title="Outline and goals">
-  <h1>Today: by the end, you can</h1>
-  <ol class="goals">
-    <li>Turn a probability into odds and back, and compare two groups with an odds ratio.</li>
-    <li>Explain why a straight line is the wrong model for a 0/1 response.</li>
-    <li>Write the logistic regression model in algebraic and matrix form, and use it to predict a probability.</li>
-    <li>Interpret a slope as a multiplier of the odds.</li>
-  </ol>
-  <div class="road"><div>1 Odds</div><div>2 Why not a line?</div><div>3 The model</div><div>4 Using it</div><div>5 Practice</div></div>
-  <p class="sm" style="margin-top:18px">Your handout follows the same five parts. It has four short things for you to do. I will say when.</p>
-</section>
-
-<!-- 6 -->
-<section class="slide" data-sec="1 Odds" data-aim="9:15" data-title="Probability and odds" data-demo="odds">
-  <h1>Probability and odds</h1>
-  <div class="g g-46">
-    <div>
-      <div class="ctl" style="margin:0 0 6px">
-        <div class="seg" role="group" aria-label="Hours studied"><button class="btn" id="odds3" aria-pressed="true">3 hours</button><button class="btn" id="odds5" aria-pressed="false">5 hours</button></div>
-        <div class="seg" role="group" aria-label="Measure"><button class="btn" id="oddsP" aria-pressed="true">Probability</button><button class="btn" id="oddsO" aria-pressed="false">Odds</button></div>
-      </div>
-      <div class="viz" id="oddsDots"></div>
-      <div class="def"><span class="who">Definition</span><p>If an event has probability <span class="tex" data-tex="\pi"></span>, its <b>odds</b> are <span class="tex" data-tex="\dfrac{\pi}{1-\pi}"></span>. Going back: <span class="tex" data-tex="\pi=\dfrac{\text{odds}}{1+\text{odds}}"></span>.</p></div>
-    </div>
-    <div>
-      <p id="oddsCount"></p>
-      <div class="two">
-        <div class="panel" id="oddsCardP"><h2>Probability: passed out of all</h2><div class="eq" id="oddsEqP"></div></div>
-        <div class="panel" id="oddsCardO"><h2>Odds: passed against did not</h2><div class="eq" id="oddsEqO"></div></div>
-      </div>
-      <p class="xs" style="margin-top:12px">Here <span class="tex" data-tex="\pi"></span> is a probability, not 3.14.</p>
-      <div class="turn"><span class="who">Your turn, handout part 1</span><button class="think" data-sec="60">1:00</button><p>Studied 5 hours: 19 passed, 9 did not. Find the probability and the odds.</p></div>
-      <div class="ctl"><button class="btn" id="oddsOR">Compare 5 hours with 3</button><span id="oddsORtext" class="reveal sm ink" style="flex:1">Odds ratio = 2.11 / 0.50 = <b>4.2</b>. With two more hours of study, the odds of passing are about 4 times as large.</span></div>
-    </div>
-  </div>
-</section>
-
-<!-- 7 -->
-<section class="slide" data-sec="1 Odds" data-aim="12:15" data-title="Three scales" data-demo="rulers">
-  <h1>Three scales for the same chance</h1>
-  <div class="g g-60">
-    <div>
-      <div class="viz" id="rulers"></div>
-      <div class="ctl">
-        <div class="slider"><label for="rulerP"><span>Probability <span class="tex" data-tex="\pi"></span></span><output id="rulerPOut"></output></label><input type="range" id="rulerP" min="1" max="99" step="1" value="33"></div>
-        <button class="btn" data-rp="20">0.20</button><button class="btn" data-rp="50">0.50</button><button class="btn" data-rp="80">0.80</button><button class="btn" data-rp="99">0.99</button>
-        <label class="chk"><input type="checkbox" id="rulerMirror"> also show 1 − π</label>
-      </div>
-    </div>
-    <div>
-      <div class="ask" style="margin-top:0"><span class="who">Predict first</span><p>If π = 0.5, what are the odds? What is the log of that?</p></div>
-      <p class="sm ink" style="margin:0 0 6px">Then compare π = 0.2 with π = 0.8. What do you notice?</p>
-      <div class="ctl"><button class="btn" id="rulerSum">Summarize</button></div>
-      <table class="t tight reveal" id="rulerTable" style="margin-top:6px">
-        <tr><th></th><th>Smallest</th><th>Even chance</th><th>Largest</th></tr>
-        <tr><td>Probability</td><td>0</td><td>0.5</td><td>1</td></tr>
-        <tr><td>Odds</td><td>0</td><td>1</td><td>no limit</td></tr>
-        <tr><td>Log-odds</td><td>no limit</td><td>0</td><td>no limit</td></tr>
-      </table>
-      <div class="def" style="margin-top:14px"><span class="who">Definition</span><p>The log-odds is called the <b>logit</b>. Log means natural log.</p><div class="eq tex" style="font-size:27px;margin:6px 0 0" data-tex="\text{logit}(\pi)=\log\dfrac{\pi}{1-\pi}"></div></div>
-    </div>
-  </div>
-</section>
-
-<!-- 8 -->
-<section class="slide" data-sec="2 Why not a line?" data-aim="14:15" data-title="A 0/1 response" data-demo="bin">
-  <h1>Back to regression: the response is 0 or 1</h1>
-  <div class="g g-36">
-    <div>
-      <p><span class="tex" data-tex="Y_i=1"></span> if student <i>i</i> passed, <span class="tex" data-tex="0"></span> if not. <span class="tex" data-tex="x_i"></span> is the hours they studied.</p>
-      <p>The mean of a 0/1 variable is a proportion:</p>
-      <div class="eq tex" data-tex="E(Y_i\mid x_i)=\Pr(Y_i=1\mid x_i)=\pi_i"></div>
-      <p>Regression models the mean response. Here that means modeling a <b>probability</b>.</p>
-      <p class="sm">Also from Bernoulli: <span class="tex" data-tex="V(Y_i\mid x_i)=\pi_i(1-\pi_i)"></span></p>
-      <div class="ask"><span class="who">Look</span><p id="binAsk">Can you see how the chance of passing changes with hours?</p></div>
-    </div>
-    <div>
-      <div class="ctl" style="margin:0 0 6px"><div class="seg"><button class="btn" id="binRaw" aria-pressed="true">Every student</button><button class="btn" id="binGrp" aria-pressed="false">Group by hours</button></div></div>
-      <div class="viz" id="binPlot"></div>
-      <p class="xs" id="binNote"></p>
-    </div>
-  </div>
-</section>
-
-<!-- 9 -->
-<section class="slide" data-sec="2 Why not a line?" data-aim="17:15" data-title="Why not a line?" data-demo="line">
-  <h1>First idea: fit a line by least squares</h1>
-  <div class="g g-36">
-    <div>
-      <div class="eq tex" data-tex="\hat\pi = 0.041 + 0.112\,(\text{hours})"></div>
-      <div class="turn" style="margin:10px 0 12px"><span class="who">Your turn with a neighbor, handout part 2</span><button class="think" data-sec="60">1:00</button><p>At 10 hours, what does the line predict? What is wrong?</p></div>
-      <div class="read"><div class="k" id="lineK"></div><div class="v" id="lineV"></div></div>
-      <p class="sm ink reveal" id="lineNote" style="margin-top:8px">22 students studied 9 or 10 hours. The line gives every one of them a chance above 100%.</p>
-      <div class="ctl" style="margin-top:10px"><span class="sm ink" style="flex:1"><b>Diagnostics:</b> which assumptions fail?</span><button class="btn" id="lineWhy">Show the list</button></div>
-      <div id="lineList" class="reveal" style="margin-top:8px">
-        <p class="sm ink" style="margin-bottom:4px"><b>Linearity:</b> fitted values leave [0, 1].</p>
-        <p class="sm ink" style="margin-bottom:4px"><b>Constant variance:</b> <span class="tex" data-tex="\pi(1-\pi)"></span> changes with <i>x</i>.</p>
-        <p class="sm ink" style="margin:0"><b>Normal errors:</b> a residual takes two values.</p>
-      </div>
-    </div>
-    <div>
-      <div class="ctl" style="margin:0 0 6px"><div class="seg"><button class="btn" id="lineFit" aria-pressed="true">Fitted line</button><button class="btn" id="lineRes" aria-pressed="false">Residuals</button></div><span class="xs">This is called the linear probability model.</span></div>
-      <div class="viz" id="linePlot"></div>
-      <div class="ctl" id="lineCtl" style="margin-top:4px"><div class="slider"><label for="lineD">Check the line at<output id="lineDOut"></output></label><input type="range" id="lineD" min="0" max="10" step="1" value="4"></div></div>
-    </div>
-  </div>
-</section>
-
-<!-- 10 -->
-<section class="slide" data-sec="3 The model" data-aim="19:45" data-title="Change the scale" data-demo="scale">
-  <h1>Same students, three vertical scales</h1>
-  <div class="g g-36">
-    <div>
-      <p id="scaleText"></p>
-      <div class="ask"><span class="who">Predict first</span><p>On which scale will these points fall closest to a straight line?</p></div>
-      <div id="scaleModel" class="reveal">
-        <p style="margin-top:18px">Model the log-odds with a line:</p>
-        <div class="eq big tex" data-tex="\log\dfrac{\pi_i}{1-\pi_i}=\beta_0+\beta_1x_i"></div>
-        <p>This is the <b>logistic regression model</b>.</p>
-      </div>
-    </div>
-    <div>
-      <div class="ctl" style="margin:0 0 6px">
-        <div class="seg"><button class="btn" data-scale="p" aria-pressed="true">Probability</button><button class="btn" data-scale="o" aria-pressed="false">Odds</button><button class="btn" data-scale="l" aria-pressed="false">Log-odds</button></div>
-        <label class="chk"><input type="checkbox" id="scaleLine"> show the fitted model</label>
-      </div>
-      <div class="viz" id="scalePlot"></div>
-      <p class="xs" id="scaleNote"></p>
-    </div>
-  </div>
-</section>
-
-<!-- 11 -->
-<section class="slide" data-sec="3 The model" data-aim="23:45" data-title="The model" data-demo="solve">
-  <h1>The logistic regression model</h1>
-  <div class="g g-60">
-    <div>
-      <div class="two">
-        <div class="panel"><h2>The linear model</h2>
-          <div class="eq tex" style="font-size:30px" data-tex="Y_i\sim N(\mu_i,\ \sigma^2)"></div>
-          <div class="eq tex" style="font-size:30px;margin:30px 0" data-tex="\mu_i=\mathbf{x}_i'\boldsymbol\beta"></div>
-          <div class="eq tex" style="font-size:30px" data-tex="\boldsymbol\mu=\mathbf{X}\boldsymbol\beta"></div>
-        </div>
-        <div class="panel now"><h2>Definition: logistic regression</h2>
-          <div class="eq tex" style="font-size:30px" data-tex="Y_i\sim\text{Bernoulli}(\pi_i)"></div>
-          <div class="eq tex" style="font-size:30px" data-tex="\log\dfrac{\pi_i}{1-\pi_i}=\mathbf{x}_i'\boldsymbol\beta"></div>
-          <div class="eq tex" style="font-size:30px" data-tex="\text{logit}(\boldsymbol\pi)=\mathbf{X}\boldsymbol\beta"></div>
-        </div>
-      </div>
-      <p style="margin-top:18px">Same linear predictor <span class="tex" data-tex="\eta_i=\mathbf{x}_i'\boldsymbol\beta"></span>. New distribution for the response. A new link between them.</p>
-      <p class="sm ink">The left card is <span class="tex" data-tex="\mathbf{y}=\mathbf{X}\boldsymbol\beta+\boldsymbol\varepsilon"></span> written as a distribution. On the right there is no <span class="tex" data-tex="+\,\varepsilon"></span>: the randomness is the Bernoulli trial itself.</p>
-      <p style="margin-top:18px;font-size:27px">Our students: <span class="tex" data-tex="\mathbf{X}=\begin{bmatrix}1&9\\1&2\\1&6\\\vdots&\vdots\end{bmatrix}_{200\times 2}\qquad\boldsymbol\beta=\begin{bmatrix}\beta_0\\\beta_1\end{bmatrix}"></span></p>
-    </div>
-    <div>
-      <div class="ask" style="margin-top:0"><span class="who">Together</span><p>The model gives log-odds. How do we get back to π?</p></div>
-      <div class="steps" id="solveSteps">
-        <div class="n">1</div><div class="t tex" data-tex="\log\dfrac{\pi}{1-\pi}=\eta,\quad \eta=\beta_0+\beta_1x"></div>
-        <div class="n hide">2</div><div class="t tex hide" data-tex="\dfrac{\pi}{1-\pi}=e^{\eta}"></div>
-        <div class="n hide">3</div><div class="t tex hide" style="font-size:32px" data-tex="\pi=\dfrac{e^{\eta}}{1+e^{\eta}}=\dfrac{1}{1+e^{-\eta}}"></div>
-      </div>
-      <div class="ctl"><button class="btn pri" id="solveNext">Next step</button><button class="btn" id="solveReset">Start again</button></div>
-    </div>
-  </div>
-</section>
-
-<!-- 12 -->
-<section class="slide" data-sec="3 The model" data-aim="27:00" data-title="Estimation" data-demo="fit">
-  <h1>Estimating β: try to fit it yourself</h1>
-  <div class="g g-60" style="gap:40px">
-    <div>
-      <div class="viz" id="fitPlot"></div>
-      <div class="ctl">
-        <div class="slider"><label for="fitLevel">Move the line up or down<output id="fitLevelOut"></output></label><input type="range" id="fitLevel" min="-3" max="3" step="0.01" value="0.39"></div>
-        <div class="slider"><label for="fitSlope">Tilt the line (slope)<output id="fitSlopeOut"></output></label><input type="range" id="fitSlope" min="-0.5" max="1.5" step="0.01" value="0"></div>
-      </div>
-    </div>
-    <div>
-      <div class="eq" id="fitEq" style="font-size:29px;margin-top:0"></div>
-      <div class="read"><div class="k">Log-likelihood of this line (higher is better)</div><div class="v" id="fitLL"></div></div>
-      <div class="meter"><i id="fitMeter"></i></div>
-      <p class="sm" id="fitBest"></p>
-      <p class="sm ink">Least squares chose the line with the smallest sum of squared residuals. Logistic regression chooses the <span class="tex" data-tex="\boldsymbol\beta"></span> that makes the observed results most probable: <b>maximum likelihood</b>.</p>
-      <div class="ctl"><button class="btn pri" id="fitML">Maximum likelihood fit</button><button class="btn" id="fitReset">Start again</button></div>
-      <pre class="r reveal" id="fitR" style="font-size:18px;padding:16px 20px"></pre>
-    </div>
-  </div>
-</section>
-
-<!-- 13 -->
-<section class="slide" data-sec="4 Using it" data-aim="30:30" data-title="Example: predict" data-demo="pred">
-  <h1>Example: a student who studied <span id="predD1">3 hours</span></h1>
-  <div class="g g-46">
-    <div>
-      <div class="eq tex" style="margin-top:0" data-tex="\log\dfrac{\hat\pi}{1-\hat\pi}=-2.8+0.7\,(\text{hours})"></div>
-      <div class="steps">
-        <div class="n">1</div><div class="t"><b>Linear predictor.</b> <span id="predEta"></span><div class="sm ink" style="margin-top:6px">In matrix form: <span id="predMat"></span></div></div>
-        <div class="n">2</div><div class="t"><b>Odds.</b> <span id="predOdds"></span></div>
-        <div class="n">3</div><div class="t"><b>Probability.</b> <span id="predP"></span></div>
-      </div>
-      <div class="ctl" style="margin:4px 0 8px"><button class="btn pri" id="predNext">Reveal next step</button></div>
-      <p class="sm ink" id="predObs" style="min-height:30px"></p>
-      <div class="turn"><span class="who">Your turn, handout part 4</span><button class="think" data-sec="120">2:00</button><p>A student who studied 6 hours: find the log-odds, the odds and the probability.</p></div>
-    </div>
-    <div>
-      <div class="viz" id="predPlot"></div>
-      <div class="ctl">
-        <div class="slider"><label for="predD">Hours studied<output id="predDOut"></output></label><input type="range" id="predD" min="0" max="10" step="0.5" value="3"></div>
-        <button class="btn" data-pd="3">3</button><button class="btn" data-pd="6">6</button>
-        <button class="btn pri" id="predSim">Simulate 20 students</button>
-      </div>
-      <div class="kicks" id="predKicks" style="margin-top:8px"></div>
-      <p class="sm ink" id="predSimText" aria-live="polite"></p>
-    </div>
-  </div>
-</section>
-
-<!-- 14 -->
-<section class="slide" data-sec="4 Using it" data-aim="34:00" data-title="The slope" data-demo="slope">
-  <h1>Interpreting the slope</h1>
-  <div class="g g-46">
-    <div>
-      <p>One more hour adds <span class="tex" data-tex="\hat\beta_1=0.7"></span> to the log-odds.</p>
-      <div class="eq tex" style="font-size:29px" data-tex="\dfrac{\text{odds at }x+1}{\text{odds at }x}=\dfrac{e^{\hat\beta_0+\hat\beta_1(x+1)}}{e^{\hat\beta_0+\hat\beta_1x}}=e^{\hat\beta_1}=2.0"></div>
-      <div class="key"><p>Each extra hour of study multiplies the odds of passing by about <b>2</b>. The odds double, from every starting point.</p></div>
-      <p class="sm ink">For a step of <span class="tex" data-tex="\Delta"></span> hours the multiplier is <span class="tex" data-tex="e^{\hat\beta_1\Delta}"></span>. Two more hours: <span class="tex" data-tex="e^{1.4}=4.1"></span>. From the counts in part 1 we got 4.2.</p>
-      <div class="ask"><span class="who">Predict first</span><p>One more hour always doubles the odds. Does it always add the same amount to the probability?</p></div>
-    </div>
-    <div>
-      <div class="ctl" style="margin:0 0 6px">
-        <span class="sm ink">Study</span>
-        <div class="seg"><button class="btn" data-step="1" aria-pressed="true">1 hour</button><button class="btn" data-step="2" aria-pressed="false">2 hours</button><button class="btn" data-step="3" aria-pressed="false">3 hours</button></div>
-        <span class="sm ink">more,</span>
-        <div class="slider" style="min-width:200px"><label for="slopeStart">starting from<output id="slopeStartOut"></output></label><input type="range" id="slopeStart" min="0" max="7" step="1" value="3"></div>
-      </div>
-      <div class="viz" id="slopePlot"></div>
-      <table class="t" id="slopeTable"></table>
-      <div class="ctl" style="margin-top:8px"><button class="btn" id="slopeWhat">What did we see?</button><span class="reveal sm ink" id="slopeSum" style="flex:1">Same multiplier on the odds from every start. The change in probability is not the same.</span></div>
-    </div>
-  </div>
-</section>
-
-<!-- 15 -->
-<section class="slide" data-sec="5 Practice" data-aim="37:30" data-title="Think, pair, share" data-demo="practice">
-  <h1>Practice: think, pair, share</h1>
-  <p class="sub" style="margin-bottom:6px;font-size:23px">Fitted model: <span class="tex" data-tex="\log\big(\hat\pi/(1-\hat\pi)\big)=-2.8+0.7\,(\text{hours})"></span>. Handout part 5. One minute alone, one minute with a neighbor. <button class="think" data-sec="120" style="position:static;margin-left:10px">2:00</button></p>
-  <div class="q"><p><span class="n">1</span>A classmate says: “So every extra hour of study doubles my chance of passing.” Fix the sentence.</p>
-    <button class="btn" data-ans="ans1">Discuss</button><div class="a gone" id="ans1">Every extra hour of study doubles the <b>odds</b> of passing, not the chance. At 6 hours the chance is already 0.80, and a chance cannot be 1.60. Say <i>odds</i>, give the multiplier, and name the unit of <i>x</i>.</div></div>
-  <div class="q"><p><span class="n">2</span>If there is time: a student plans to study 14 hours. The model gives a 99.9% chance of passing. Do you trust that number?</p>
-    <button class="btn" data-ans="ans2">Discuss</button><div class="a gone" id="ans2">Not much. Nobody in the data studied more than 10 hours, so at 14 hours the model is extrapolating beyond what we observed.</div></div>
-</section>
-
-<!-- 16 -->
-<section class="slide" data-sec="5 Practice" data-aim="39:00" data-title="How sure are we?" data-demo="sim">
-  <h1>How sure are we about this curve?</h1>
-  <div class="g g-36">
-    <div>
-      <p>These data are simulated, so we can do something impossible in real life: run the semester again with a new class.</p>
-      <div class="ctl" style="margin-bottom:10px"><span class="sm ink">Class size</span><div class="seg"><button class="btn" data-n="50" aria-pressed="true">50</button><button class="btn" data-n="200" aria-pressed="false">200</button><button class="btn" data-n="1000" aria-pressed="false">1,000</button></div></div>
-      <div class="ctl"><button class="btn pri" id="simOne">New class, refit</button><button class="btn" id="simMany">50 more classes</button><button class="btn" id="simClear">Clear</button></div>
-      <p class="sm ink" id="simText" style="margin-top:16px;min-height:62px" aria-live="polite">No new classes yet.</p>
-      <div class="key"><p style="font-size:24px">Each class gives a different curve. More students, less wobble. Next time: standard errors, intervals and tests for <span class="tex" data-tex="\boldsymbol\beta"></span>.</p></div>
-    </div>
-    <div>
-      <div class="viz" id="simPlot"></div>
-      <div class="legend"><span><i class="ln"></i>fit to our 200 students</span><span><i class="ln b"></i>fit to one new class</span></div>
-    </div>
-  </div>
-</section>
-
-<!-- 17 -->
-<section class="slide" data-sec="5 Practice" data-aim="40:00" data-title="Summary">
-  <h1>Summary</h1>
-  <div class="g g-60">
-    <div>
-      <ol class="three">
-        <li><span class="tex" data-tex="\text{odds}=\dfrac{\pi}{1-\pi}"></span>, and the log of the odds can be any number.</li>
-        <li>Logistic regression: <span class="tex" data-tex="\text{logit}(\boldsymbol\pi)=\mathbf{X}\boldsymbol\beta"></span>, so <span class="tex" data-tex="\pi_i=\dfrac{e^{\eta_i}}{1+e^{\eta_i}}"></span>.</li>
-        <li><span class="tex" data-tex="e^{\beta_1}"></span> multiplies the odds for each extra unit of <i>x</i>.</li>
-      </ol>
-      <p style="margin-top:22px">And your friend with 3 hours? About one chance in three: 0.33. Write it next to your guess.</p>
-    </div>
-    <div>
-      <div class="turn" style="margin-top:8px"><span class="who">Before you go: the strip at the bottom of your handout</span><p>1. The odds are 3 to 1. What is the probability?</p><p style="margin-top:10px">2. For next class: what should I explain again, add, or spend more time on?</p><p style="margin-top:10px;font-size:22px;color:var(--ink2)">Tear it off and leave it by the door. No name needed.</p></div>
-      <div class="key"><p style="font-size:24px"><b>Next class:</b> fitting with <code>glm()</code> in R, inference for <span class="tex" data-tex="\boldsymbol\beta"></span>, and a second predictor: hours of gaming.</p></div>
-    </div>
-  </div>
-</section>
-
-<!-- ============ demonstration lab ============ -->
-<section class="slide extra" data-sec="Lab" data-aim="" data-title="Odds ratio or “times as likely”?" data-demo="orrr">
-  <span class="labtag">Demonstration lab</span>
-  <h1>An odds ratio is not “times as likely”</h1>
-  <div class="g g-40">
-    <div>
-      <div class="ctl" style="margin-top:0"><button class="btn" data-or="33,8.17">6 hours vs 3 hours</button><button class="btn" data-or="1,2">Rare outcome</button><button class="btn" data-or="80,2">Common outcome</button></div>
-      <div class="ctl"><div class="slider"><label for="orP">Probability in group A<output id="orPOut"></output></label><input type="range" id="orP" min="1" max="95" step="1" value="33"></div></div>
-      <div class="ctl"><div class="slider"><label for="orR">Odds ratio, B against A<output id="orROut"></output></label><input type="range" id="orR" min="-2.31" max="2.31" step="0.01" value="2.1"></div></div>
-      <table class="t" id="orTable" style="margin-top:18px"></table>
-      <div class="key"><p id="orText" style="font-size:24px"></p></div>
-    </div>
-    <div><div class="viz" id="orPlot"></div></div>
-  </div>
-</section>
-
-<section class="slide extra" data-sec="Lab" data-aim="" data-title="What the two coefficients do" data-demo="anat">
-  <span class="labtag">Demonstration lab</span>
-  <h1>What the two coefficients do</h1>
-  <div class="g g-40">
-    <div>
-      <div class="eq" id="anEq" style="margin-top:0;font-size:29px"></div>
-      <div class="ctl"><div class="slider"><label for="anB0"><span>Intercept <span class="tex" data-tex="\beta_0"></span></span><output id="anB0Out"></output></label><input type="range" id="anB0" min="-8" max="0" step="0.05" value="-2.8"></div></div>
-      <div class="ctl"><div class="slider"><label for="anB1"><span>Slope <span class="tex" data-tex="\beta_1"></span></span><output id="anB1Out"></output></label><input type="range" id="anB1" min="0.1" max="1.6" step="0.01" value="0.7"></div></div>
-      <div class="ctl"><div class="slider"><label for="anX">Tangent at<output id="anXOut"></output></label><input type="range" id="anX" min="0" max="10" step="0.5" value="4"></div><button class="btn" id="anReset">Our fitted model</button></div>
-      <table class="t" id="anTable" style="margin-top:12px;font-size:21px"></table>
-      <p class="xs" style="margin-top:10px">Slope of the curve at any point: <span class="tex" data-tex="\beta_1\pi(1-\pi)"></span>.</p>
-    </div>
-    <div><div class="viz" id="anPlot"></div></div>
-  </div>
-</section>
-
-<section class="slide extra" data-sec="Lab" data-aim="" data-title="Likelihood, one student at a time" data-demo="lik">
-  <span class="labtag">Demonstration lab</span>
-  <h1>Likelihood, one student at a time</h1>
-  <div class="g g-64">
-    <div>
-      <p class="sm ink" style="margin-bottom:4px">Twelve of the students. Each bar is the probability the current model gave to what actually happened: <span class="tex" data-tex="\pi_i"></span> if the student passed, <span class="tex" data-tex="1-\pi_i"></span> if not.</p>
-      <div class="lik" id="likBars"></div>
-      <div class="ctl">
-        <div class="slider"><label for="likLevel">Move the line up or down</label><input type="range" id="likLevel" min="-3" max="3" step="0.01" value="0"></div>
-        <div class="slider"><label for="likSlope">Tilt the line (slope)<output id="likSlopeOut"></output></label><input type="range" id="likSlope" min="-0.5" max="2" step="0.01" value="0"></div>
-      </div>
-    </div>
-    <div>
-      <div class="eq" id="likEq" style="margin-top:0;font-size:26px"></div>
-      <div class="reads"><div class="read"><div class="k">Likelihood: multiply the 12 bars</div><div class="v mid" id="likL"></div></div><div class="read"><div class="k">Log-likelihood: add their logs</div><div class="v mid" id="likLL"></div></div></div>
-      <div class="eq tex" style="font-size:26px" data-tex="L(\boldsymbol\beta)=\prod_{i=1}^{n}\pi_i^{\,y_i}(1-\pi_i)^{1-y_i}"></div>
-      <div class="ctl"><button class="btn pri" id="likBest">Best line for these 12</button><button class="btn" id="likNew">Another 12 students</button></div>
-      <p class="sm" id="likText" style="margin-top:14px"></p>
-    </div>
-  </div>
-</section>
-
-<section class="slide extra" data-sec="Lab" data-aim="" data-title="How the computer finds the fit" data-demo="climb">
-  <span class="labtag">Demonstration lab</span>
-  <h1>No closed form this time: the computer iterates</h1>
-  <div class="g g-50">
-    <div><div class="viz" id="clPlot"></div></div>
-    <div>
-      <p class="sm ink">Least squares had <span class="tex" data-tex="\hat{\boldsymbol\beta}=(\mathbf{X}'\mathbf{X})^{-1}\mathbf{X}'\mathbf{y}"></span>. Here each step is a <b>weighted</b> least-squares fit, with weights <span class="tex" data-tex="\hat\pi_i(1-\hat\pi_i)"></span> that depend on the last step:</p>
-      <div class="eq tex" style="font-size:27px" data-tex="\hat{\boldsymbol\beta}^{(t+1)}=(\mathbf{X}'\mathbf{V}\mathbf{X})^{-1}\mathbf{X}'\mathbf{V}\mathbf{y}^{*}"></div>
-      <table class="t tight" id="clTable"></table>
-      <div class="ctl"><button class="btn pri" id="clStep">One more step</button><button class="btn" id="clReset">Start again from zero</button></div>
-      <p class="sm" id="clText" style="margin-top:12px"></p>
-    </div>
-  </div>
-</section>
-
-<section class="slide extra" data-sec="Lab" data-aim="" data-title="A hidden threshold; logit and probit" data-demo="latent">
-  <span class="labtag">Demonstration lab</span>
-  <h1>Where an S-shape can come from: a hidden threshold</h1>
-  <div class="g g-50">
-    <div>
-      <div class="viz" id="latPlot"></div>
-      <div class="ctl"><div class="slider"><label for="latD">Hours studied<output id="latDOut"></output></label><input type="range" id="latD" min="0" max="10" step="0.5" value="3"></div>
-        <div class="seg"><button class="btn" id="latL" aria-pressed="true">Logistic</button><button class="btn" id="latN" aria-pressed="false">Normal</button></div></div>
-    </div>
-    <div>
-      <p class="sm ink">Picture an unseen “preparedness” for each student. Its center is <span class="tex" data-tex="\eta=\beta_0+\beta_1x"></span> and the student passes when it is above 0. The shaded area is <span class="tex" data-tex="\pi"></span>.</p>
-      <div class="reads"><div class="read"><div class="k" id="latK"></div><div class="v mid" id="latV"></div></div></div>
-      <div class="viz" id="latCdf"></div>
-      <p class="sm" style="margin-top:6px">Logistic errors give the logit model; normal errors give the probit model. With equal variances the two curves are almost the same. The logit wins on interpretation: its scale is log-odds.</p>
-    </div>
-  </div>
-</section>
-
-<section class="slide extra" data-sec="Lab" data-aim="" data-title="When the fit breaks: separation" data-demo="sep">
-  <span class="labtag">Demonstration lab</span>
-  <h1>When the fit breaks: perfect separation</h1>
-  <div class="g g-60">
-    <div>
-      <div class="viz" id="sepPlot"></div>
-      <div class="ctl"><div class="slider"><label for="sepK">Students on the “wrong” side of 4.9 hours<output id="sepKOut"></output></label><input type="range" id="sepK" min="0" max="6" step="1" value="0"></div></div>
-    </div>
-    <div>
-      <p class="sm ink">Twenty-four made-up students. With no overlap between those who passed and those who did not, a steeper curve always fits better, so the slope never settles.</p>
-      <div class="reads"><div class="read"><div class="k">Steps</div><div class="v mid" id="sepIt"></div></div><div class="read"><div class="k">Slope estimate</div><div class="v mid" id="sepB"></div></div><div class="read"><div class="k">Log-likelihood</div><div class="v mid" id="sepLL"></div></div></div>
-      <div class="ctl"><button class="btn pri" id="sepStep">One more step</button><button class="btn" id="sepMany">20 steps</button><button class="btn" id="sepReset">Start again</button></div>
-      <p class="sm ink" id="sepText" style="margin-top:14px;min-height:92px"></p>
-      <pre class="r" style="font-size:17px;white-space:pre-wrap">Warning: glm.fit: fitted probabilities numerically 0 or 1 occurred</pre>
-    </div>
-  </div>
-</section>
-
-<section class="slide extra" data-sec="Lab" data-aim="" data-title="Next class: a second predictor" data-demo="two">
-  <span class="labtag">Demonstration lab</span>
-  <h1>Next class: add hours of gaming</h1>
-  <div class="g g-46">
-    <div>
-      <div class="eq" id="twoEq" style="margin-top:0;font-size:24px"></div>
-      <table class="t" id="twoTable" style="font-size:21px;margin-top:8px"></table>
-      <p class="sm ink" style="margin-top:14px">Holding gaming fixed, each hour of study still roughly doubles the odds of passing. Holding study fixed, each hour of gaming cuts the odds by about a quarter.</p>
-      <p class="sm ink">In matrix form nothing new happens: <span class="tex" data-tex="\mathbf{X}"></span> gains a column, <span class="tex" data-tex="\text{logit}(\boldsymbol\pi)=\mathbf{X}\boldsymbol\beta"></span> stays.</p>
-      <div class="ctl"><div class="slider"><label for="twoG">Hours of gaming that week<output id="twoGOut"></output></label><input type="range" id="twoG" min="0" max="8" step="1" value="3"></div></div>
-      <p class="sm ink" id="twoRead" style="margin-top:12px"></p>
-    </div>
-    <div><div class="viz" id="twoPlot"></div></div>
-  </div>
-</section>
-
-<section class="slide extra" data-sec="Lab" data-aim="" data-title="Quick checks" data-demo="quiz">
-  <span class="labtag">Demonstration lab</span>
-  <h1 id="qzQ" style="font-size:46px;min-height:150px"></h1>
-  <div class="opts" id="qzOpts"></div>
-  <div class="key reveal" id="qzWhyBox"><p id="qzWhy" style="font-size:24px"></p></div>
-  <div class="ctl" style="margin-top:auto"><button class="btn" id="qzPrev">Previous question</button><button class="btn pri" id="qzNext">Next question</button><span class="sm" id="qzCount"></span></div>
-</section>
-
-<!-- ============ backups ============ -->
-<section class="slide extra" data-sec="Backup" data-aim="" data-title="The fitted model in R" data-demo="backup">
-  <span class="labtag">Backup</span>
-  <h1>The fitted model in R</h1>
-  <pre class="r" id="bkR" style="font-size:22px"></pre>
-  <p class="sm" style="margin-top:18px">Wald <i>z</i> statistics and the deviance are next class. The estimates are the maximum likelihood fit to all 200 students.</p>
-</section>
-
-<section class="slide extra" data-sec="Backup" data-aim="" data-title="Does the model fit?" data-demo="backup">
-  <span class="labtag">Backup</span>
-  <h1>Does the model fit?</h1>
-  <div class="g g-50">
-    <div><table class="t" id="bkFit"></table></div>
-    <div>
-      <p>Observed and fitted proportions agree closely in every group of hours.</p>
-      <p class="sm ink">Adding a squared term for hours changes almost nothing (likelihood-ratio statistic 0.01 on 1 df). That is no surprise here: the data were simulated from a model that is linear on the log-odds scale. With real data this check matters, and it is where the next classes go.</p>
-    </div>
-  </div>
-</section>
-
-<section class="slide extra" data-sec="Backup" data-aim="" data-title="Linear model and logistic regression">
-  <span class="labtag">Backup</span>
-  <h1>The linear model and logistic regression</h1>
-  <table class="t" style="font-size:25px;margin-top:10px">
-    <tr><th></th><th>Linear model</th><th>Logistic regression</th></tr>
-    <tr><td>Response</td><td>Quantitative, normal errors</td><td>0/1, Bernoulli</td></tr>
-    <tr><td>Mean response</td><td><span class="tex" data-tex="\mu_i"></span>, any real number</td><td><span class="tex" data-tex="\pi_i"></span>, between 0 and 1</td></tr>
-    <tr><td>Linear predictor</td><td><span class="tex" data-tex="\mu_i=\mathbf{x}_i'\boldsymbol\beta"></span></td><td><span class="tex" data-tex="\text{logit}(\pi_i)=\mathbf{x}_i'\boldsymbol\beta"></span></td></tr>
-    <tr><td>Variance</td><td><span class="tex" data-tex="\sigma^2"></span>, constant</td><td><span class="tex" data-tex="\pi_i(1-\pi_i)"></span>, set by the mean</td></tr>
-    <tr><td>Estimation</td><td>Least squares, closed form</td><td>Maximum likelihood, iterative</td></tr>
-    <tr><td>Slope</td><td>Change in the mean per unit of <i>x</i></td><td><span class="tex" data-tex="e^{\beta_j}"></span> multiplies the odds per unit of <i>x</i></td></tr>
-    <tr><td>Inference</td><td>Exact <i>t</i> and <i>F</i></td><td>Large-sample <i>z</i> and likelihood-ratio tests</td></tr>
-  </table>
 </section>
 
 <footer class="bottom">
@@ -744,7 +1296,7 @@ table.t.wide{font-size:23px;margin-top:4px} table.t.wide th{width:190px;border-b
 <dialog id="menu">
   <h2>Slides</h2>
   <div id="menu-list"></div>
-  <p class="keys">Right arrow, Page Down or Space: next. Left arrow or Page Up: back. L: jump to the demonstration lab and back. F: full screen. T: start or pause the timer. C: hide the timer and buttons. G: this list. B or period: blank the screen. R: reset the demonstration on this slide. N: new random numbers (the default sequence is fixed so that rehearsal matches the room).</p>
+  <p class="keys">Right arrow, Page Down or Space: next. Left arrow or Page Up: back. L: jump to the demonstration lab and back. F: full screen. C: hide the buttons. G: this list. B or period: blank the screen. R: reset the demonstration on this slide. S: speaker notes on the slide (for rehearsal). P: speaker notes in a second window. N: new random numbers (the default sequence is fixed so that rehearsal matches the room).</p>
   <button class="btn" id="menuClose">Close</button>
 </dialog>
 <div id="tip"></div>
@@ -832,6 +1384,7 @@ function anotherClass(rand, n) {             // a new class of n students from t
     const gm = Math.min(poisson(rand, 4 - 0.2 * h), 10), y = rand() < logistic(TRUTH.A + TRUTH.B * h + TRUTH.C * gm) ? 1 : 0; cnt[h][1]++; cnt[h][2] += y; }
   return cnt.filter(r => r[1] > 0);
 }
+
 
 /* ---------- SVG helpers ---------- */
 const INK = '#14161a', INK2 = '#5b6270', INK3 = '#8b919c', GRID = '#e6e8ed', PANEL = '#f4f5f7', BLUE = '#1463ff', SOFT = '#eaf1ff', ORANGE = '#f2622e', RED = '#d92d20', REDSOFT = '#fdecea';
@@ -1320,6 +1873,522 @@ demos.backup = { init() {
   bins.forEach(([a, b]) => { let n = 0, k = 0, e = 0; G.forEach(r => { if (r[0] >= a && r[0] <= b) { n += r[1]; k += r[2]; e += r[1] * logistic(MLE.b0 + MLE.b1 * r[0]); } }); h += `<tr><td>${a} to ${b}</td><td>${n}</td><td>${k}</td><td>${f2(k / n)}</td><td>${f2(e / n)}</td></tr>`; });
   $('bkFit').innerHTML = h; } };
 
+/* ================= v5: opening slides ================= */
+const GB = '#4285F4', GR = '#EA4335', GY = '#FBBC04', GG = '#34A853', GGREY = '#9AA0A6';
+function rnormer(seed) { const r = rng(seed); return () => { let u = 0; while (u < 1e-9) u = r(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * r()); }; }
+const TXT = (x, y, s, size, weight, fill, anchor = 'middle', extra = '') => `<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" text-anchor="${anchor}" style="font:${weight} ${size}px var(--sans);fill:${fill}" ${extra}>${s}</text>`;
+
+/* where are we: the map of learning problems, with a small picture for each */
+demos.map = (() => {
+  let sel = null;
+  const W = 1416, H = 590, PW = 252, PH = 232, PY = 318;
+  const L2 = { sup: { cx: 380, w: 318, name: 'Supervised learning', sub: 'we know the answer y', fill: '#E8F0FE', stroke: GB, fg: INK, edge: 'labeled data', ec: '#1967D2', lit: ['sup', 'reg', 'cls'] },
+    uns: { cx: 1036, w: 336, name: 'Unsupervised learning', sub: 'no answer y', fill: '#E6F4EA', stroke: GG, fg: INK, edge: 'unlabeled data', ec: '#188038', lit: ['uns', 'clu', 'dim'] } };
+  const LF = { reg: { cx: 230, par: 'sup', name: 'Regression', cap: 'y is a number', tag: 'So far' }, cls: { cx: 530, par: 'sup', name: 'Classification', cap: 'y is a category', tag: 'Today' },
+    clu: { cx: 886, par: 'uns', name: 'Clustering', cap: 'find groups' }, dim: { cx: 1186, par: 'uns', name: 'Dimension reduction', cap: 'find the main directions' } };
+  const op = keys => sel === null || keys.includes(sel) ? 1 : .18;
+  function plot(k, x, y) {                          // a small picture in a 252 x 160 zone; unit square to pixels
+    const pw = PW, ph = 160, X = u => x + 26 + u * (pw - 50), Y = v => y + 12 + (1 - v) * (ph - 28), z = rnormer({ reg: 11, cls: 23, clu: 37, dim: 53 }[k]), r = rng(7 + k.length), cl = v => clamp(v, .03, .97);
+    let s = `<path d="M${x + 18},${y + 6} V${y + ph - 8} H${x + pw - 14}" fill="none" stroke="#BDC1C6" stroke-width="2"/>`;
+    if (k === 'reg') { for (let i = 0; i < 26; i++) { const u = .04 + .92 * r(); s += `<circle cx="${X(u).toFixed(1)}" cy="${Y(cl(.14 + .7 * u + .085 * z())).toFixed(1)}" r="5.5" fill="${GB}" opacity=".85"/>`; } s += `<line x1="${X(0)}" y1="${Y(.14)}" x2="${X(1)}" y2="${Y(.84)}" stroke="${GR}" stroke-width="5" stroke-linecap="round"/>`; }
+    if (k === 'cls') { s += `<path d="M${X(0)},${Y(1)} L${X(1)},${Y(1)} L${X(1)},${Y(0)} Z" fill="${GB}" opacity=".1"/><path d="M${X(0)},${Y(1)} L${X(0)},${Y(0)} L${X(1)},${Y(0)} Z" fill="${GR}" opacity=".1"/>`;
+      let a = 0, b = 0; while (a < 13) { const u = cl(.68 + .13 * z()), v = cl(.66 + .13 * z()); if (u + v > 1.12) { s += `<circle cx="${X(u).toFixed(1)}" cy="${Y(v).toFixed(1)}" r="6" fill="${GB}"/>`; a++; } }
+      while (b < 13) { const u = cl(.32 + .13 * z()), v = cl(.34 + .13 * z()); if (u + v < .88) { s += `<circle cx="${X(u).toFixed(1)}" cy="${Y(v).toFixed(1)}" r="4.8" fill="#fff" stroke="${GR}" stroke-width="3"/>`; b++; } }
+      s += `<line x1="${X(.02)}" y1="${Y(.98)}" x2="${X(.98)}" y2="${Y(.02)}" stroke="${INK}" stroke-width="3" stroke-dasharray="8 7" stroke-linecap="round"/>`; }
+    if (k === 'clu') [[.24, .7, GB], [.74, .72, GY], [.5, .24, GG]].forEach(([cu, cv, c]) => { s += `<circle cx="${X(cu)}" cy="${Y(cv)}" r="36" fill="${c}" opacity=".14"/>`; for (let i = 0; i < 11; i++) s += `<circle cx="${X(cl(cu + .075 * z())).toFixed(1)}" cy="${Y(cl(cv + .09 * z())).toFixed(1)}" r="5.5" fill="${c}"/>`; });
+    if (k === 'dim') { for (let i = 0; i < 30; i++) { const t = .25 * z(), w = .055 * z(); s += `<circle cx="${X(cl(.5 + .707 * (t - w))).toFixed(1)}" cy="${Y(cl(.5 + .707 * (t + w))).toFixed(1)}" r="5.5" fill="${GG}" opacity=".8"/>`; }
+      const x1 = X(.1), y1 = Y(.1), x2 = X(.9), y2 = Y(.9), a = Math.atan2(y2 - y1, x2 - x1), hx = x2 - 16 * Math.cos(a), hy = y2 - 16 * Math.sin(a);
+      s += `<line x1="${x1}" y1="${y1}" x2="${hx.toFixed(1)}" y2="${hy.toFixed(1)}" stroke="${INK}" stroke-width="3.5"/><path d="M${x2.toFixed(1)},${y2.toFixed(1)} L${(hx - 8 * Math.sin(a)).toFixed(1)},${(hy + 8 * Math.cos(a)).toFixed(1)} L${(hx + 8 * Math.sin(a)).toFixed(1)},${(hy - 8 * Math.cos(a)).toFixed(1)} Z" fill="${INK}"/>`; }
+    return s;
+  }
+  function draw() {
+    let s = '';
+    Object.entries(L2).forEach(([k, n]) => {                 // branches from the root, each labeled with the kind of data
+      const x1 = 708 + (n.cx - 708) * .16, y1 = 66, x2 = n.cx, y2 = 136, mx = x1 + (x2 - x1) * .64, my = y1 + (y2 - y1) * .64; let ang = Math.atan2(y2 - y1, x2 - x1) * 180 / Math.PI; if (ang > 90) ang -= 180;
+      s += `<g opacity="${op(n.lit)}"><line x1="${x1.toFixed(1)}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${n.stroke}" stroke-width="3.5" stroke-linecap="round"/>`
+        + (Math.abs(ang) < 35 ? TXT(mx, my - 11, n.edge, 21, 600, n.ec, 'middle', `transform="rotate(${ang.toFixed(1)} ${mx.toFixed(1)} ${my.toFixed(1)})"`) : TXT(mx + 16, my + 8, n.edge, 21, 600, n.ec, 'start')) + '</g>'; });
+    s += `<rect x="548" y="4" width="320" height="62" rx="31" fill="${INK}"/>` + TXT(708, 45, 'Learning from data', 27, 700, '#fff');
+    Object.entries(L2).forEach(([k, n]) => { s += `<g class="mapn" data-k="${k}" opacity="${op(n.lit)}"><rect x="${n.cx - n.w / 2}" y="136" width="${n.w}" height="86" rx="20" fill="${n.fill}" stroke="${n.stroke}" stroke-width="2.5"/>` + TXT(n.cx, 172, n.name, 27, 700, n.fg) + TXT(n.cx, 203, n.sub, 20, 500, INK2) + '</g>'; });
+    Object.entries(LF).forEach(([k, n]) => { const p = L2[n.par], x = n.cx - PW / 2, today = k === 'cls', lit = [n.par, k];
+      s += `<g opacity="${op(lit)}"><line x1="${p.cx + (n.cx - p.cx) * .3}" y1="222" x2="${n.cx}" y2="${PY - 44}" stroke="${p.stroke}" stroke-width="3.5" stroke-linecap="round"/></g>`;
+      s += `<g class="mapn" data-k="${k}" opacity="${op(lit)}">` + TXT(n.cx, PY - 14, n.name, 28, 700, INK) + `<rect x="${x}" y="${PY}" width="${PW}" height="${PH}" rx="18" fill="#fff" stroke="${today ? GB : '#DADCE0'}" stroke-width="${today ? 4 : 2}"/>` + plot(k, x, PY + 6) + TXT(n.cx, PY + PH - 28, n.cap, 21, 500, INK2)
+        + (n.tag ? `<rect x="${n.cx - 48}" y="${PY + PH - 17}" width="96" height="36" rx="18" fill="${today ? GB : '#fff'}" stroke="${today ? GB : INK}" stroke-width="2"/>` + TXT(n.cx, PY + PH + 8, n.tag, 19, 600, today ? '#fff' : INK) : '') + '</g>'; });
+    $('mapTree').innerHTML = svg(W, H, s);
+    $('mapTree').querySelectorAll('.mapn').forEach(g => { g.onclick = () => { sel = sel === g.dataset.k ? null : g.dataset.k; draw(); }; });
+  }
+  return { init() { sel = null; draw(); } };
+})();
+
+/* classification path: the first rows of our students */
+demos.path = { init() { $('pcTable').innerHTML = '<tr><th>student</th><th>hours<br>studied</th><th class="y">passed</th></tr>' + [0, 1, 2, 3].map(i => `<tr><td>${i + 1}</td><td>${ST[i][0]}</td><td class="y"><b>${ST[i][2]}</b></td></tr>`).join(''); } };
+
+/* number or category? six picture cards */
+demos.game = (() => {
+  const ICON = {
+    house: `<path d="M12 48 L50 16 L88 48" stroke="${GR}" stroke-width="8" fill="none" stroke-linecap="round" stroke-linejoin="round"/><rect x="22" y="46" width="56" height="40" rx="4" fill="${GB}"/><rect x="43" y="60" width="14" height="26" rx="2" fill="${GY}"/><circle cx="80" cy="76" r="14" fill="${GG}"/><text x="80" y="83" text-anchor="middle" style="font:700 19px var(--sans);fill:#fff">$</text>`,
+    mail: `<rect x="8" y="24" width="78" height="56" rx="8" fill="${GY}"/><path d="M13 31 L47 57 L81 31" stroke="#fff" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="82" cy="26" r="15" fill="${GR}"/><text x="82" y="34" text-anchor="middle" style="font:800 22px var(--sans);fill:#fff">!</text>`,
+    temp: `<circle cx="72" cy="26" r="13" fill="${GY}"/><rect x="32" y="8" width="18" height="60" rx="9" fill="#fff" stroke="${GGREY}" stroke-width="4"/><circle cx="41" cy="76" r="16" fill="${GR}"/><rect x="37" y="34" width="8" height="42" rx="4" fill="${GR}"/><path d="M58 22 h8 M58 36 h8 M58 50 h8" stroke="${GGREY}" stroke-width="4" stroke-linecap="round" transform="translate(0,14)"/>`,
+    heart: `<path d="M50 86 C20 64 10 46 10 34 C10 22 20 13 31 13 C39 13 46 17 50 25 C54 17 61 13 69 13 C80 13 90 22 90 34 C90 46 80 64 50 86 Z" fill="${GR}"/><path d="M20 46 H37 L44 32 L53 60 L59 46 H80" stroke="#fff" stroke-width="5.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`,
+    gauge: `<path d="M16 66 A34 34 0 0 1 33 36.6" stroke="${GR}" stroke-width="13" fill="none"/><path d="M33 36.6 A34 34 0 0 1 67 36.6" stroke="${GY}" stroke-width="13" fill="none"/><path d="M67 36.6 A34 34 0 0 1 84 66" stroke="${GG}" stroke-width="13" fill="none"/><line x1="50" y1="66" x2="68" y2="45" stroke="${INK}" stroke-width="6" stroke-linecap="round"/><circle cx="50" cy="66" r="8" fill="${INK}"/>`,
+    exam: `<rect x="20" y="8" width="56" height="78" rx="7" fill="#fff" stroke="${GGREY}" stroke-width="4"/><path d="M31 26 h34 M31 40 h34 M31 54 h20" stroke="${GB}" stroke-width="5" stroke-linecap="round"/><circle cx="72" cy="72" r="18" fill="${GG}"/><path d="M63 72 l6.5 6.5 l12 -13" stroke="#fff" stroke-width="5.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>` };
+  const Q = [['house', 'The price of a house', 0, 'like $350,000'], ['mail', 'Is this email spam?', 1, 'spam', 'not spam'], ['temp', 'Tomorrow’s high temperature', 0, 'like 72 degrees'], ['heart', 'Does the patient have the disease?', 1, 'has the disease', 'does not'], ['gauge', 'A car’s miles per gallon', 0, 'like 21.4 mpg'], ['exam', 'Will a student pass the exam?', 1, 'passed', 'did not pass']];   // for a category: the "yes" class is always 1
+  const open = b => { const c = +b.dataset.c; b.classList.add('open', c ? 'cat' : 'num'); };
+  function build() { $('gmGrid').innerHTML = Q.map(q => `<button class="pic" data-c="${q[2]}"><svg viewBox="0 0 100 100" aria-hidden="true">${ICON[q[0]]}</svg><span class="qq">${q[1]}</span><span class="aa"><b>${q[2] ? 'A category' : 'A number'}</b>${q[2] ? `<span class="o1">1 = ${q[3]}</span><span class="o0">0 = ${q[4]}</span>` : `<span class="on">${q[3]}</span>`}</span></button>`).join('');
+    $('gmGrid').querySelectorAll('.pic').forEach(b => { b.onclick = () => { if (b.classList.contains('open')) b.classList.remove('open', 'cat', 'num'); else open(b); }; }); }
+  return { init() { build(); $('gmReset').onclick = build; $('gmAll').onclick = () => $('gmGrid').querySelectorAll('.pic').forEach(open); } };
+})();
+
+/* kinds of classification: our 200 students as the binary example */
+demos.kinds = { init() {
+  const k = TOTAL_K, m = TOTAL_N - k, W = 400, x0 = 2, bw = W - 4, wk = bw * k / TOTAL_N;
+  $('kdBin').innerHTML = svg(W, 126, `<rect x="${x0}" y="46" width="${wk - 3}" height="60" rx="8" fill="${BLUE}"/><rect x="${x0 + wk + 3}" y="48" width="${bw - wk - 5}" height="56" rx="7" fill="#fff" stroke="${ORANGE}" stroke-width="4"/>`
+    + T(x0, 30, `${k} passed`, 'lab', 'start') + T(x0 + bw, 30, `${m} did not`, 'lab', 'end') + T(x0 + wk / 2, 86, 'y = 1', 'lab', 'middle', 'style="fill:#fff"') + T(x0 + wk + (bw - wk) / 2, 86, 'y = 0', 'lab'));
+} };
+
+/* ================= v5: today's example, odds opener, and the new model slides ================= */
+
+/* every student as a dot: 1 = passed (top), 0 = did not pass (bottom); hi highlights one number of hours */
+function studentDots(id, hi) {
+  const q = frame({ W: 900, H: 560, m: { l: 150, r: 22, t: 44, b: 74 }, ...XR, ymin: -.3, ymax: 1.3 }); let s = q.clip;
+  if (hi != null) { const r = row(hi); s += `<rect x="${q.X(hi - .46).toFixed(1)}" y="${q.m.t}" width="${(q.X(hi + .46) - q.X(hi - .46)).toFixed(1)}" height="${q.ih}" rx="14" fill="${SOFT}"/>` + T(q.X(hi), 28, `${r[1]} students studied ${hrs(hi)}`, 'lab'); }
+  s += yAxis(q, [0, 1], '', v => v ? '1  passed' : '0  did not') + hoursAx(q);
+  SAMPLE.forEach(o => { const x = q.X(o.d + o.jx).toFixed(1), y = q.Y(o.y + 2 * o.jy).toFixed(1), op = hi == null || o.d === hi ? 1 : .28;
+    s += o.y ? `<circle cx="${x}" cy="${y}" r="7" fill="${BLUE}" opacity="${(.8 * op).toFixed(2)}"/>` : `<circle cx="${x}" cy="${y}" r="5.6" fill="#fff" stroke="${ORANGE}" stroke-width="3" opacity="${op}"/>`; });
+  $(id).innerHTML = svg(q.W, q.H, s);
+}
+/* today's example: every student starts on a shelf at the top and drops to 1 (passed) or 0 (did not pass) */
+demos.example = (() => {
+  const SHELF = 1.52, ORDER = (() => { const r = rng(808), a = SAMPLE.map((o, i) => [o.d + r() * 1.6, i]).sort((p, q) => p[0] - q[0]), out = []; a.forEach(([, i], k) => { out[i] = k / (a.length - 1); }); return out; })();   // left to right, a little shuffled
+  function draw(e) {
+    const q = frame({ W: 900, H: 580, m: { l: 150, r: 22, t: 14, b: 74 }, ...XR, ymin: -.3, ymax: 1.78 }); let s = q.clip, k = 0, m = 0;
+    s += yAxis(q, [0, 1], '', v => v ? '1  passed' : '0  did not') + hoursAx(q) + `<g opacity="${(1 - e).toFixed(2)}">` + T(q.X(q.xmin) - 12, q.Y(SHELF) + 7, '200 students', 'tick', 'end') + '</g>';
+    SAMPLE.forEach((o, i) => { const loc = clamp((e - .62 * ORDER[i]) / .38, 0, 1), pos = 1 - Math.pow(1 - loc, 3), y0 = SHELF + 2.6 * o.jy, y1 = o.y + 2 * o.jy, x = q.X(o.d + o.jx).toFixed(1), y = q.Y(y0 + (y1 - y0) * pos).toFixed(1);
+      if (loc >= .8) { if (o.y) k++; else m++; }
+      s += loc <= 0 ? `<circle cx="${x}" cy="${y}" r="6.5" fill="${GY}" opacity=".9"/>` : o.y ? `<circle cx="${x}" cy="${y}" r="7" fill="${BLUE}" opacity=".8"/>` : `<circle cx="${x}" cy="${y}" r="5.6" fill="#fff" stroke="${ORANGE}" stroke-width="3"/>`; });
+    $('exPlot').innerHTML = svg(q.W, q.H, s); $('exCount').textContent = `${k} passed, ${m} did not`;
+  }
+  function play() { draw(0); clearTimeout(play.t); play.t = setTimeout(() => tween('example', 3200, draw), reduceMotion ? 0 : 700); }
+  return { init() {
+    $('exTable').innerHTML = '<tr><th>student</th><th>hours<br>studied</th><th class="y">passed</th></tr>' + [0, 1, 2, 3, 4, 5].map(i => `<tr><td>${i + 1}</td><td>${ST[i][0]}</td><td class="y"><b>${ST[i][2]}</b></td></tr>`).join('') + '<tr class="dots"><td>⋮</td><td>⋮</td><td>⋮</td></tr>';
+    $('exPlay').onclick = play; draw(0); }, enter: play };
+})();
+demos.friend = { init() { studentDots('frPlot', 3); } };
+
+/* dots for one number of hours: passed on the left, did not pass on the right; mode p / o draws the bracket for the divisor */
+function oddsPicture(id, d, mode) {
+  const [, n, k] = row(d), m = n - k, rows = 4, pitch = 54, r = 19, gc = Math.ceil(k / rows), mc = Math.ceil(m / rows), gap = 50, W = 620, H = 360;
+  const gw = gc * pitch, mw = mc * pitch, x0 = (W - gw - gap - mw) / 2, y0 = 62; let s = '';
+  for (let i = 0; i < k; i++) s += `<circle cx="${x0 + (Math.floor(i / rows) + .5) * pitch}" cy="${y0 + (i % rows + .5) * pitch}" r="${r}" fill="${BLUE}"/>`;
+  const mx = x0 + gw + gap;
+  for (let i = 0; i < m; i++) s += `<circle cx="${mx + (Math.floor(i / rows) + .5) * pitch}" cy="${y0 + (i % rows + .5) * pitch}" r="${r - 3}" fill="#fff" stroke="${ORANGE}" stroke-width="6"/>`;
+  s += T(x0 + gw / 2 - (k < 12 ? 14 : 0), y0 - 22, `${k} passed (y = 1)`, 'lab') + T(mx + mw / 2 + (k < 12 ? 14 : 0), y0 - 22, `${m} did not (y = 0)`, 'lab');
+  const by = y0 + rows * pitch + 16, br = (a, b, label) => `<path d="M${a},${by} v12 H${b} v-12" fill="none" stroke="${INK}" stroke-width="2.5"/>` + T(clamp((a + b) / 2, 170, W - 170), by + 46, label, 'lab');
+  if (mode === 'p') s += br(x0, mx + mw, `divide by all ${n} students`); else if (mode === 'o') s += br(mx, mx + mw, `divide by the ${m} who did not pass`);
+  $(id).innerHTML = svg(W, H, s);
+}
+
+/* definitions first, then the numbers for 3 hours, one step at a time */
+demos.oddsA = (() => {
+  let st = 0;
+  function draw() { const [, n, k] = row(3), m = n - k; oddsPicture('oaDots', 3, st === 1 ? 'p' : st === 2 ? 'o' : 'n');
+    tex('oaEqP', `\\pi=\\dfrac{${k}}{${n}}=${f2(k / n)}`); tex('oaEqO', `\\text{odds}=\\dfrac{${k}}{${m}}=${f2(k / m)}`);
+    $('oaResP').classList.toggle('show', st >= 1); $('oaResO').classList.toggle('show', st >= 2); $('oaCardP').classList.toggle('now', st === 1); $('oaCardO').classList.toggle('now', st === 2);
+    press(['oaS0', 'oaS1', 'oaS2'], 'oaS' + st); }
+  return { init() { st = 0; [0, 1, 2].forEach(i => { $('oaS' + i).onclick = () => { st = i; draw(); }; }); draw(); } };
+})();
+
+/* 100 students: the same chance as a probability and as odds */
+demos.oddsScale = (() => {
+  const nice = v => { const t = v.toFixed(1); return t.endsWith('.0') ? t.slice(0, -2) : t; };
+  function draw() {
+    const k = Math.round(+$('osP').value), m = 100 - k, p = k / 100, odds = k / m, cols = 20, rows = 5, pitch = 40, r = 14, W = 860, H = 388, x0 = (W - cols * pitch) / 2, y0 = 56; let s = '';
+    for (let i = 0; i < 100; i++) { const cx = x0 + (Math.floor(i / rows) + .5) * pitch, cy = y0 + (i % rows + .5) * pitch; s += i < k ? `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${BLUE}"/>` : `<circle cx="${cx}" cy="${cy}" r="${r - 2.5}" fill="#fff" stroke="${ORANGE}" stroke-width="5"/>`; }
+    const xs = x0 + k / rows * pitch, x1 = x0 + cols * pitch, by = y0 + rows * pitch + 14;
+    s += T(clamp((x0 + xs) / 2, x0 + 60, x1 - 200), y0 - 18, k === 1 ? '1 passes' : `${k} pass`, 'lab') + T(clamp((xs + x1) / 2, x0 + 220, x1 - 70), y0 - 18, m === 1 ? '1 does not' : `${m} do not`, 'lab');
+    s += `<path d="M${x0},${by} v12 H${x1} v-12" fill="none" stroke="${INK}" stroke-width="2.5"/>` + T((x0 + x1) / 2, by + 42, 'probability: divide by all 100', 'lab');
+    s += `<path d="M${xs.toFixed(1)},${by + 58} v12 H${x1} v-12" fill="none" stroke="${INK}" stroke-width="2.5"/>` + T(clamp((xs + x1) / 2, x0 + 190, x1 - 190), by + 100, `odds: divide by the ${m} who ${m === 1 ? 'does' : 'do'} not pass`, 'lab');
+    $('osPlot').innerHTML = svg(W, H, s);
+    $('osPo').textContent = k; $('osKP').textContent = `Probability: ${k} pass out of 100`; $('osVP').textContent = f2(p);
+    $('osKO').textContent = `Odds: ${k} pass to ${m} who ${m === 1 ? 'does' : 'do'} not, about ${odds >= 1 ? nice(odds) + ' to 1' : '1 to ' + nice(1 / odds)}`; $('osVO').textContent = odds >= 10 ? odds.toFixed(1) : f2(odds);
+  }
+  return { init() { $('osP').value = 33; $('osP').oninput = draw; document.querySelectorAll('[data-os]').forEach(b => { b.onclick = () => { $('osP').value = b.dataset.os; draw(); }; }); draw(); } };
+})();
+
+/* your turn: 5 hours */
+demos.oddsB = (() => {
+  let p = false, o = false;
+  function draw() { const [, n, k] = row(5), m = n - k; oddsPicture('obDots', 5, o ? 'o' : p ? 'p' : 'n');
+    tex('obEqP', `\\pi=\\dfrac{${k}}{${n}}=${f2(k / n)}`); tex('obEqO', `\\text{odds}=\\dfrac{${k}}{${m}}=${f2(k / m)}`);
+    $('obResP').classList.toggle('show', p); $('obResO').classList.toggle('show', o); }
+  return { init() { p = o = false; $('obShowP').onclick = () => { p = true; draw(); }; $('obShowO').onclick = () => { o = true; draw(); }; $('obReset').onclick = () => { p = o = false; draw(); }; draw(); } };
+})();
+
+/* comparing two groups: counts, then probability, then odds, with the two ratios */
+demos.oddsC = (() => {
+  let cp = false, co = false;
+  const arrow = (x1, y1, x2, y2, c = INK3) => { const a = Math.atan2(y2 - y1, x2 - x1), hx = x2 - 14 * Math.cos(a), hy = y2 - 14 * Math.sin(a); return `<line x1="${x1}" y1="${y1}" x2="${hx.toFixed(1)}" y2="${hy.toFixed(1)}" stroke="${c}" stroke-width="3"/><path d="M${x2},${y2} L${(hx - 7 * Math.sin(a)).toFixed(1)},${(hy + 7 * Math.cos(a)).toFixed(1)} L${(hx + 7 * Math.sin(a)).toFixed(1)},${(hy - 7 * Math.cos(a)).toFixed(1)} Z" fill="${c}"/>`; };
+  function draw() {
+    const W = 1416, H = 322, rowsY = [104, 264], xS = 190, wS = 400, xP = 800, xO = 1170; let s = '';
+    s += TXT(xS + wS / 2, 26, 'Students', 24, 600, INK2) + TXT(xP, 26, 'Probability of passing', 24, 600, INK2) + TXT(xO, 26, 'Odds of passing', 24, 600, INK2);
+    const vals = [3, 5].map((d, i) => { const [, n, k] = row(d), m = n - k, y = rowsY[i], wk = wS * k / n, p = k / n, od = k / m;
+      s += TXT(0, y + 10, hrs(d), 30, 700, INK, 'start');
+      s += `<rect x="${xS}" y="${y - 24}" width="${(wk - 3).toFixed(1)}" height="48" rx="8" fill="${BLUE}"/><rect x="${(xS + wk + 3).toFixed(1)}" y="${y - 22}" width="${(wS - wk - 5).toFixed(1)}" height="44" rx="7" fill="#fff" stroke="${ORANGE}" stroke-width="4"/>` + TXT(xS, y - 36, `${k} passed`, 21, 600, INK, 'start') + TXT(xS + wS, y - 36, `${m} did not`, 21, 600, INK, 'end');
+      s += arrow(xS + wS + 26, y, xP - 100, y) + TXT(xP, y + 16, f2(p), 48, 700, INK) + TXT(xP, y + 46, `${k} of ${n}`, 20, 500, INK2);
+      s += arrow(xP + 100, y, xO - 100, y) + TXT(xO, y + 16, f2(od), 48, 700, INK) + TXT(xO, y + 46, `${k} against ${m}`, 20, 500, INK2);
+      return [p, od]; });
+    const ratio = (x, v) => arrow(x + 96, rowsY[0] + 20, x + 96, rowsY[1] - 26, INK) + `<rect x="${x + 112}" y="${(rowsY[0] + rowsY[1]) / 2 - 28}" width="116" height="52" rx="26" fill="${INK}"/>` + TXT(x + 170, (rowsY[0] + rowsY[1]) / 2 + 8, '× ' + v.toFixed(1), 28, 700, '#fff');
+    if (cp) s += ratio(xP, vals[1][0] / vals[0][0]);
+    if (co) s += ratio(xO, vals[1][1] / vals[0][1]);
+    $('ocPlot').innerHTML = svg(W, H, s); $('ocS1').classList.toggle('show', cp); $('ocS2').classList.toggle('show', co);
+  }
+  return { init() { cp = co = false; $('ocP').onclick = () => { cp = true; draw(); }; $('ocO').onclick = () => { co = true; draw(); }; $('ocReset').onclick = () => { cp = co = false; draw(); }; draw(); } };
+})();
+
+/* quick practice: show or hide each answer */
+demos.quick = { init() { document.querySelectorAll('[data-qa]').forEach(b => { $(b.dataset.qa).classList.add('gone'); b.textContent = 'Show'; b.onclick = () => { const hid = $(b.dataset.qa).classList.toggle('gone'); b.textContent = hid ? 'Show' : 'Hide'; }; }); } };
+
+/* the graph of averages */
+demos.avg = (() => {
+  let all = 0;
+  function draw() {
+    const d = +$('avX').value, r = row(d), p = r[2] / r[1], q = frame({ W: 900, H: 540, m: { l: 150, r: 22, t: 18, b: 74 }, ...XR, ymin: -.12, ymax: 1.12 }); let s = q.clip;
+    s += `<rect x="${q.X(d - .46).toFixed(1)}" y="${q.m.t}" width="${(q.X(d + .46) - q.X(d - .46)).toFixed(1)}" height="${q.ih}" rx="14" fill="${SOFT}"/>`;
+    s += yAxis(q, [0, .25, .5, .75, 1], '', v => v === 1 ? '1  passed' : v === 0 ? '0  did not' : v) + hoursAx(q);
+    SAMPLE.forEach(o => { const x = q.X(o.d + o.jx).toFixed(1), y = q.Y(o.y + o.jy).toFixed(1), op = (o.d === d ? 1 : .32) * (1 - .55 * all);
+      s += o.y ? `<circle cx="${x}" cy="${y}" r="7" fill="${BLUE}" opacity="${(.8 * op).toFixed(2)}"/>` : `<circle cx="${x}" cy="${y}" r="5.6" fill="#fff" stroke="${ORANGE}" stroke-width="3" opacity="${op.toFixed(2)}"/>`; });
+    if (all > 0) G.forEach(g => { if (g[0] !== d) s += `<circle cx="${q.X(g[0]).toFixed(1)}" cy="${q.Y(g[2] / g[1]).toFixed(1)}" r="11" fill="${INK}" stroke="#fff" stroke-width="3" opacity="${all.toFixed(2)}" data-tip="${tipOf(g)}"/>`; });
+    if (all >= 1) s += `<path d="${G.map((g, i) => (i ? 'L' : 'M') + q.X(g[0]).toFixed(1) + ',' + q.Y(g[2] / g[1]).toFixed(1)).join('')}" fill="none" stroke="${INK}" stroke-width="2" opacity=".35"/>`;
+    s += `<circle cx="${q.X(d).toFixed(1)}" cy="${q.Y(p).toFixed(1)}" r="13" fill="${INK}" stroke="#fff" stroke-width="3.5"/>` + T(q.X(d) + (d > 8 ? -20 : 20), q.Y(p) + (p > .9 ? 34 : p < .1 ? -14 : 9), f2(p), 'big', d > 8 ? 'end' : 'start', HALO);
+    $('avPlot').innerHTML = svg(q.W, q.H, s);
+    $('avXo').textContent = hrs(d); $('avK').textContent = `Studied ${hrs(d)}: ${r[2]} of ${r[1]} passed. Average of y`; $('avV').textContent = f2(p);
+    $('avObs').classList.toggle('show', all >= 1);
+  }
+  function reset() { if (frames.avg) { cancelAnimationFrame(frames.avg); delete frames.avg; } all = 0; $('avX').value = 3; draw(); }
+  return { init() { $('avX').oninput = draw; $('avAll').onclick = () => { const from = all; tween('avg', 900, e => { all = from + (1 - from) * e; draw(); }); }; $('avReset').onclick = reset; reset(); } };
+})();
+
+/* first idea: least squares on the 0/1 response, drawn over every student; the line is continued (dashed) past the data */
+demos.ols01 = (() => {
+  const f = x => OLS.b0 + OLS.b1 * x;
+  function draw() {
+    const d = +$('olD').value, y = f(d), bad = y > 1 || y < 0, q = frame({ W: 900, H: 530, m: { l: 150, r: 22, t: 14, b: 74 }, xmin: -3.4, xmax: 13.4, ymin: -.55, ymax: 1.62 }); let s = q.clip;
+    s += `<rect x="${q.X(q.xmin)}" y="${q.m.t}" width="${q.iw}" height="${(q.Y(1) - q.m.t).toFixed(1)}" fill="${REDSOFT}"/><rect x="${q.X(q.xmin)}" y="${q.Y(0).toFixed(1)}" width="${q.iw}" height="${(q.m.t + q.ih - q.Y(0)).toFixed(1)}" fill="${REDSOFT}"/>` + T(q.X(q.xmin) + 12, q.m.t + 56, 'above 1', 'note', 'start') + T(q.X(q.xmax) - 12, q.m.t + q.ih - 14, 'below 0', 'note', 'end');
+    s += yAxis(q, [-.5, 0, .5, 1, 1.5], '', v => v === 1 ? '1  passed' : v === 0 ? '0  did not' : v) + hoursAx(q, 'Hours studied', 2);
+    SAMPLE.forEach(o => { const x = q.X(o.d + o.jx).toFixed(1), yy = q.Y(o.y + o.jy).toFixed(1); s += o.y ? `<circle cx="${x}" cy="${yy}" r="6" fill="${BLUE}" opacity=".55"/>` : `<circle cx="${x}" cy="${yy}" r="4.8" fill="#fff" stroke="${ORANGE}" stroke-width="2.6" opacity=".8"/>`; });
+    const seg = (a, b, dash) => `<line x1="${q.X(a).toFixed(1)}" y1="${q.Y(f(a)).toFixed(1)}" x2="${q.X(b).toFixed(1)}" y2="${q.Y(f(b)).toFixed(1)}" stroke="${INK}" stroke-width="4.5" stroke-linecap="round" ${dash ? 'stroke-dasharray="3 11"' : ''}/>`;
+    s += seg(q.xmin, 0, true) + seg(0, 10, false) + seg(10, q.xmax, true) + probe(q, d, y, bad ? RED : INK, '') + (y > 1.02 ? T(q.X(d) - 16, q.Y(y) - 20, minus(f2(y)), 'big', 'end', HALO) : d > 7 ? T(q.X(d) + 18, q.Y(y) + 46, minus(f2(y)), 'big', 'start', HALO) : T(q.X(d) + 18, q.Y(y) - 20, minus(f2(y)), 'big', 'start', HALO));
+    $('olPlot').innerHTML = svg(q.W, q.H, s); $('olDo').textContent = hrs(d); $('olK').textContent = `The line’s prediction at ${hrs(d)}`; $('olV').textContent = minus(f2(y)); $('olV').className = 'v' + (bad ? ' bad' : '');
+  }
+  return { init() { $('olD').value = 4; $('olD').oninput = draw; draw(); } };
+})();
+
+/* a classic regression example, simulated: heights of parents and of their grown children (inches) */
+function olsFit(xs, ys) { const n = xs.length, mx = xs.reduce((a, b) => a + b, 0) / n, my = ys.reduce((a, b) => a + b, 0) / n; let sxy = 0, sxx = 0; for (let i = 0; i < n; i++) { sxy += (xs[i] - mx) * (ys[i] - my); sxx += (xs[i] - mx) ** 2; } const b1 = sxy / sxx; return { b0: my - b1 * mx, b1 }; }
+const HT = (() => { const z = rnormer(1885), r = rng(1886), a = []; for (let i = 0; i < 280; i++) { const x = clamp(Math.round(68 + 2.1 * z()), 63, 73); a.push([x, 68 + .62 * (x - 68) + 2.1 * z(), (r() - .5) * .62]); } return a; })();   // [parents, child, sideways nudge]
+const HTG = [63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73].map(x => { const v = HT.filter(q => q[0] === x).map(q => q[1]); return [x, v.length, v.reduce((a, b) => a + b, 0) / Math.max(1, v.length)]; }).filter(g => g[1] >= 2);
+const HTFIT = olsFit(HT.map(q => q[0]), HT.map(q => q[1]));
+demos.avgReg = (() => {
+  let all = 0, line = false;
+  function draw() {
+    const d = +$('arX').value, g = HTG.find(r => r[0] === d), q = frame({ W: 900, H: 520, m: { l: 96, r: 22, t: 14, b: 74 }, xmin: 62.3, xmax: 73.7, ymin: 60, ymax: 77 }); let s = q.clip;
+    s += `<rect x="${q.X(d - .46).toFixed(1)}" y="${q.m.t}" width="${(q.X(d + .46) - q.X(d - .46)).toFixed(1)}" height="${q.ih}" rx="14" fill="${SOFT}"/>`;
+    s += yAxis(q, [60, 64, 68, 72, 76], 'Child’s height (inches)') + xAxis(q, [63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73], 'Parents’ height (inches)');
+    HT.forEach(p => { s += `<circle cx="${q.X(p[0] + p[2]).toFixed(1)}" cy="${q.Y(clamp(p[1], 60.3, 76.7)).toFixed(1)}" r="5.5" fill="${BLUE}" opacity="${((p[0] === d ? .9 : .42) * (1 - .4 * all)).toFixed(2)}"/>`; });
+    if (line) s += curve(q, x => HTFIT.b0 + HTFIT.b1 * x, GR, 5);
+    if (all > 0) HTG.forEach(r => { if (r[0] !== d) s += `<circle cx="${q.X(r[0]).toFixed(1)}" cy="${q.Y(r[2]).toFixed(1)}" r="11" fill="${INK}" stroke="#fff" stroke-width="3" opacity="${all.toFixed(2)}" data-tip="Parents ${r[0]} in: ${r[1]} children, average ${f1(r[2])} in"/>`; });
+    s += `<circle cx="${q.X(d).toFixed(1)}" cy="${q.Y(g[2]).toFixed(1)}" r="13" fill="${INK}" stroke="#fff" stroke-width="3.5"/>` + T(q.X(d) + (d > 70 ? -20 : 20), q.Y(g[2]) - 16, f1(g[2]), 'big', d > 70 ? 'end' : 'start', HALO);
+    $('arPlot').innerHTML = svg(q.W, q.H, s);
+    $('arXo').textContent = d + ' inches'; $('arK').textContent = `Parents ${d} inches tall: ${g[1]} children. Average height of the children`; $('arV').textContent = f1(g[2]) + ' in';
+    $('arObs').classList.toggle('show', line);
+  }
+  function reset() { if (frames.avgReg) { cancelAnimationFrame(frames.avgReg); delete frames.avgReg; } all = 0; line = false; $('arX').min = HTG[0][0]; $('arX').max = HTG[HTG.length - 1][0]; $('arX').value = 66; draw(); }
+  return { init() { $('arX').oninput = draw; $('arAll').onclick = () => { const from = all; tween('avgReg', 900, e => { all = from + (1 - from) * e; draw(); }); }; $('arLine').onclick = () => { line = true; if (all < 1) { all = 1; } draw(); }; $('arReset').onclick = reset; reset(); } };
+})();
+
+/* each average is a probability: the fraction (number with y = 1) / (number of students) at every x */
+demos.prob = (() => {
+  function draw() {
+    const d = +$('pbX').value, r = row(d), q = frame({ W: 900, H: 540, m: { l: 96, r: 22, t: 34, b: 74 }, ...XR, ymin: 0, ymax: 1.06 }); let s = q.clip;
+    s += `<rect x="${q.X(d - .46).toFixed(1)}" y="${q.m.t - 26}" width="${(q.X(d + .46) - q.X(d - .46)).toFixed(1)}" height="${q.ih + 26}" rx="14" fill="${SOFT}"/>` + yAxis(q, [0, .25, .5, .75, 1], 'Proportion who passed') + hoursAx(q);
+    s += `<path d="${G.map((g, i) => (i ? 'L' : 'M') + q.X(g[0]).toFixed(1) + ',' + q.Y(g[2] / g[1]).toFixed(1)).join('')}" fill="none" stroke="${INK}" stroke-width="2" opacity=".3"/>`;
+    G.forEach(g => { const p = g[2] / g[1], on = g[0] === d, below = !on && p > .55 && p < .97;
+      s += `<circle cx="${q.X(g[0]).toFixed(1)}" cy="${q.Y(p).toFixed(1)}" r="${on ? 13 : 10}" fill="${INK}" stroke="#fff" stroke-width="3"/>` + T(q.X(g[0]), q.Y(p) + (below ? 38 : -20), `${g[2]}/${g[1]}`, on ? 'big' : 'lab', 'middle', HALO); });
+    $('pbPlot').innerHTML = svg(q.W, q.H, s); $('pbXo').textContent = hrs(d);
+    tex('pbEq', `P(Y=1\\mid ${d}\\text{ ${d === 1 ? 'hour' : 'hours'}})=\\dfrac{${r[2]}}{${r[1]}}=${f2(r[2] / r[1])}`);
+  }
+  return { init() { $('pbX').value = 3; $('pbX').oninput = draw; draw(); } };
+})();
+
+/* warm-up: the log takes (0, infinity) to every number */
+demos.logwarm = (() => {
+  function draw() {
+    const x = +$('lwX').value, y = Math.log(x), q = frame({ W: 860, H: 500, m: { l: 84, r: 22, t: 14, b: 74 }, xmin: -1, xmax: 8.2, ymin: -3.4, ymax: 2.6 });
+    let s = q.clip + yAxis(q, [-3, -2, -1, 0, 1, 2], 'Output: log x') + xAxis(q, [0, 2, 4, 6, 8], 'Input x: between 0 and ∞');
+    s += LN(q.X(q.xmin), q.Y(0), q.X(q.xmax), q.Y(0), INK3, 1.5) + LN(q.X(0), q.m.t, q.X(0), q.m.t + q.ih, INK, 2.5) + T(q.X(0) - 10, q.m.t + 24, 'x = 0', 'lab', 'end') + LN(q.X(0), q.m.t + q.ih, q.X(8.2), q.m.t + q.ih, BLUE, 7, 'stroke-linecap="round"');
+    s += `<path d="${pathOf(q, Math.log, .03, 8.2, 300)}" fill="none" stroke="${INK}" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" clip-path="url(#${q.id})"/>` + probe(q, x, y, BLUE, minus(f2(y)), y > 1.6 ? 44 : -20, x > 6.5);
+    $('lwPlot').innerHTML = svg(q.W, q.H, s); $('lwXo').textContent = f2(x); $('lwK').textContent = `Input ${f2(x)}. Output: log x`; $('lwV').textContent = minus(f2(y));
+  }
+  return { init() { $('lwX').value = 1; $('lwX').oninput = draw; $('lwAns').classList.remove('show'); $('lwShow').onclick = () => $('lwAns').classList.toggle('show'); draw(); } };
+})();
+
+/* three candidates: which one takes every number to a number between 0 and 1? */
+demos.cands = (() => {
+  const C = [{ eq: '\\log z', fn: Math.log, dom: [.47, 6], facts: ['Not defined when <i>z</i> is negative.', 'Its output can be any number.'], ok: false },
+    { eq: 'e^{z}', fn: Math.exp, dom: [-6, .6], facts: ['Far left: close to 0. Good.', 'Far right: it grows without limit.'], ok: false },
+    { eq: '\\dfrac{1}{1+e^{-z}}', fn: logistic, dom: [-6, 6], facts: ['Far left: close to 0.', 'Far right: close to 1.', 'At <i>z</i> = 0: exactly ½.'], ok: true }];
+  function plot(c) { const q = frame({ W: 430, H: 270, m: { l: 54, r: 12, t: 10, b: 40 }, xmin: -6, xmax: 6, ymin: -.5, ymax: 1.6 });
+    return svg(q.W, q.H, q.clip + `<rect x="${q.X(-6)}" y="${q.Y(1).toFixed(1)}" width="${q.iw}" height="${(q.Y(0) - q.Y(1)).toFixed(1)}" fill="${SOFT}"/>` + yAxis(q, [0, .5, 1, 1.5], '') + xAxis(q, [-6, -3, 0, 3, 6], '') + LN(q.X(0), q.m.t, q.X(0), q.m.t + q.ih, INK3, 2)
+      + `<path d="${pathOf(q, c.fn, c.dom[0], c.dom[1], 200)}" fill="none" stroke="${INK}" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" clip-path="url(#${q.id})"/>`); }
+  function build() { $('cdGrid').innerHTML = C.map((c, i) => `<button class="cand" data-i="${i}"><span class="ceq" id="cdEq${i}"></span><span class="viz">${plot(c)}</span><span class="cf"><span class="verdict ${c.ok ? 'yes' : 'no'}">${c.ok ? 'Yes' : 'No'}</span>${c.facts.map(f => `<span>${f}</span>`).join('')}</span></button>`).join('');
+    C.forEach((c, i) => tex('cdEq' + i, 'f(z)=' + c.eq)); $('cdGrid').querySelectorAll('.cand').forEach(b => { b.onclick = () => b.classList.toggle('open'); }); }
+  return { init() { build(); $('cdReset').onclick = build; $('cdAll').onclick = () => $('cdGrid').querySelectorAll('.cand').forEach(b => b.classList.add('open')); } };
+})();
+
+/* the logistic function */
+demos.sigm = (() => {
+  function draw() { const z = +$('sgZ').value, y = logistic(z), q = frame({ W: 860, H: 500, m: { l: 84, r: 22, t: 14, b: 74 }, xmin: -6, xmax: 6, ymin: -.1, ymax: 1.14 });
+    let s = q.clip + `<rect x="${q.X(-6)}" y="${q.Y(1).toFixed(1)}" width="${q.iw}" height="${(q.Y(0) - q.Y(1)).toFixed(1)}" fill="${SOFT}"/>` + yAxis(q, [0, .25, .5, .75, 1], 'Output: σ(z)') + xAxis(q, [-6, -4, -2, 0, 2, 4, 6], 'Input z: any number') + curve(q, logistic, INK, 4.5) + probe(q, z, y, BLUE, f2(y), z > 2 ? 44 : -20, z > 3.5);
+    $('sgPlot').innerHTML = svg(q.W, q.H, s); $('sgZo').textContent = minus(f1(z)); $('sgK').textContent = `Output when z = ${minus(f1(z))}`; $('sgV').textContent = f2(y); }
+  return { init() { $('sgZ').value = 0; $('sgZ').oninput = draw; draw(); } };
+})();
+
+/* shift and scale: the S-curve with a line inside, drawn over our students */
+function dialPlot(id, b0, b1, H = 540) {
+  const q = frame({ W: 860, H, m: { l: 96, r: 22, t: 18, b: 74 }, ...XR, ymin: 0, ymax: 1.04 }), xm = -b0 / b1;
+  let s = q.clip + yAxis(q, [0, .25, .5, .75, 1], 'Probability of passing') + hoursAx(q) + propDots(q, G, r => r[2] / r[1], .9);
+  if (b1 !== 0 && xm > q.xmin && xm < q.xmax) s += LN(q.X(xm), q.Y(.5), q.X(xm), q.m.t + q.ih, INK3, 1.5, 'stroke-dasharray="4 6"') + LN(q.X(q.xmin), q.Y(.5), q.X(xm), q.Y(.5), INK3, 1.5, 'stroke-dasharray="4 6"');
+  s += curve(q, d => logistic(b0 + b1 * d), INK, 4.5); $(id).innerHTML = svg(q.W, q.H, s);
+}
+demos.dials = (() => {
+  function draw() { const b0 = +$('dlB0').value, b1 = +$('dlB1').value, xm = -b0 / b1; dialPlot('dlPlot', b0, b1);
+    $('dlB0o').textContent = minus(f2(b0)); $('dlB1o').textContent = minus(f2(b1));
+    tex('dlEq', `\\pi=\\sigma\\big(${f2(b0)}${b1 < 0 ? '-' : '+'}${Math.abs(b1).toFixed(2)}\\,\\text{hours}\\big)`);
+    $('dlHalf').textContent = b1 !== 0 && isFinite(xm) && Math.abs(xm) < 60 ? `The chance is one half at ${minus(f1(xm))} hours.` : 'Flat: hours make no difference.'; }
+  function fit() { const a0 = +$('dlB0').value, a1 = +$('dlB1').value; $('dlB0').step = 'any'; $('dlB1').step = 'any';
+    tween('dials', 1400, e => { $('dlB0').value = a0 + (B0 - a0) * e; $('dlB1').value = a1 + (B1 - a1) * e; draw(); }, () => { $('dlB0').value = B0; $('dlB1').value = B1; draw(); $('dlFit').classList.add('show'); }); }
+  function reset() { if (frames.dials) { cancelAnimationFrame(frames.dials); delete frames.dials; } $('dlB0').step = '0.05'; $('dlB1').step = '0.01'; $('dlB0').value = 0; $('dlB1').value = 1; $('dlFit').classList.remove('show'); draw(); }
+  return { init() { $('dlB0').oninput = draw; $('dlB1').oninput = draw; $('dlFitBtn').onclick = fit; $('dlReset').onclick = reset; reset(); } };
+})();
+
+/* how do we find the coefficients: score a curve by its log-likelihood */
+demos.mle = (() => {
+  let best, done; const LMIN = -300, one = v => minus(v.toFixed(1));
+  function draw() { const b0 = +$('mlB0').value, b1 = +$('mlB1').value; dialPlot('mlPlot', b0, b1);
+    const ll = loglik(b0, b1); best = Math.max(best, ll); $('mlB0o').textContent = minus(f2(b0)); $('mlB1o').textContent = minus(f2(b1));
+    $('mlLL').textContent = one(ll); $('mlMeter').style.width = (100 * clamp((ll - LMIN) / (LL_MAX - LMIN), 0, 1)).toFixed(1) + '%';
+    $('mlBest').textContent = done ? `Maximum: ${one(LL_MAX)}. No other curve does better.` : `Best so far: ${one(best)}. The best possible is ${one(LL_MAX)}.`; }
+  function ml() { const a0 = +$('mlB0').value, a1 = +$('mlB1').value; $('mlB0').step = 'any'; $('mlB1').step = 'any';
+    tween('mle', 1400, e => { $('mlB0').value = a0 + (MLE.b0 - a0) * e; $('mlB1').value = a1 + (MLE.b1 - a1) * e; draw(); }, () => { done = true; draw(); $('mlFit').classList.add('show'); }); }
+  function reset() { if (frames.mle) { cancelAnimationFrame(frames.mle); delete frames.mle; } done = false; best = -Infinity; $('mlB0').step = '0.05'; $('mlB1').step = '0.01'; $('mlB0').value = -1; $('mlB1').value = .2; $('mlFit').classList.remove('show'); draw(); }
+  return { init() { $('mlB0').oninput = () => { done = false; draw(); }; $('mlB1').oninput = () => { done = false; draw(); }; $('mlML').onclick = ml; $('mlReset').onclick = reset; reset(); } };
+})();
+
+/* compute a probability in two steps: the linear part, then the S-curve */
+demos.calc = (() => {
+  let n = 0;
+  function draw() {
+    const d = +$('cpD').value, e = eta(d), p = phat(d), ds = String(d), q = frame({ W: 860, H: 520, m: { l: 96, r: 22, t: 18, b: 74 }, ...XR, ymin: 0, ymax: 1.04 });
+    let s = q.clip + yAxis(q, [0, .25, .5, .75, 1], 'Probability of passing') + hoursAx(q) + propDots(q, G, r => r[2] / r[1], .3) + curve(q, phat, INK, 4.5) + (n >= 2 ? probe(q, d, p, BLUE, f2(p), d > 6 ? 44 : -20, d > 6) : LN(q.X(d), q.m.t, q.X(d), q.m.t + q.ih, INK3, 1.5, 'stroke-dasharray="4 6"'));
+    $('cpPlot').innerHTML = svg(q.W, q.H, s); $('cpD1').textContent = hrs(d); $('cpDo').textContent = hrs(d);
+    tex('cpS1', `-2.8+0.7(${ds})=${f1(e) === '-0.0' ? '0.0' : f1(e)}`); tex('cpMat', `\\mathbf{x}'\\hat{\\boldsymbol\\beta}=\\begin{bmatrix}1&${ds}\\end{bmatrix}\\begin{bmatrix}-2.8\\\\0.7\\end{bmatrix}`);
+    tex('cpS2', `\\hat\\pi=\\sigma(${f1(e) === '-0.0' ? '0.0' : f1(e)})=\\dfrac{1}{1+e^{${f1(-e) === '-0.0' ? '0.0' : f1(-e)}}}=${f2(p)}`);
+    [...$('cpSteps').children].forEach((el, i) => el.classList.toggle('hide', Math.floor(i / 2) >= n)); $('cpNext').disabled = n >= 2;
+    const r = Number.isInteger(d) ? row(d) : null; $('cpObs').textContent = n >= 2 && r ? `In the data: ${r[2]} of the ${r[1]} students who studied ${hrs(d)} passed. That is ${f2(r[2] / r[1])}.` : '';
+  }
+  return { init() { n = 0; $('cpD').value = 3; $('cpD').oninput = draw; $('cpNext').onclick = () => { n = Math.min(2, n + 1); draw(); }; document.querySelectorAll('[data-cp]').forEach(b => { b.onclick = () => { $('cpD').value = b.dataset.cp; n = 0; draw(); }; }); draw(); } };
+})();
+
+/* the same step in x: a line always adds the same amount, the S-curve does not */
+demos.stepsTwo = { init() {
+  const W = 1416, H = 400, mm = { l: 96, r: 30, t: 50, b: 70 }, LINE = x => HTFIT.b0 + HTFIT.b1 * x;
+  const qa = frame({ W: 700, H, m: mm, xmin: 62.4, xmax: 73.6, ymin: 64, ymax: 72.4 }), qb = frame({ W: 700, H, m: mm, ...XR, ymin: 0, ymax: 1.04, ox: 716 });
+  const tri = (q, f, a, lab, up) => { const y0 = f(a), y1 = f(a + 1); return `<path d="M${q.X(a).toFixed(1)},${q.Y(y0).toFixed(1)} H${q.X(a + 1).toFixed(1)} V${q.Y(y1).toFixed(1)}" fill="none" stroke="${RED}" stroke-width="4" stroke-linejoin="round"/><circle cx="${q.X(a).toFixed(1)}" cy="${q.Y(y0).toFixed(1)}" r="7" fill="${INK}" stroke="#fff" stroke-width="3"/><circle cx="${q.X(a + 1).toFixed(1)}" cy="${q.Y(y1).toFixed(1)}" r="7" fill="${INK}" stroke="#fff" stroke-width="3"/>`
+    + (up ? T(q.X(a), q.Y(y0) + 40, lab, 'big', 'start', HALO) : T(q.X(a + 1) + 14, (q.Y(y0) + q.Y(y1)) / 2 + 12, lab, 'big', 'start', HALO)); };
+  const dl = '+' + f2(HTFIT.b1), dp = [1, 3, 8].map(a => '+' + f2(phat(a + 1) - phat(a)));
+  let s = qa.clip + qb.clip + T(qa.X(qa.xmin), 28, 'Linear regression: heights', 'lab', 'start', 'style="font-size:27px;font-weight:700"') + T(qb.X(qb.xmin), 28, 'Logistic regression: our students', 'lab', 'start', 'style="font-size:27px;font-weight:700"');
+  s += yAxis(qa, [64, 66, 68, 70, 72], 'Predicted child’s height') + xAxis(qa, [63, 65, 67, 69, 71, 73], 'Parents’ height (inches)') + curve(qa, LINE, INK, 4.5) + [64, 67, 71].map(a => tri(qa, LINE, a, dl, false)).join('');
+  s += yAxis(qb, [0, .25, .5, .75, 1], 'Probability of passing') + hoursAx(qb) + curve(qb, phat, INK, 4.5) + [1, 3, 8].map((a, i) => tri(qb, phat, a, dp[i], i === 2)).join('');
+  $('stPlot').innerHTML = svg(W, H, s);
+  $('stL').innerHTML = `Every extra inch for the parents adds <b>${f2(HTFIT.b1)} inch</b> to the predicted height. Always the same amount: that is the slope.`;
+  $('stR').innerHTML = `One extra hour adds <b>${f2(phat(2) - phat(1))}</b>, then <b>${f2(phat(4) - phat(3))}</b>, then <b>${f2(phat(9) - phat(8))}</b> to the probability. It depends on where you start, and it is never 0.7.`;
+} };
+
+/* one model on three vertical scales: probability, then odds, then log-odds; the dot is the student with 3 hours */
+demos.threePics = (() => {
+  let n = 1;
+  function plot(id, f, ymin, ymax, ticks, lab, fmt = v => v) {
+    const q = frame({ W: 440, H: 284, m: { l: 62, r: 14, t: 12, b: 76 }, ...XR, ymin, ymax }), y3 = f(3);
+    let s = q.clip + yAxis(q, ticks, '', fmt) + hoursAx(q, 'Hours studied', 2) + (ymin < 0 ? LN(q.X(q.xmin), q.Y(0), q.X(q.xmax), q.Y(0), INK3, 1.5) : '') + curve(q, f, INK, 4.5)
+      + `<circle cx="${q.X(3).toFixed(1)}" cy="${q.Y(y3).toFixed(1)}" r="10" fill="${BLUE}" stroke="#fff" stroke-width="3.5"/>` + (id === 'tpL' ? T(q.X(3) + 16, q.Y(y3) + 34, lab, 'big', 'start', HALO) : T(q.X(3) - 12, q.Y(y3) - 18, lab, 'big', 'end', HALO));
+    $(id).innerHTML = svg(q.W, q.H, s);
+  }
+  const show = () => { [...$('tpGrid').children].forEach((el, i) => el.classList.toggle('hide', i >= n)); $('tpNext').disabled = n >= 3; };
+  return { init() { n = 1; plot('tpP', phat, 0, 1.04, [0, .5, 1], f2(phat(3))); plot('tpO', d => Math.exp(eta(d)), 0, 12.5, [0, 4, 8, 12], f2(Math.exp(eta(3)))); plot('tpL', eta, -3.4, 4.8, [-2, 0, 2, 4], minus(f1(eta(3))), v => minus(v));
+    $('tpNext').onclick = () => { n = Math.min(3, n + 1); show(); }; $('tpReset').onclick = () => { n = 1; show(); }; show(); } };
+})();
+
+/* the slope: +0.7 on the log-odds for every hour (left) is x2 on the odds for every hour (right) */
+demos.slopeTwo = { init() {
+  const W = 1416, H = 390, qa = frame({ W: 640, H, m: { l: 96, r: 20, t: 52, b: 70 }, ...XR, ymin: -3.4, ymax: 4.8 }), qb = frame({ W: 700, H, m: { l: 96, r: 20, t: 52, b: 70 }, xmin: .35, xmax: 6.65, ymin: 0, ymax: 4.9, ox: 716 });
+  let s = qa.clip + qb.clip + T(qa.X(qa.xmin), 28, 'Log-odds: add 0.7 for each hour', 'lab', 'start', 'style="font-size:27px;font-weight:700"') + T(qb.X(qb.xmin), 28, 'Odds: multiply by 2 for each hour', 'lab', 'start', 'style="font-size:27px;font-weight:700"');
+  s += yAxis(qa, [-2, 0, 2, 4], 'Log-odds of passing', v => minus(v)) + hoursAx(qa, 'Hours studied', 1) + LN(qa.X(qa.xmin), qa.Y(0), qa.X(qa.xmax), qa.Y(0), INK3, 1.5) + curve(qa, eta, INK, 4.5);
+  [1, 4, 7].forEach(a => { const y0 = eta(a), y1 = eta(a + 1); s += `<path d="M${qa.X(a).toFixed(1)},${qa.Y(y0).toFixed(1)} H${qa.X(a + 1).toFixed(1)} V${qa.Y(y1).toFixed(1)}" fill="none" stroke="${RED}" stroke-width="4" stroke-linejoin="round"/><circle cx="${qa.X(a).toFixed(1)}" cy="${qa.Y(y0).toFixed(1)}" r="7" fill="${INK}" stroke="#fff" stroke-width="3"/><circle cx="${qa.X(a + 1).toFixed(1)}" cy="${qa.Y(y1).toFixed(1)}" r="7" fill="${INK}" stroke="#fff" stroke-width="3"/>` + T(qa.X(a + 1) + 14, (qa.Y(y0) + qa.Y(y1)) / 2 + 12, '+0.7', 'big', 'start', HALO); });
+  s += yAxis(qb, [0, 1, 2, 3, 4], 'Odds of passing') + xAxis(qb, [1, 2, 3, 4, 5, 6], 'Hours studied');
+  const od = h => Math.exp(eta(h)), bw = .56;
+  [1, 2, 3, 4, 5, 6].forEach(h => { const x0 = qb.X(h - bw / 2), x1 = qb.X(h + bw / 2), yb = qb.Y(0), yt = Math.min(qb.Y(od(h)), yb - 5), r = Math.min(7, (yb - yt) / 2);
+    s += `<path d="M${x0.toFixed(1)},${yb.toFixed(1)} V${(yt + r).toFixed(1)} a${r},${r} 0 0 1 ${r},${-r} H${(x1 - r).toFixed(1)} a${r},${r} 0 0 1 ${r},${r} V${yb.toFixed(1)} Z" fill="${BLUE}" data-tip="${h} hours: odds ${f2(od(h))}"/>` + T(qb.X(h), yt - 10, f2(od(h)), 'lab');
+    if (h < 6) { const xa = qb.X(h) + 26, ya = yt - 30, xb = qb.X(h + 1) - 26, yb2 = Math.min(qb.Y(od(h + 1)), qb.Y(0) - 5) - 30, mx = (xa + xb) / 2, my = Math.min(ya, yb2) - 22;
+      s += `<path d="M${xa.toFixed(1)},${ya.toFixed(1)} Q${mx.toFixed(1)},${my.toFixed(1)} ${xb.toFixed(1)},${yb2.toFixed(1)}" fill="none" stroke="${RED}" stroke-width="3"/><path d="M${xb.toFixed(1)},${yb2.toFixed(1)} l-11,-3 l7,-9 z" fill="${RED}"/>` + T(mx, my - 2, '× 2', 'lab', 'middle', `style="fill:${RED}" ` + HALO); } });
+  $('s2Plot').innerHTML = svg(W, H, s);
+} };
+
+/* algebra, one line at a time */
+demos.algebra = (() => { let n = 1; const TOTAL = 5;
+  const show = () => { document.querySelectorAll('#alSteps [data-st]').forEach(el => el.classList.toggle('hide', +el.dataset.st > n)); $('alNext').disabled = n >= TOTAL; $('alRead').classList.toggle('show', n >= TOTAL); };
+  return { init() { n = 1; $('alNext').onclick = () => { n = Math.min(TOTAL, n + 1); show(); }; $('alReset').onclick = () => { n = 1; show(); }; show(); } }; })();
+
+/* a threshold turns the probability into a decision */
+demos.cut = (() => {
+  function draw() {
+    const t = +$('ctT').value, lo = logit(t), c = (lo - B0) / B1, q = frame({ W: 860, H: 560, m: { l: 96, r: 22, t: 44, b: 74 }, ...XR, ymin: -.12, ymax: 1.12 }), xc = clamp(c, q.xmin, q.xmax);
+    let tp = 0, fp = 0, fn = 0, tn = 0; ST.forEach(r => { const yes = eta(r[0]) >= lo - 1e-9; if (yes && r[2]) tp++; else if (yes) fp++; else if (r[2]) fn++; else tn++; });
+    let s = q.clip + `<rect x="${q.X(xc).toFixed(1)}" y="${q.m.t}" width="${(q.X(q.xmax) - q.X(xc)).toFixed(1)}" height="${q.ih}" fill="${SOFT}"/>` + yAxis(q, [0, .25, .5, .75, 1], 'Probability of passing') + hoursAx(q);
+    if (q.X(q.xmax) - q.X(xc) > 150) s += T((q.X(xc) + q.X(q.xmax)) / 2, 28, 'predict: pass', 'lab');
+    if (q.X(xc) - q.X(q.xmin) > 190) s += T((q.X(q.xmin) + q.X(xc)) / 2, 28, 'predict: not pass', 'lab');
+    SAMPLE.forEach(o => { const x = q.X(o.d + o.jx).toFixed(1), y = q.Y(o.y + o.jy).toFixed(1); s += o.y ? `<circle cx="${x}" cy="${y}" r="6" fill="${BLUE}" opacity=".7"/>` : `<circle cx="${x}" cy="${y}" r="4.8" fill="#fff" stroke="${ORANGE}" stroke-width="2.8"/>`; });
+    s += curve(q, phat, INK, 4.5) + LN(q.X(q.xmin), q.Y(t), q.X(q.xmax), q.Y(t), INK, 2, 'stroke-dasharray="8 7"') + T(q.X(q.xmin) + 10, q.Y(t) - 12, 'threshold ' + f2(t), 'lab', 'start', HALO);
+    s += LN(q.X(c), q.Y(t), q.X(c), q.m.t + q.ih, INK, 2, 'stroke-dasharray="8 7"') + `<circle cx="${q.X(c).toFixed(1)}" cy="${q.Y(t).toFixed(1)}" r="10" fill="${INK}" stroke="#fff" stroke-width="3.5"/>`;
+    $('ctPlot').innerHTML = svg(q.W, q.H, s);
+    $('ctTo').textContent = f2(t);
+    $('ctRule').innerHTML = `Predict <b>pass</b> if the probability is ${f2(t)} or more.<br>Same as: log-odds of ${minus(f2(lo))} or more.<br>Same as: <b>${minus(f1(c))} hours or more</b>.`;
+    $('cmTP').textContent = tp; $('cmFN').textContent = fn; $('cmFP').textContent = fp; $('cmTN').textContent = tn;
+    $('ctMis').textContent = `Mistakes: ${fn} + ${fp} = ${fn + fp}.`;
+    $('ctAcc').textContent = `${tp + tn} of ${TOTAL_N} (${pct((tp + tn) / TOTAL_N)})`;
+  }
+  return { init() { $('ctT').value = .5; $('ctT').oninput = draw; $('ctHalf').onclick = () => { $('ctT').value = .5; draw(); }; draw(); } };
+})();
+
+/* ---------- what β₀ and β₁ mean (slides 27 to 32) ---------- */
+const r2 = v => Math.round(v * 100) / 100;
+const stepPath = (q, f, a, k, col, w) => `<path d="M${q.X(a).toFixed(1)},${q.Y(f(a)).toFixed(1)} H${q.X(a + k).toFixed(1)} V${q.Y(f(a + k)).toFixed(1)}" fill="none" stroke="${col}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"/>`;
+const stepDots = (q, f, a, k) => [a, a + k].map(x => `<circle cx="${q.X(x).toFixed(1)}" cy="${q.Y(f(x)).toFixed(1)}" r="8" fill="${INK}" stroke="#fff" stroke-width="3"/>`).join('');
+const plotTitle = (q, s) => T(q.X(q.xmin), 30, s, 'lab', 'start', 'style="font-size:26px;font-weight:700"');
+
+/* slide 27: on a line one more unit always adds the same amount; on the S-curve it does not */
+demos.meanQ = (() => {
+  const LINE = x => HTFIT.b0 + HTFIT.b1 * x;
+  function left() {
+    const q = frame({ W: 620, H: 360, m: { l: 92, r: 30, t: 52, b: 70 }, xmin: 62.4, xmax: 73.6, ymin: 64, ymax: 72.4 }), lab = '+' + f2(HTFIT.b1);
+    let s = q.clip + plotTitle(q, 'Linear regression: heights') + yAxis(q, [64, 66, 68, 70, 72], 'Predicted child’s height') + xAxis(q, [63, 65, 67, 69, 71, 73], 'Parents’ height (inches)') + curve(q, LINE, INK, 4.5);
+    [64, 67, 71].forEach(a => { s += stepPath(q, LINE, a, 1, RED, 4) + stepDots(q, LINE, a, 1) + T(q.X(a + 1) + 14, (q.Y(LINE(a)) + q.Y(LINE(a + 1))) / 2 + 12, lab, 'big', 'start', HALO); });
+    $('mqL').innerHTML = svg(q.W, q.H, s);
+    $('mqLt').innerHTML = `One more inch for the parents adds <b>${f2(HTFIT.b1)} inch</b> to the predicted height, from every starting point.`;
+  }
+  function right() {
+    const a = +$('mqX').value, q = frame({ W: 860, H: 360, m: { l: 96, r: 24, t: 52, b: 70 }, ...XR, ymin: 0, ymax: 1.04 });
+    const p0 = r2(phat(a)), p1 = r2(phat(a + 1)), d = r2(p1 - p0), lab = '+' + f2(d);
+    let s = q.clip + plotTitle(q, 'Logistic regression: our students') + yAxis(q, [0, .25, .5, .75, 1], 'Probability of passing') + hoursAx(q) + curve(q, phat, INK, 4.5);
+    for (let k = 0; k <= 9; k++) if (k !== a) s += stepPath(q, phat, k, 1, '#f4b8b1', 2.5);
+    s += stepPath(q, phat, a, 1, RED, 4.5) + stepDots(q, phat, a, 1);
+    s += a <= 6 ? T(q.X(a + 1) + 14, (q.Y(phat(a)) + q.Y(phat(a + 1))) / 2 + 12, lab, 'big', 'start', HALO) : T(q.X(a + .5), q.Y(phat(a)) + 46, lab, 'big', 'middle', HALO);
+    $('mqR').innerHTML = svg(q.W, q.H, s); $('mqXo').textContent = hrs(a);
+    $('mqRt').innerHTML = `From ${hrs(a)} to ${hrs(a + 1)}, the probability goes from ${f2(p0)} to ${f2(p1)}. One more hour adds <b>${f2(d)}</b>. The amount depends on the start. It is never 0.7.`;
+  }
+  return { init() { $('mqX').value = 3; $('mqX').oninput = right; left(); right(); } };
+})();
+
+/* slide 29: one chance on three scales; odds remove the ceiling, the log removes the floor */
+demos.scales3 = (() => {
+  let px = null;   // an exact probability from a preset (8 of 24), until the slider moves
+  function draw() {
+    const p = px ?? +$('s3P').value / 100, W = 900, H = 452, x0 = 60, x1 = 800, span = x1 - x0, OMAX = 10.6;
+    const rows = [
+      { y: 92, name: 'Probability', range: 'between 0 and 1', pos: v => x0 + span * v, val: p, ticks: [0, .25, .5, .75, 1], wallL: true, wallR: true, txt: v => f2(v) },
+      { y: 240, name: 'Odds', range: 'from 0 up, no upper limit', pos: v => x0 + span * Math.min(v, OMAX) / OMAX, val: p / (1 - p), ticks: [0, 1, 2, 4, 6, 8, 10], wallL: true, wallR: false, txt: v => v >= 100 ? v.toFixed(0) : v >= 10 ? v.toFixed(1) : f2(v) },
+      { y: 388, name: 'Log-odds', range: 'any number', pos: v => x0 + span * (clamp(v, -5, 5) + 5) / 10, val: logit(p), ticks: [-4, -2, 0, 2, 4], wallL: false, wallR: false, txt: v => minus(f2(v)) }
+    ];
+    let s = '';
+    const ev = [rows[0].pos(.5), rows[1].pos(1), rows[2].pos(0)];
+    s += `<path d="M${ev[0]},${rows[0].y} L${ev[1]},${rows[1].y} L${ev[2]},${rows[2].y}" fill="none" stroke="${GRID}" stroke-width="3"/>`;
+    rows.forEach(r => {
+      s += TXT(x0 - 4, r.y - 52, r.name, 25, 700, INK, 'start') + TXT(x1 + 4, r.y - 52, r.range, 21, 500, INK2, 'end') + LN(x0, r.y, x1, r.y, INK, 2.5);
+      const arrow = (x, dir) => `<path d="M${x},${r.y - 9} l${dir * 15},9 l${-dir * 15},9 z" fill="${INK}"/>`, wall = x => LN(x, r.y - 18, x, r.y + 18, INK, 6, 'stroke-linecap="round"');
+      s += r.wallL ? wall(x0) : arrow(x0 - 2, -1); s += r.wallR ? wall(x1) : arrow(x1 + 2, 1);
+      r.ticks.forEach(v => { s += LN(r.pos(v), r.y - 7, r.pos(v), r.y + 7, INK, 2) + T(r.pos(v), r.y + 36, minus(v), 'tick', 'middle'); });
+      if (!r.wallL) s += T(x0 - 26, r.y + 36, '−∞', 'tick', 'middle'); if (!r.wallR) s += T(x1 + 30, r.y + 36, '∞', 'tick', 'middle');
+    });
+    const pts = rows.map(r => [r.pos(r.val), r.y]);
+    s += `<path d="M${pts.map(q => q.map(v => v.toFixed(1)).join(',')).join(' L')}" fill="none" stroke="${BLUE}" stroke-width="2.5" opacity=".7"/>`;
+    rows.forEach((r, i) => { const x = pts[i][0], end = x > x1 - 110; s += `<circle cx="${x.toFixed(1)}" cy="${r.y}" r="12" fill="${BLUE}" stroke="#fff" stroke-width="3.5"/>` + T(x + (end ? -18 : 18), r.y - 20, r.txt(r.val), 'big', end ? 'end' : 'start', HALO); });
+    $('s3Plot').innerHTML = svg(W, H, s); $('s3Po').textContent = f2(p);
+  }
+  return { init() { px = 1 / 3; $('s3P').value = 33; $('s3P').oninput = () => { px = null; draw(); }; document.querySelectorAll('[data-s3]').forEach(b => b.onclick = () => { px = null; $('s3P').value = b.dataset.s3; draw(); }); document.querySelectorAll('[data-s3x]').forEach(b => b.onclick = () => { px = +b.dataset.s3x; $('s3P').value = Math.round(px * 100); draw(); }); draw(); } };
+})();
+
+/* slide 31: one more hour adds 0.7 to the log-odds and multiplies the odds by 2.0, from every start */
+demos.slopeM = (() => {
+  let k = 1;
+  const od = v => v >= 10 ? v.toFixed(1) : f2(v), lo = v => { const t = f1(v); return minus(t === '-0.0' ? '0.0' : t); };
+  function draw() {
+    $('smX').max = 10 - k; const a = Math.min(+$('smX').value, 10 - k), b = a + k; $('smX').value = a;
+    const p0 = r2(phat(a)), p1 = r2(phat(b)), mult = Math.exp(B1 * k);
+    $('smXo').textContent = hrs(a); $('smH0').textContent = 'at ' + hrs(a); $('smH1').textContent = 'at ' + hrs(b);
+    $('smL0').textContent = lo(eta(a)); $('smL1').textContent = lo(eta(b)); $('smLop').textContent = '+ ' + f1(B1 * k);
+    $('smO0').textContent = od(Math.exp(eta(a))); $('smO1').textContent = od(Math.exp(eta(b))); $('smOop').textContent = '× ' + f1(mult);
+    $('smP0').textContent = f2(p0); $('smP1').textContent = f2(p1); $('smPop').textContent = '+ ' + f2(r2(p1 - p0));
+    document.querySelectorAll('#smSeg .btn').forEach(x => x.setAttribute('aria-pressed', String(+x.dataset.sm === k)));
+    $('smSay').innerHTML = k === 1
+      ? `The odds at ${hrs(b)} are <b>2.0 times</b> the odds at ${hrs(a)}. This is true from every starting point.`
+      : `Two more hours: <span id="smTex"></span>. The odds at ${hrs(b)} are about <b>4 times</b> the odds at ${hrs(a)}. From the counts, 5 hours against 3 hours gave 4.2.`;
+    if (k === 2) tex('smTex', 'e^{0.7\\times 2}=e^{1.4}=4.1');
+  }
+  return { init() { k = 1; $('smX').value = 3; $('smX').oninput = draw; document.querySelectorAll('#smSeg .btn').forEach(x => x.onclick = () => { k = +x.dataset.sm; draw(); }); draw(); } };
+})();
+
+/* slide 32: the intercept is the log-odds at x = 0 */
+demos.intercept = { init() {
+  const W = 800, HA = 300, HB = 320, band = q => `<rect x="${q.X(-.42).toFixed(1)}" y="${q.m.t}" width="${(q.X(.42) - q.X(-.42)).toFixed(1)}" height="${q.ih}" rx="12" fill="${SOFT}"/>`;
+  const dot = (q, y) => `<circle cx="${q.X(0).toFixed(1)}" cy="${q.Y(y).toFixed(1)}" r="10" fill="${BLUE}" stroke="#fff" stroke-width="3.5"/>`;
+  const qa = frame({ W, H: HA, m: { l: 96, r: 24, t: 52, b: 44 }, ...XR, ymin: -5.4, ymax: 4.6 });
+  let a = qa.clip + band(qa) + plotTitle(qa, 'Log-odds of passing') + yAxis(qa, [-4, -2, 0, 2, 4], '') + xAxis(qa, INTS, '') + curve(qa, eta, INK, 4.5) + dot(qa, B0);
+  a += T(qa.X(0) + 20, qa.Y(B0) + 36, '−2.8', 'big', 'start', HALO) + T(qa.X(0) + 108, qa.Y(B0) + 34, 'the intercept: the log-odds at 0 hours', 'lab', 'start', HALO);
+  const qb = frame({ W, H: HB, m: { l: 96, r: 24, t: 60, b: 70 }, ...XR, ymin: 0, ymax: 1.04 });
+  let b = qb.clip + band(qb) + plotTitle(qb, 'Probability of passing') + yAxis(qb, [0, .5, 1], '') + hoursAx(qb) + curve(qb, phat, INK, 4.5) + dot(qb, phat(0));
+  b += T(qb.X(0) + 20, qb.Y(phat(0)) - 20, f2(phat(0)), 'big', 'start', HALO);
+  $('icPlot').innerHTML = svg(W, HA + HB, a + `<g transform="translate(0,${HA})">${b}</g>`);
+} };
+
+/* slide 36: try to fit it yourself, then let the computer search (maximum likelihood) */
+demos.mle = (() => {
+  let best, done; const LMIN = -300, one = v => minus(v.toFixed(1));
+  function draw() { const b0 = +$('mlB0').value, b1 = +$('mlB1').value; dialPlot('mlPlot', b0, b1, 410);
+    const ll = loglik(b0, b1); best = Math.max(best, ll); $('mlB0o').textContent = minus(f2(b0)); $('mlB1o').textContent = minus(f2(b1));
+    $('mlLL').textContent = one(ll); $('mlMeter').style.width = (100 * clamp((ll - LMIN) / (LL_MAX - LMIN), 0, 1)).toFixed(1) + '%';
+    $('mlBest').innerHTML = done ? `The largest possible value: ${one(LL_MAX)}. The computer stops at <b>${minus(f2(MLE.b0))}</b> and <b>${f2(MLE.b1)}</b>.` : `Best so far: ${one(best)}. The largest possible value is ${one(LL_MAX)}.`; }
+  function ml() { const a0 = +$('mlB0').value, a1 = +$('mlB1').value; $('mlB0').step = 'any'; $('mlB1').step = 'any';
+    tween('mle', 1400, e => { $('mlB0').value = a0 + (MLE.b0 - a0) * e; $('mlB1').value = a1 + (MLE.b1 - a1) * e; draw(); }, () => { done = true; draw(); }); }
+  function reset() { if (frames.mle) { cancelAnimationFrame(frames.mle); delete frames.mle; } done = false; best = -Infinity; $('mlB0').step = '0.05'; $('mlB1').step = '0.01'; $('mlB0').value = -1; $('mlB1').value = .2; draw(); }
+  return { init() { $('mlB0').oninput = () => { done = false; draw(); }; $('mlB1').oninput = () => { done = false; draw(); }; $('mlML').onclick = ml; $('mlReset').onclick = reset; reset(); } };
+})();
+
+
+/* ---------- speaker notes: S shows them over the slide (for rehearsal), P opens them in a second window (for presenting) ---------- */
+let pv = null;
+const notesPanel = document.createElement('div'); notesPanel.id = 'notesPanel'; $('stage').appendChild(notesPanel);
+function notesHTML(i) { const n = slides[i] && slides[i].querySelector('.notes'); return n ? n.innerHTML : '<p>No notes for this slide.</p>'; }
+function renderNotes() {
+  notesPanel.innerHTML = notesHTML(cur);
+  if (pv && !pv.closed) { const d = pv.document, s = slides[cur];
+    d.getElementById('pvTitle').textContent = labelOf(cur) + '   ' + s.dataset.title; d.getElementById('pvAim').textContent = s.dataset.aim ? 'leave by ' + s.dataset.aim : '';
+    d.getElementById('pvNotes').innerHTML = notesHTML(cur); d.getElementById('pvNext').textContent = slides[cur + 1] ? 'Next: ' + slides[cur + 1].dataset.title : 'Last slide'; d.getElementById('pvClock').textContent = $('clock').textContent; }
+}
+function presenter() {
+  pv = window.open('', 'stat3530notes', 'width=760,height=860'); if (!pv) return;
+  pv.document.open(); pv.document.write('<!doctype html><meta charset="utf-8"><title>Speaker notes</title><style>body{font:400 25px/1.45 system-ui,sans-serif;margin:0;padding:26px 32px;color:#14161a;background:#fff}#pvTop{display:flex;justify-content:space-between;align-items:baseline;gap:20px;border-bottom:2px solid #14161a;padding-bottom:12px}#pvTitle{font-weight:700;font-size:27px}#pvClock{font:700 44px/1 system-ui;font-variant-numeric:tabular-nums}#pvAim{color:#5b6270;font-size:20px}#pvNotes p{margin:16px 0}#pvNext{margin-top:26px;padding-top:14px;border-top:1px solid #e6e8ed;color:#5b6270;font-size:21px}.h{color:#8b919c;font-size:16px;margin-top:18px}</style><div id="pvTop"><div><div id="pvTitle"></div><div id="pvAim"></div></div><div id="pvClock"></div></div><div id="pvNotes"></div><div id="pvNext"></div><div class="h">Arrow keys here also move the slides. T starts the timer.</div>');
+  pv.document.close();
+  pv.document.addEventListener('keydown', e => { const k = e.key; if (k === 'ArrowRight' || k === ' ' || k === 'PageDown' || k === 'ArrowDown') { e.preventDefault(); go(cur + 1); } else if (k === 'ArrowLeft' || k === 'PageUp' || k === 'ArrowUp') { e.preventDefault(); go(cur - 1); } else if (k === 't' || k === 'T') toggleTimer(); });
+  renderNotes();
+}
 /* ---------- deck: navigation, timers, keys ---------- */
 const slides = [...document.querySelectorAll('.slide')], CORE = slides.filter(s => !s.classList.contains('extra')).length;
 const started = new Set();
@@ -1329,14 +2398,15 @@ function initDemo(force) { const name = slides[cur].dataset.demo; if (name && (f
 function go(i) {
   cur = clamp(i, 0, slides.length - 1);
   slides.forEach((s, j) => s.classList.toggle('on', j === cur));
-  const s = slides[cur]; initDemo(false);
+  const s = slides[cur]; initDemo(false); if (s.dataset.demo && demos[s.dataset.demo].enter) demos[s.dataset.demo].enter();
   $('count').textContent = labelOf(cur); $('part').textContent = cur < CORE ? s.dataset.sec : '';
   $('drive').style.width = (100 * Math.min(cur + 1, CORE) / CORE) + '%';
   $('aim').textContent = s.dataset.aim ? `leave by ${s.dataset.aim}` : '';
   try { history.replaceState(null, '', '#' + (cur + 1)); } catch (e) { }
-  tick();
+  tick(); renderNotes();
 }
 function tick() { const sec = Math.floor(elapsed), aim = slides[cur].dataset.aim; $('clock').textContent = Math.floor(sec / 60) + ':' + String(sec % 60).padStart(2, '0');
+  if (typeof pv !== 'undefined' && pv && !pv.closed) pv.document.getElementById('pvClock').textContent = $('clock').textContent;
   let late = false; if (aim && running) { const [m, s2] = aim.split(':').map(Number); late = sec > m * 60 + s2; } $('clock').classList.toggle('late', late); }
 setInterval(() => { if (running) { const now = Date.now(); elapsed += (now - last) / 1000; last = now; tick(); } }, 250);
 function toggleTimer() { running = !running; last = Date.now(); $('tBtn').textContent = running ? 'Pause' : (elapsed > 0 ? 'Resume' : 'Start timer'); tick(); }
@@ -1344,7 +2414,7 @@ function resize() { const k = Math.min(innerWidth / 1600, innerHeight / 900); $(
 function fullscreen() { const p = document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen(); if (p && p.catch) p.catch(() => { }); }
 function openMenu() { const list = $('menu-list'); list.innerHTML = ''; let sec = null;
   slides.forEach((s, i) => { const grp = i < CORE ? 'The lesson' : s.dataset.sec === 'Lab' ? 'Demonstration lab' : 'Backup'; if (grp !== sec) { sec = grp; const h = document.createElement('div'); h.className = 'hd'; h.textContent = grp; list.appendChild(h); }
-    const b = document.createElement('button'); b.textContent = (i < CORE ? (i + 1) + '. ' : '') + s.dataset.title + (s.dataset.aim ? '  (' + s.dataset.aim + ')' : ''); if (i === cur) b.className = 'cur'; b.onclick = () => { $('menu').close(); go(i); }; list.appendChild(b); }); $('menu').showModal(); }
+    const b = document.createElement('button'); b.textContent = (i < CORE ? (i + 1) + '. ' : '') + s.dataset.title; if (i === cur) b.className = 'cur'; b.onclick = () => { $('menu').close(); go(i); }; list.appendChild(b); }); $('menu').showModal(); }
 function lab() { if (cur < CORE) { ret = cur; go(CORE); } else go(ret); }
 $('prev').onclick = () => go(cur - 1); $('next').onclick = () => go(cur + 1); $('tBtn').onclick = toggleTimer; $('count').onclick = openMenu; $('menuClose').onclick = () => $('menu').close(); $('blank').onclick = () => $('blank').classList.remove('on');
 $('clock').ondblclick = () => { elapsed = 0; running = false; $('tBtn').textContent = 'Start timer'; tick(); };
@@ -1374,6 +2444,8 @@ document.addEventListener('keydown', e => {
   else if (k === 'l' || k === 'L') lab();
   else if (k === 'b' || k === 'B' || k === '.') $('blank').classList.add('on');
   else if (k === 'r' || k === 'R') { initDemo(true); slides[cur].querySelectorAll('.think').forEach(b => b._stop()); }
+  else if (k === 's' || k === 'S') $('stage').classList.toggle('shownotes');
+  else if (k === 'p' || k === 'P') presenter();
   else if (k === 'n' || k === 'N') { seedShift = (Date.now() % 100000000) + 1; started.clear(); initDemo(true); }
 });
 /* a mouse click on a control should not leave it holding the keyboard (so the clicker keeps working) */
@@ -1454,7 +2526,7 @@ body.sv-port .sv-hint{display:block;position:fixed;left:16px;right:16px;top:66px
   var keys = q('#menu .keys'); if (keys) keys.textContent = 'Right arrow or Space: next slide. Left arrow: back. G: this list. F: full screen. R: reset the demonstration on this slide.';
   new MutationObserver(function () { document.querySelectorAll('#menu-list .hd').forEach(function (h) { if (h.textContent === 'Backup') h.textContent = 'Extras'; if (h.textContent === 'Demonstration lab') h.textContent = 'Going further: demonstrations'; }); }).observe(document.getElementById('menu-list'), { childList: true });
   /* presenter keys (timer, hide controls, blank screen, new random numbers) do nothing here */
-  window.addEventListener('keydown', function (e) { if (!e.ctrlKey && !e.metaKey && !e.altKey && 'tTcCbB.nN'.indexOf(e.key) >= 0 && e.key.length === 1) e.stopImmediatePropagation(); }, true);
+  window.addEventListener('keydown', function (e) { if (!e.ctrlKey && !e.metaKey && !e.altKey && 'tTcCbB.nNsSpP'.indexOf(e.key) >= 0 && e.key.length === 1) e.stopImmediatePropagation(); }, true);
 
   /* 2. Back and Next at real size, and the slide counter */
   var bPrev = q('.sv-prev'), bNext = q('.sv-next'), bCount = q('.sv-count'), count = document.getElementById('count');
