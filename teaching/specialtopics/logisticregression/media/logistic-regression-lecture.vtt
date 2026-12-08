@@ -1,912 +1,1982 @@
 WEBVTT
 
 1
-00:00:02.760 --> 00:00:07.150
-Hello. This is a first look
-at logistic regression.
+00:00:00.675 --> 00:00:05.840
+Hi everyone, and welcome. Today is
+our first day on logistic regression.
 
 2
-00:00:07.590 --> 00:00:12.090
-We start with odds, and we end with
-a model for a yes-or-no response.
+00:00:06.642 --> 00:00:08.177
+Let me set the stage.
 
 3
-00:00:14.308 --> 00:00:16.223
-Here is where this lesson sits.
+00:00:08.377 --> 00:00:11.717
+So far in this course we have
+worked with the linear model.
 
 4
-00:00:16.363 --> 00:00:21.003
-You already know the linear model,
-in algebraic form and in matrix form.
+00:00:11.862 --> 00:00:15.287
+We wrote it in algebra,
+and we wrote it with matrices.
 
 5
-00:00:21.143 --> 00:00:26.413
-You know least squares, t tests and F
-tests, diagnostics, and dummy variables.
+00:00:15.437 --> 00:00:19.417
+We fitted it by least squares.
+We did tests and intervals.
 
 6
-00:00:27.173 --> 00:00:30.893
-You also know a little probability,
-and you know logarithms.
+00:00:20.173 --> 00:00:23.443
+And all that time, the thing
+we modeled was a number.
 
 7
-00:00:31.655 --> 00:00:36.980
-In all of that work, the response was a
-number. Today the response is yes or no.
+00:00:23.583 --> 00:00:27.383
+Today that changes. Today
+the answer is yes or no.
 
 8
-00:00:38.175 --> 00:00:42.780
-Let me start with a question. Your
-friend studied 3 hours for the exam.
+00:00:28.598 --> 00:00:31.463
+Let's look at the map first,
+so we know where we are.
 
 9
-00:00:42.930 --> 00:00:44.230
-Will they pass?
+00:00:32.207 --> 00:00:36.077
+When the data come with the answer,
+we call that supervised learning.
 
 10
-00:00:45.008 --> 00:00:49.193
-Nobody can know for sure. But we
-can put a number on the chance.
+00:00:36.217 --> 00:00:38.417
+We have the x's, and we have the y.
 
 11
-00:00:49.333 --> 00:00:53.813
-Before we look at any data, make a
-guess. What is the chance they pass?
+00:00:39.912 --> 00:00:43.687
+All semester, y was a number.
+That is regression.
 
 12
-00:00:53.998 --> 00:00:55.493
-Write down a percent.
+00:00:45.183 --> 00:00:49.203
+Today, y is a category.
+It is the same kind of problem.
 
 13
-00:00:59.040 --> 00:01:03.098
-We have data on 200 students
-from one statistics class:
+00:00:49.353 --> 00:00:53.503
+We still predict y from x.
+Only the kind of answer is new.
 
 14
-00:01:03.138 --> 00:01:06.720
-how many hours each one studied,
-and whether they passed.
+00:00:54.698 --> 00:00:57.683
+Here is what we have done
+so far, in one picture.
 
 15
-00:01:08.340 --> 00:01:12.410
-Here are 10 students who
-studied 3 hours. Some passed.
+00:00:58.440 --> 00:01:03.190
+Predictors go in. For a car, that could
+be its weight and its transmission.
 
 16
-00:01:12.605 --> 00:01:13.905
-Some did not.
+00:01:03.335 --> 00:01:07.790
+A predictor can be a number,
+or a category coded as 0 and 1.
 
 17
-00:01:15.607 --> 00:01:20.527
-And here are all 24. 8 passed. 16 did not.
+00:01:08.555 --> 00:01:14.830
+Then the model takes a linear combination.
+You know this one: ŷ equals x′β̂.
 
 18
-00:01:21.383 --> 00:01:24.773
-Keep your guess. We will
-come back to it at the end.
+00:01:15.573 --> 00:01:18.873
+And a number comes out. Miles per gallon.
 
 19
-00:01:26.175 --> 00:01:29.680
-Here is the data set.
-Each row is one student.
+00:01:19.013 --> 00:01:21.643
+And here is the part I
+want you to remember.
 
 20
-00:01:29.835 --> 00:01:33.050
-Hours studied is a whole
-number from 0 to 10.
+00:01:21.788 --> 00:01:26.283
+That number can be anything,
+from minus infinity to plus infinity.
 
 21
-00:01:33.190 --> 00:01:36.380
-Passed is 1 if the student
-passed, and 0 if not.
+00:01:26.433 --> 00:01:30.523
+Keep that in mind. In a few
+minutes it becomes a problem.
 
 22
-00:01:37.155 --> 00:01:40.670
-A third column, hours of gaming,
-is for the next lesson.
+00:01:31.698 --> 00:01:33.733
+Now the answer is a category.
 
 23
-00:01:40.810 --> 00:01:44.810
-The data are simulated for teaching,
-so the numbers are clean.
+00:01:33.883 --> 00:01:37.303
+The path looks almost the
+same, with two extra steps.
 
 24
-00:01:45.573 --> 00:01:49.283
-On the right, the 200 students
-are counted by hours studied.
+00:01:38.073 --> 00:01:42.753
+The input is the same: predictors.
+Here, the hours a student studied.
 
 25
-00:01:49.458 --> 00:01:53.413
-Look down the table. With more
-hours, more students pass.
+00:01:43.507 --> 00:01:46.507
+The model still starts
+with a linear combination.
 
 26
-00:01:54.673 --> 00:01:57.733
-By the end of this lesson
-you can do four things.
+00:01:46.647 --> 00:01:49.747
+But then it goes through an
+S-shaped function called σ.
 
 27
-00:01:57.873 --> 00:02:00.493
-Turn a probability into odds, and back.
+00:01:49.887 --> 00:01:53.957
+What comes out is a probability,
+a number between 0 and 1.
 
 28
-00:02:00.648 --> 00:02:03.713
-Explain why a straight line
-is the wrong model here.
+00:01:54.707 --> 00:02:00.097
+Then we need a decision rule. If the
+probability is at least t, we predict 1.
 
 29
-00:02:03.883 --> 00:02:08.633
-Write the logistic regression model,
-and use it to predict a probability.
+00:02:00.237 --> 00:02:03.647
+If not, we predict 0. And we choose t.
 
 30
-00:02:08.773 --> 00:02:10.463
-And interpret the slope.
+00:02:03.787 --> 00:02:08.217
+People often use one half,
+but that is a choice. It is not a law.
 
 31
-00:02:11.227 --> 00:02:13.057
-There are five short parts.
+00:02:08.998 --> 00:02:13.493
+Most of today is about the model.
+The decision comes near the end.
 
 32
-00:02:13.202 --> 00:02:17.707
-A few times I will ask you to pause
-the video and try something yourself.
+00:02:14.650 --> 00:02:20.290
+Quick check. For each one, say it out
+loud before I click: number, or category?
 
 33
-00:02:18.907 --> 00:02:26.257
-Part one. Odds. You know probability.
-At 3 hours, 8 students passed out of 24.
+00:02:22.193 --> 00:02:24.843
+The price of a house. A number.
 
 34
-00:02:26.402 --> 00:02:29.827
-8 divided by 24 is 0.33.
+00:02:26.740 --> 00:02:33.570
+Is this email spam? A category. And notice
+the coding: spam is 1, not spam is 0.
 
 35
-00:02:31.337 --> 00:02:34.417
-Odds use the same 8,
-but a different denominator.
+00:02:33.710 --> 00:02:35.760
+The “yes” answer is always 1.
 
 36
-00:02:34.572 --> 00:02:40.977
-We divide by the students who did
-not pass. 8 divided by 16 is 0.50.
+00:02:37.640 --> 00:02:40.610
+Tomorrow's high temperature. A number.
 
 37
-00:02:41.142 --> 00:02:43.717
-One pass for every two who do not pass.
+00:02:42.507 --> 00:02:47.887
+Does the patient have the disease?
+A category. Has the disease is 1.
 
 38
-00:02:44.513 --> 00:02:50.493
-Notice: odds of 0.5 are not 50%.
-They are a probability of one third.
+00:02:49.783 --> 00:02:52.763
+A car's miles per gallon. A number.
 
 39
-00:02:51.245 --> 00:02:56.350
-In symbols, if the probability is pi,
-the odds are pi over one minus pi.
+00:02:54.640 --> 00:03:00.600
+Will a student pass the exam? A category.
+Passed is 1, did not pass is 0.
 
 40
-00:02:56.490 --> 00:03:01.730
-And here pi is just the name for
-a probability. It is not 3.14.
+00:03:00.765 --> 00:03:03.310
+That last one is our example today.
 
 41
-00:03:02.508 --> 00:03:07.533
-Now you try. At 5 hours,
-19 students passed and 9 did not.
+00:03:04.473 --> 00:03:06.963
+Classification comes in a few kinds.
 
 42
-00:03:07.718 --> 00:03:11.443
-Find the probability and
-the odds. Pause the video.
+00:03:07.712 --> 00:03:10.867
+Binary means two classes, coded 1 and 0.
 
 43
-00:03:19.173 --> 00:03:26.993
-The probability is 19 over 28:
-0.68. The odds are 19 over 9: 2.11.
+00:03:11.022 --> 00:03:15.297
+Multiclass means several classes
+with no order, like blood type.
 
 44
-00:03:27.775 --> 00:03:35.510
-Now compare the two groups. Divide
-the odds. 2.11 over 0.50 is 4.2.
+00:03:15.437 --> 00:03:19.307
+Ordinal means several classes
+in order, like letter grades.
 
 45
-00:03:35.660 --> 00:03:37.460
-This is an odds ratio.
+00:03:20.083 --> 00:03:25.093
+Today we do binary. It is the simplest
+one, and the others are built on it.
 
 46
-00:03:37.605 --> 00:03:42.640
-With two more hours of study, the odds
-of passing are about four times as large.
+00:03:26.273 --> 00:03:29.573
+The model for today is
+called logistic regression.
 
 47
-00:03:43.560 --> 00:03:48.060
-Be careful. Four times the odds
-is not four times as likely.
+00:03:30.340 --> 00:03:33.900
+The name can be confusing,
+so let me clear that up now.
 
 48
-00:03:48.200 --> 00:03:54.880
-The probability went from 0.33 to 0.68.
-That is about twice as likely.
+00:03:34.040 --> 00:03:35.780
+It is a regression model.
 
 49
-00:03:56.440 --> 00:04:00.750
-Here is the same chance on three
-scales. Probability on top.
+00:03:35.920 --> 00:03:40.400
+It models a probability, using the
+same linear part you already know.
 
 50
-00:04:00.915 --> 00:04:04.550
-Odds in the middle. And the
-log of the odds at the bottom.
+00:03:40.540 --> 00:03:43.570
+And then we use that
+probability to classify.
 
 51
-00:04:06.085 --> 00:04:09.960
-Start at a probability of
-one half. The odds are 1.
+00:03:44.375 --> 00:03:47.260
+Here is what you will be
+able to do by the end.
 
 52
-00:04:10.100 --> 00:04:15.540
-The log of 1 is 0. So 0 on the
-log-odds scale means an even chance.
+00:03:47.400 --> 00:03:50.020
+Turn a probability into odds, and back.
 
 53
-00:04:17.040 --> 00:04:21.170
-At 0.8, the odds are 4,
-and the log-odds are positive.
+00:03:50.175 --> 00:03:54.920
+Explain why a straight line is the
+wrong model for a 0-or-1 response.
 
 54
-00:04:22.673 --> 00:04:27.283
-At 0.2, the odds are one quarter,
-and the log-odds are negative.
+00:03:55.080 --> 00:04:00.480
+Write the model in algebra and in matrix
+form, and use it to predict a probability.
 
 55
-00:04:28.788 --> 00:04:32.053
-Look at 0.2 and 0.8 together.
+00:04:00.620 --> 00:04:04.340
+And say what β₀ and β₁ mean, using odds.
 
 56
-00:04:32.193 --> 00:04:38.763
-On the log-odds scale they are
-mirror images: −1.39 and +1.39.
+00:04:05.532 --> 00:04:10.437
+Here is our example for the whole
+class. 200 students took one exam.
 
 57
-00:04:41.342 --> 00:04:45.367
-Now go close to 1.
-The probability is stuck below 1.
+00:04:10.577 --> 00:04:13.927
+I should tell you, these data
+are simulated for teaching.
 
 58
-00:04:45.517 --> 00:04:49.227
-The odds run off the scale.
-The log-odds keep going.
+00:04:14.673 --> 00:04:18.923
+For each student we know two things.
+How many hours they studied.
 
 59
-00:04:51.160 --> 00:04:55.280
-That is the point.
-Probability lives between 0 and 1.
+00:04:19.063 --> 00:04:20.603
+And whether they passed.
 
 60
-00:04:55.435 --> 00:04:59.610
-Odds have a floor at 0. Log-odds
-have no floor and no ceiling.
+00:04:21.303 --> 00:04:24.933
+Watch the dots. A student
+who passed lands on 1.
 
 61
-00:05:00.373 --> 00:05:05.813
-The log-odds has a name: the logit.
-And log here always means the natural log.
+00:04:25.083 --> 00:04:27.723
+A student who did not pass falls to 0.
 
 62
-00:05:07.308 --> 00:05:13.003
-Now back to regression. Our response Y
-is 1 if the student passed, and 0 if not.
+00:04:28.518 --> 00:04:32.293
+Now look at the picture.
+On the left, mostly orange rings.
 
 63
-00:05:13.143 --> 00:05:16.263
-The mean of a 0/1
-variable is a proportion.
+00:04:32.433 --> 00:04:36.693
+On the right, mostly blue dots.
+So more hours, more passes.
 
 64
-00:05:16.453 --> 00:05:21.023
-So the mean of Y, at a given number of
-hours, is the probability of passing.
+00:04:36.853 --> 00:04:40.953
+That makes sense. But notice,
+y only takes two values.
 
 65
-00:05:21.773 --> 00:05:27.243
-Regression models the mean response. Here,
-that means we are modeling a probability.
+00:04:41.093 --> 00:04:44.373
+119 passed, and 81 did not.
 
 66
-00:05:28.317 --> 00:05:32.937
-Here are all 200 students. Ones
-at the top, zeros at the bottom.
+00:04:45.550 --> 00:04:50.400
+Here is the question for today. Your
+friend studied 3 hours for this exam.
 
 67
-00:05:33.077 --> 00:05:34.907
-It is hard to see a trend.
+00:04:50.550 --> 00:04:51.850
+Will they pass?
 
 68
-00:05:36.732 --> 00:05:40.107
-Group them by hours, and plot
-the proportion who passed.
+00:04:52.607 --> 00:04:55.757
+Pause the video, and write
+down your guess as a percent.
 
 69
-00:05:40.282 --> 00:05:45.037
-Now the trend is clear. What shape
-is it? Is it a straight line?
+00:04:58.217 --> 00:05:04.587
+Okay. 24 of our students studied 3 hours.
+Some of them passed, and some did not.
 
 70
-00:05:46.707 --> 00:05:51.257
-Part two. Why not a line?
-Let us try the tool we know.
+00:05:04.762 --> 00:05:09.877
+So we really cannot say yes or no for
+sure. What we can do is give a chance.
 
 71
-00:05:51.412 --> 00:05:53.507
-Fit a straight line by least squares.
+00:05:10.650 --> 00:05:13.670
+Keep your guess. We will come back to it.
 
 72
-00:05:53.647 --> 00:05:59.677
-The fitted line is 0.041,
-plus 0.112, times hours.
+00:05:14.840 --> 00:05:18.200
+Before we build a model,
+we need two words for a chance.
 
 73
-00:06:00.465 --> 00:06:04.320
-In the middle it looks fine.
-Now check the line at 10 hours.
+00:05:18.340 --> 00:05:20.110
+Probability, and odds.
 
 74
-00:06:04.495 --> 00:06:06.380
-Work it out before I show you.
+00:05:20.873 --> 00:05:22.413
+Probability first.
 
 75
-00:06:11.152 --> 00:06:21.067
-0.041, plus 1.12, is 1.16. A pass
-rate of 116%. That is impossible.
+00:05:22.558 --> 00:05:27.213
+Take the outcomes where the event happens,
+and divide by all the outcomes.
 
 76
-00:06:21.807 --> 00:06:24.887
-22 students studied 9 or 10 hours.
+00:05:27.353 --> 00:05:32.053
+A probability is always between
+0 and 1. We will write it as π.
 
 77
-00:06:25.027 --> 00:06:29.077
-The line gives every one of
-them a chance above 100%.
+00:05:32.832 --> 00:05:34.627
+Odds are a little different.
 
 78
-00:06:30.040 --> 00:06:33.810
-Think about your diagnostics.
-Three assumptions fail.
+00:05:34.772 --> 00:05:36.807
+Take the outcomes where it happens,
 
 79
-00:06:33.970 --> 00:06:37.950
-Linearity: the fitted values
-leave the range from 0 to 1.
+00:05:36.847 --> 00:05:39.927
+and divide by the outcomes
+where it does not happen.
 
 80
-00:06:38.095 --> 00:06:43.510
-Constant variance: the variance is pi
-times one minus pi, so it changes with x.
+00:05:40.067 --> 00:05:46.167
+That is the same as π / (1 − π). Odds
+start at 0, and they have no upper limit.
 
 81
-00:06:45.042 --> 00:06:50.137
-Normal errors: at any number of hours,
-a residual can take only two values.
+00:05:46.917 --> 00:05:51.437
+An example. Roll a fair
+die. The event is a six.
 
 82
-00:06:50.922 --> 00:06:54.507
-This model has a name:
-the linear probability model.
+00:05:51.602 --> 00:05:54.587
+1 face is a six, and 5 faces are not.
 
 83
-00:06:54.657 --> 00:06:56.297
-We need something better.
+00:05:55.340 --> 00:06:00.470
+The probability is 1 out
+of all 6 faces. About 0.17.
 
 84
-00:06:57.650 --> 00:07:02.690
-Here are the same pass rates again.
-I will plot them on three vertical scales.
+00:06:01.240 --> 00:06:07.540
+The odds are 1 against the 5 that
+are not. 0.2. People say “1 to 5”.
 
 85
-00:07:02.830 --> 00:07:05.040
-Before I click, make a prediction.
+00:06:08.342 --> 00:06:11.067
+So it is the same chance,
+said in two ways.
 
 86
-00:07:05.180 --> 00:07:08.440
-On which scale will the points
-fall closest to a straight line?
+00:06:11.207 --> 00:06:16.637
+Probability compares with everything. Odds
+compare with the times it does not happen.
 
 87
-00:07:11.307 --> 00:07:13.127
-Probability: an S shape.
+00:06:17.822 --> 00:06:20.367
+Now let's do the same
+thing with our students.
 
 88
-00:07:15.503 --> 00:07:18.733
-Odds: the points curve
-upward, faster and faster.
+00:06:20.507 --> 00:06:24.677
+The event is: the student
+passed. That is y equals 1.
 
 89
-00:07:20.875 --> 00:07:22.660
-Log-odds: a straight line.
+00:06:25.440 --> 00:06:30.960
+24 students studied 3 hours.
+8 passed. 16 did not.
 
 90
-00:07:24.618 --> 00:07:28.873
-So here is the idea. Do not put
-the line on the probability.
+00:06:32.440 --> 00:06:38.750
+Probability: 8 out of all 24.
+That is 0.33. Here is how to read it.
 
 91
-00:07:29.013 --> 00:07:30.953
-Put the line on the log-odds.
+00:06:38.895 --> 00:06:43.170
+Out of every 100 students
+like these, about 33 pass.
 
 92
-00:07:32.007 --> 00:07:37.047
-The log of pi over one minus pi
-equals beta zero plus beta one x.
+00:06:44.703 --> 00:06:51.283
+Odds: 8 against the 16 who did not.
+That is 0.5. And here is how to read that.
 
 93
-00:07:37.187 --> 00:07:39.777
-This is the logistic regression model.
+00:06:51.438 --> 00:06:55.673
+1 student passes for every
+2 who do not. 1 to 2.
 
 94
-00:07:41.140 --> 00:07:43.560
-Part three. The model.
+00:06:56.485 --> 00:07:00.270
+See the difference?
+Probability compares with everyone.
 
 95
-00:07:43.700 --> 00:07:47.990
-On the left is the linear model you
-know, written as a distribution.
+00:07:00.425 --> 00:07:02.800
+Odds compare with the ones who did not.
 
 96
-00:07:48.135 --> 00:07:52.300
-Y is normal with mean mu,
-and mu equals x transpose beta.
+00:07:03.965 --> 00:07:07.670
+So probability and odds are
+two scales for the same chance.
 
 97
-00:07:52.455 --> 00:07:55.070
-In matrix form, mu equals X beta.
+00:07:07.825 --> 00:07:12.130
+Let me show you how they move
+together. Here are 100 students.
 
 98
-00:07:55.840 --> 00:08:00.950
-On the right is logistic regression.
-Y is Bernoulli with probability pi.
+00:07:13.642 --> 00:07:18.937
+Half of them pass. The probability is
+one half, and the odds are exactly 1.
 
 99
-00:08:01.090 --> 00:08:04.290
-And the logit of pi
-equals x transpose beta.
+00:07:19.092 --> 00:07:22.377
+50 against 50. An even chance.
 
 100
-00:08:04.445 --> 00:08:07.800
-In matrix form, logit of pi equals X beta.
+00:07:23.908 --> 00:07:29.583
+75 pass. 3 pass for every 1
+who does not. The odds are 3.
 
 101
-00:08:08.940 --> 00:08:11.180
-The right-hand side has not changed.
+00:07:31.108 --> 00:07:33.883
+90 pass. The odds are 9.
 
 102
-00:08:11.320 --> 00:08:15.360
-It is the same linear predictor
-and the same design matrix.
+00:07:35.808 --> 00:07:42.043
+99 pass. The probability is 0.99.
+It is stuck just below 1.
 
 103
-00:08:15.510 --> 00:08:18.445
-Two things are new:
-the distribution of the response,
+00:07:42.183 --> 00:07:44.013
+But the odds are 99.
 
 104
-00:08:18.485 --> 00:08:21.040
-and the link between
-its mean and the line.
+00:07:44.783 --> 00:07:49.303
+That is the big difference.
+A probability can never go above 1.
 
 105
-00:08:21.832 --> 00:08:24.367
-Notice there is no
-error term on the right.
+00:07:49.458 --> 00:07:54.593
+Odds can grow without limit.
+Remember that. We will need it later.
 
 106
-00:08:24.507 --> 00:08:27.507
-The randomness is the
-Bernoulli trial itself.
+00:07:55.760 --> 00:08:01.990
+Your turn. 28 students studied 5
+hours. 19 passed, and 9 did not.
 
 107
-00:08:28.573 --> 00:08:32.983
-The model gives us log-odds.
-How do we get back to a probability?
+00:08:02.165 --> 00:08:06.660
+Find the probability, and find the
+odds. Pause the video and try it.
 
 108
-00:08:33.178 --> 00:08:34.663
-Start with the logit.
+00:08:09.840 --> 00:08:14.510
+The probability is 19 over 28. 0.68.
 
 109
-00:08:36.140 --> 00:08:39.230
-Exponentiate both sides,
-and we have the odds.
+00:08:16.007 --> 00:08:22.477
+The odds are 19 over 9. 2.11.
+About 2 pass for every 1 who does not.
 
 110
-00:08:40.717 --> 00:08:46.117
-Then solve for pi. Pi equals e to
-the eta, over one plus e to the eta.
+00:08:23.240 --> 00:08:28.390
+The odds are above 1. That tells you
+passing is more likely than not passing.
 
 111
-00:08:46.267 --> 00:08:50.267
-That is the S-shaped curve.
-It never leaves 0 and 1.
+00:08:29.575 --> 00:08:34.220
+Now a natural question. How much
+better is 5 hours than 3 hours?
 
 112
-00:08:51.817 --> 00:08:54.447
-How do we choose beta zero and beta one?
+00:08:34.973 --> 00:08:38.633
+We can answer in two ways,
+and the two answers are different.
 
 113
-00:08:54.607 --> 00:08:58.877
-Least squares chose the line with the
-smallest sum of squared residuals.
+00:08:38.783 --> 00:08:40.493
+That surprises people.
 
 114
-00:08:59.032 --> 00:09:01.847
-Logistic regression uses a different rule.
+00:08:41.973 --> 00:08:47.113
+Compare the probabilities.
+0.68 against 0.33.
 
 115
-00:09:01.987 --> 00:09:06.197
-It chooses the values that make
-our observed results most probable.
+00:08:47.263 --> 00:08:50.611
+A student who studied 5
+hours is about 2 times as
 
 116
-00:09:06.347 --> 00:09:08.377
-This is maximum likelihood.
+00:08:50.651 --> 00:08:54.223
+likely to pass as a student
+who studied 3 hours.
 
 117
-00:09:09.550 --> 00:09:12.610
-Let me try by hand. I can tilt it.
+00:08:55.742 --> 00:09:00.247
+Now compare the odds. 2.11 against 0.5.
 
 118
-00:09:14.673 --> 00:09:19.293
-And I can move it up or down.
-The number below is the log-likelihood.
+00:09:00.387 --> 00:09:03.707
+The odds of passing for a
+student who studied 5 hours
 
 119
-00:09:19.478 --> 00:09:20.803
-Higher is better.
+00:09:03.747 --> 00:09:08.217
+are 4.2 times the odds for a
+student who studied 3 hours.
 
 120
-00:09:21.673 --> 00:09:24.433
-I keep adjusting until it stops improving.
+00:09:08.357 --> 00:09:12.007
+This number has a name.
+It is the odds ratio.
 
 121
-00:09:27.573 --> 00:09:30.003
-And here is what the computer finds.
+00:09:12.808 --> 00:09:16.953
+So we have 2, and we have
+4.2. Both are correct.
 
 122
-00:09:30.163 --> 00:09:36.883
-For our students, the log-odds of passing
-are about −2.8, plus 0.7, times hours.
+00:09:17.093 --> 00:09:21.433
+But you have to say which one
+you mean. 4.2 is about odds.
 
 123
-00:09:37.940 --> 00:09:43.130
-There is no formula for these two numbers.
-The computer finds them step by step.
+00:09:21.573 --> 00:09:24.523
+It does not mean 4.2 times as likely.
 
 124
-00:09:43.275 --> 00:09:47.510
-In R it is one line: glm,
-with family equals binomial.
+00:09:25.293 --> 00:09:26.593
+Why do we care?
 
 125
-00:09:48.873 --> 00:09:54.133
-Part four. Using the model. Back
-to the friend who studied 3 hours.
+00:09:26.723 --> 00:09:31.323
+Because later today, the slope of our
+model turns out to be an odds ratio.
 
 126
-00:09:54.283 --> 00:09:56.323
-A prediction takes three steps.
+00:09:32.483 --> 00:09:33.833
+Two quick ones.
 
 127
-00:09:58.295 --> 00:10:06.930
-Step one. The linear predictor.
-−2.8, plus 0.7 times 3, is −0.7.
+00:09:34.608 --> 00:09:40.623
+Number one. The chance of rain tomorrow
+is 0.2. What are the odds of rain?
 
 128
-00:10:07.080 --> 00:10:08.720
-That is the log-odds.
+00:09:43.842 --> 00:09:51.227
+0.2 over 0.8. That is 0.25.
+One wet day for every 4 dry days.
 
 129
-00:10:08.870 --> 00:10:13.760
-In matrix form, it is the row one,
-three, times the vector of coefficients.
+00:09:52.008 --> 00:09:58.363
+Number two. A team has odds of 4 to 1 to
+win. What is the probability that it wins?
 
 130
-00:10:15.285 --> 00:10:21.680
-Step two. The odds. e to the −0.7 is 0.50.
+00:10:01.575 --> 00:10:08.780
+4 over 1 + 4. 0.8. Four wins for
+every loss is 4 wins out of 5 games.
 
 131
-00:10:23.218 --> 00:10:31.083
-Step three. The probability.
-0.50, over 1.50, is 0.33.
+00:10:09.560 --> 00:10:13.350
+Good. That is everything
+we need about odds for now.
 
 132
-00:10:31.258 --> 00:10:32.793
-One chance in three.
+00:10:14.542 --> 00:10:19.697
+Now we need a model. And we already
+have one very good tool: least squares.
 
 133
-00:10:33.945 --> 00:10:37.890
-In the data, 8 of the 24
-students with 3 hours passed.
+00:10:19.872 --> 00:10:21.567
+So let's try it first.
 
 134
-00:10:38.040 --> 00:10:39.500
-Also one third.
+00:10:22.322 --> 00:10:26.127
+Code “passed” as 1 and “did
+not pass” as 0, and fit a line.
 
 135
-00:10:40.575 --> 00:10:44.030
-Now your turn. A student studied 6 hours.
+00:10:26.292 --> 00:10:30.877
+In the middle it looks fine. At 4
+hours the line says about one half.
 
 136
-00:10:44.205 --> 00:10:47.270
-Find the log-odds,
-the odds and the probability.
+00:10:31.017 --> 00:10:34.137
+Okay, we could read that as a 50% chance.
 
 137
-00:10:47.415 --> 00:10:53.130
-You will need e to the 1.4,
-which is 4.06. Pause the video.
+00:10:34.907 --> 00:10:39.047
+But what does the line say at 10
+hours? Guess before I move it.
 
 138
-00:11:00.973 --> 00:11:11.793
-The log-odds are 1.4. The odds are 4.06.
-The probability is 4.06, over 5.06: 0.80.
+00:10:44.608 --> 00:10:50.433
+1.16. What would that
+mean? A chance of 116%?
 
 139
-00:11:12.550 --> 00:11:16.980
-What does 0.8 mean? Here are
-20 students like this one.
+00:10:50.578 --> 00:10:53.888
+22 of our students studied 9 or 10 hours,
 
 140
-00:11:17.165 --> 00:11:19.580
-Most pass. Not all.
+00:10:53.928 --> 00:10:57.183
+and the line gives every one
+of them a number above 1.
 
 141
-00:11:21.532 --> 00:11:23.737
-Run it again and the count changes.
+00:10:57.940 --> 00:11:03.380
+And a line never stops. Follow the dashed
+part to the left, and it goes below 0.
 
 142
-00:11:23.877 --> 00:11:27.557
-The probability describes the
-long run, not one student.
+00:11:04.175 --> 00:11:07.310
+So a straight line can
+leave the range from 0 to 1.
 
 143
-00:11:29.352 --> 00:11:36.407
-Now the slope. What does 0.7 mean?
-One more hour adds 0.7 to the log-odds.
+00:11:07.460 --> 00:11:08.810
+Our y cannot.
 
 144
-00:11:36.552 --> 00:11:39.857
-Adding to a log means
-multiplying the thing inside it.
+00:11:09.973 --> 00:11:11.633
+The line did not work.
 
 145
-00:11:40.047 --> 00:11:45.637
-So one more hour multiplies the odds
-by e to the 0.7, which is about 2.
+00:11:11.798 --> 00:11:15.733
+So let's go back to basics,
+and ask where regression comes from.
 
 146
-00:11:46.407 --> 00:11:51.197
-Each extra hour of study multiplies
-the odds of passing by about 2.
+00:11:16.498 --> 00:11:21.133
+Here is a classic example: the heights
+of parents and of their grown children.
 
 147
-00:11:51.347 --> 00:11:55.307
-The odds double. And they double
-from every starting point.
+00:11:21.273 --> 00:11:24.103
+Take the parents who are 66 inches tall.
 
 148
-00:11:56.078 --> 00:11:58.763
-Two more hours: two times two, about four.
+00:11:24.268 --> 00:11:27.943
+Look at all of their children,
+and average the children's heights.
 
 149
-00:11:58.908 --> 00:12:02.143
-Remember the odds ratio
-from the counts in part one?
+00:11:28.118 --> 00:11:32.543
+66.9 inches. That average
+is our prediction.
 
 150
-00:12:02.328 --> 00:12:04.993
-4.2. It agrees.
+00:11:34.208 --> 00:11:38.793
+Now do that for every x. This picture
+is called the graph of averages.
 
 151
-00:12:06.075 --> 00:12:10.120
-Now a question. One more
-hour always doubles the odds.
+00:11:40.273 --> 00:11:42.903
+And the averages fall
+close to a straight line.
 
 152
-00:12:10.260 --> 00:12:13.340
-Does it always add the same
-amount to the probability?
+00:11:43.043 --> 00:11:45.423
+That line is what least squares finds.
 
 153
-00:12:13.480 --> 00:12:15.250
-Decide before I show you.
+00:11:46.208 --> 00:11:51.083
+So that is the recipe. For each x,
+average the y values nearby.
 
 154
-00:12:18.237 --> 00:12:22.397
-Start at 3 hours.
-One more hour adds 17 points.
+00:11:51.248 --> 00:11:54.023
+Let's try the same recipe on our students.
 
 155
-00:12:24.947 --> 00:12:28.387
-Start at one hour. It adds about 9 points.
+00:11:55.218 --> 00:12:01.263
+Same recipe. At each number of hours,
+average y. Here y is only 1 or 0.
 
 156
-00:12:31.327 --> 00:12:35.047
-Start at 7 hours. It adds about 5 points.
+00:12:02.007 --> 00:12:07.767
+At 3 hours there are 8 ones and
+16 zeros. The average is 0.33.
 
 157
-00:12:37.273 --> 00:12:40.303
-The multiplier on the odds
-is the same everywhere.
+00:12:09.373 --> 00:12:11.363
+And here it is for every hour.
 
 158
-00:12:40.443 --> 00:12:42.693
-The change in probability is not.
+00:12:12.427 --> 00:12:16.607
+What do we see? First, this fits
+much better than the straight line.
 
 159
-00:12:42.833 --> 00:12:46.333
-It is largest in the middle of
-the curve, and small at the ends.
+00:12:16.807 --> 00:12:22.227
+Second, every prediction is between
+0 and 1. And third, it is not a line.
 
 160
-00:12:47.873 --> 00:12:49.373
-Time to practice.
+00:12:22.367 --> 00:12:25.127
+It bends. It looks like an S.
 
 161
-00:12:49.523 --> 00:12:54.793
-A classmate says: “So every extra hour
-of study doubles my chance of passing.”
+00:12:26.288 --> 00:12:29.563
+Let's think about what each
+of those averages really is.
 
 162
-00:12:54.943 --> 00:12:59.543
-What is wrong with this sentence?
-Fix it. Pause the video.
+00:12:30.332 --> 00:12:33.257
+How did we get the
+average at one value of x?
 
 163
-00:13:06.178 --> 00:13:10.203
-Every extra hour doubles the
-odds of passing, not the chance.
+00:12:33.397 --> 00:12:36.297
+We counted the students with y equal to 1.
 
 164
-00:13:10.343 --> 00:13:15.703
-At 6 hours the chance is already
-0.8. It cannot become 1.6.
+00:12:36.437 --> 00:12:39.497
+And we divided by the number
+of students at that x.
 
 165
-00:13:15.853 --> 00:13:21.033
-A good sentence has three parts.
-Say odds. Give the multiplier.
+00:12:39.637 --> 00:12:41.997
+At 3 hours, 8 out of 24.
 
 166
-00:13:21.173 --> 00:13:22.983
-And name the unit of x.
+00:12:43.140 --> 00:12:45.120
+Each point has its own fraction.
 
 167
-00:13:23.775 --> 00:13:24.950
-One more.
+00:12:46.917 --> 00:12:48.887
+A count divided by a total.
 
 168
-00:13:24.990 --> 00:13:31.950
-A student plans to study 14 hours, and
-the model gives a 99.9% chance of passing.
+00:12:49.052 --> 00:12:52.407
+That is a proportion,
+and it estimates a probability.
 
 169
-00:13:32.100 --> 00:13:33.500
-Do you believe it?
+00:12:52.547 --> 00:12:55.687
+It is the probability
+that y is 1, given x.
 
 170
-00:13:35.293 --> 00:13:40.813
-Be careful. Our data stop at 10
-hours. 14 is outside the data.
+00:12:55.827 --> 00:12:59.817
+That vertical bar just means “for
+students with this value of x”.
 
 171
-00:13:40.963 --> 00:13:42.693
-That is extrapolation.
+00:13:00.608 --> 00:13:03.653
+So our S-shaped curve is
+a curve of probabilities.
 
 172
-00:13:44.075 --> 00:13:50.320
-One last idea. How sure are we about this
-curve? Our 200 students are one class.
+00:13:03.793 --> 00:13:07.173
+That is why every value
+sits between 0 and 1.
 
 173
-00:13:50.460 --> 00:13:55.250
-The data are simulated, so we can do
-something impossible in real life.
+00:13:07.313 --> 00:13:10.953
+And it gives us a new goal:
+a model for this probability.
 
 174
-00:13:55.390 --> 00:13:57.450
-We can run the semester again.
+00:13:11.093 --> 00:13:13.893
+We call it π, the same π as in the odds.
 
 175
-00:14:00.022 --> 00:14:03.547
-A new class of 200 gives a
-slightly different curve.
+00:13:15.085 --> 00:13:17.340
+So here is exactly what we need.
 
 176
-00:14:05.055 --> 00:14:09.250
-50 more classes. The curves
-form a band around ours.
+00:13:18.107 --> 00:13:23.817
+On top is the linear part,
+β₀ + β₁x. It can be any number.
 
 177
-00:14:11.907 --> 00:14:15.157
-With only 50 students in
-a class, the band is wide.
+00:13:23.982 --> 00:13:26.207
+Very negative, very positive.
 
 178
-00:14:17.807 --> 00:14:20.267
-With a thousand students, it is narrow.
+00:13:26.973 --> 00:13:31.683
+At the bottom is a probability.
+It has to stay between 0 and 1.
 
 179
-00:14:21.342 --> 00:14:23.137
-More students, less wobble.
+00:13:32.485 --> 00:13:36.230
+So we need a function in the
+middle. Any number goes in.
 
 180
-00:14:23.297 --> 00:14:25.607
-Measuring that wobble,
-with standard errors,
+00:13:36.385 --> 00:13:41.320
+A number between 0 and 1 comes out.
+The question is: which function?
 
 181
-00:14:25.647 --> 00:14:28.427
-intervals and tests, is the next lesson.
+00:13:42.473 --> 00:13:45.743
+Before we pick one, a warm-up
+with a function you know.
 
 182
-00:14:29.808 --> 00:14:31.263
-Let us summarize.
+00:13:45.883 --> 00:13:47.333
+The natural log.
 
 183
-00:14:31.428 --> 00:14:36.413
-Odds are pi over one minus pi,
-and the log of the odds can be any number.
+00:13:48.108 --> 00:13:52.843
+Here is the question. We put in
+numbers between 0 and infinity.
 
 184
-00:14:37.193 --> 00:14:39.316
-Logistic regression puts a straight line
+00:13:52.993 --> 00:13:56.743
+What values can come out?
+Think about it for a moment.
 
 185
-00:14:39.356 --> 00:14:43.083
-on the log-odds:
-logit of pi equals X beta.
+00:13:59.607 --> 00:14:03.237
+As x gets close to 0,
+the log drops, without limit.
 
 186
-00:14:43.268 --> 00:14:45.803
-Solving for pi gives the S-shaped curve.
+00:14:03.377 --> 00:14:08.107
+As x gets large, the log keeps growing.
+Slowly, but it keeps growing.
 
 187
-00:14:46.573 --> 00:14:51.293
-And e to the beta one multiplies
-the odds, for each extra unit of x.
+00:14:09.652 --> 00:14:13.327
+So positive numbers go in,
+and any number can come out.
 
 188
-00:14:52.040 --> 00:14:55.980
-And your friend with 3 hours?
-About one chance in three.
+00:14:13.492 --> 00:14:16.277
+From minus infinity to plus infinity.
 
 189
-00:14:56.165 --> 00:14:59.680
-0.33. Compare that with your guess.
+00:14:17.075 --> 00:14:22.660
+Hold on to that. The log comes back later,
+and it does something important for us.
 
 190
-00:15:00.940 --> 00:15:05.430
-Before you go, check yourself.
-The odds of an event are 3 to 1.
+00:14:23.842 --> 00:14:29.397
+Three candidates. We need two things.
+The function must accept any number.
 
 191
-00:15:05.580 --> 00:15:07.270
-What is the probability?
+00:14:29.537 --> 00:14:32.387
+And its output must stay between 0 and 1.
 
 192
-00:15:10.675 --> 00:15:14.000
-Three out of four. 0.75.
+00:14:32.527 --> 00:14:35.757
+The blue band shows where
+a probability has to stay.
 
 193
-00:15:15.560 --> 00:15:17.620
-Next time: fitting the model in R,
+00:14:37.250 --> 00:14:42.650
+The log. It is not even defined for
+negative numbers, and it leaves the band.
 
 194
-00:15:17.660 --> 00:15:22.070
-inference for beta, and a second
-predictor. Thank you for watching.
+00:14:42.835 --> 00:14:44.135
+No.
 
 195
-00:15:24.188 --> 00:15:27.093
-You can practice all of
-this on the lesson page.
+00:14:45.183 --> 00:14:50.543
+e to the z. It accepts any number.
+Far to the left it goes to 0.
+
+196
+00:14:50.703 --> 00:14:55.093
+Good. But to the right it
+grows without limit. No.
+
+197
+00:14:56.588 --> 00:14:59.113
+One over one plus e to the minus z.
+
+198
+00:14:59.293 --> 00:15:03.193
+Far to the left: one over a
+huge number, so close to 0.
+
+199
+00:15:03.368 --> 00:15:08.943
+Far to the right: one over one,
+so close to 1. And at 0: exactly one half.
+
+200
+00:15:09.128 --> 00:15:11.593
+Yes. This one works.
+
+201
+00:15:12.750 --> 00:15:16.610
+This function has a name.
+It is the logistic function.
+
+202
+00:15:16.780 --> 00:15:21.060
+Many people call it the sigmoid,
+and write it with the Greek letter σ.
+
+203
+00:15:21.215 --> 00:15:23.800
+Logistic regression is named after it.
+
+204
+00:15:24.640 --> 00:15:31.710
+At 0 it is exactly one half. At 2, 0.88.
+Far to the left it gets close to 0.
+
+205
+00:15:31.885 --> 00:15:36.740
+Far to the right it gets close to 1.
+And it always goes up, in an S shape.
+
+206
+00:15:37.917 --> 00:15:44.187
+Any number in. A number between 0 and 1
+out. That is exactly what we asked for.
+
+207
+00:15:45.355 --> 00:15:48.410
+Here is the plain S-curve
+on top of our students.
+
+208
+00:15:48.550 --> 00:15:51.430
+It has the right shape,
+but it is in the wrong place.
+
+209
+00:15:52.208 --> 00:15:56.833
+So we put a line inside it. β₀ + β₁x.
+
+210
+00:15:57.708 --> 00:16:02.823
+Watch β₁. Larger: the curve
+gets steeper. Smaller: flatter.
+
+211
+00:16:02.973 --> 00:16:04.633
+Below 0, it flips.
+
+212
+00:16:08.440 --> 00:16:11.570
+And β₀ slides the whole
+curve left and right.
+
+213
+00:16:13.727 --> 00:16:18.917
+Why do we want both? For the same reason
+a line needs an intercept and a slope.
+
+214
+00:16:19.102 --> 00:16:21.357
+So the model can fit different data.
+
+215
+00:16:23.278 --> 00:16:27.993
+For our students,
+the computer finds −2.8 and 0.7.
+
+216
+00:16:28.138 --> 00:16:32.023
+We write them with a hat, because
+they are estimated from the data.
+
+217
+00:16:32.188 --> 00:16:35.913
+How the computer finds them,
+I will show you at the very end.
+
+218
+00:16:37.143 --> 00:16:40.513
+So here is the model, next
+to the one you already know.
+
+219
+00:16:41.313 --> 00:16:47.193
+Linear regression: ŷ = x′β̂.
+The output can be any number.
+
+220
+00:16:47.970 --> 00:16:52.450
+Logistic regression: take the same
+linear part, and put it through σ.
+
+221
+00:16:52.590 --> 00:16:54.670
+The output is a probability.
+
+222
+00:16:55.440 --> 00:16:58.400
+On the right, the same
+model is written three ways.
+
+223
+00:16:58.540 --> 00:17:02.030
+If you see any one of them,
+it is logistic regression.
+
+224
+00:17:02.170 --> 00:17:04.230
+And with more predictors, only the linear
+
+225
+00:17:04.270 --> 00:17:07.750
+part grows, exactly like
+multiple regression.
+
+226
+00:17:08.532 --> 00:17:13.877
+One more thing, and it is easy to miss.
+In the linear model we had + ε.
+
+227
+00:17:14.037 --> 00:17:19.017
+Here there is no error term. The model
+gives the probability that y is 1.
+
+228
+00:17:19.157 --> 00:17:21.437
+The randomness is in y itself.
+
+229
+00:17:21.597 --> 00:17:26.697
+y is 1 with probability π,
+and 0 with probability 1 − π.
+
+230
+00:17:27.875 --> 00:17:32.950
+Let's use it. Your friend studied
+3 hours. It takes two steps.
+
+231
+00:17:34.480 --> 00:17:40.180
+Step one, the linear part.
+−2.8, plus 0.7 times 3.
+
+232
+00:17:40.330 --> 00:17:46.430
+That is −0.7. You can also see it as
+a row times a column, the matrix way.
+
+233
+00:17:47.927 --> 00:17:54.187
+Step two, the S-curve.
+σ(−0.7). That is 0.33.
+
+234
+00:17:54.965 --> 00:18:00.350
+So the model says about one chance in
+three. And in the data, 8 of 24 passed.
+
+235
+00:18:00.490 --> 00:18:03.530
+Also 0.33. Nice.
+
+236
+00:18:04.293 --> 00:18:10.243
+Your turn. A student who studied 6 hours.
+Pause the video, and do the two steps.
+
+237
+00:18:14.707 --> 00:18:19.397
+The linear part is 1.4.
+The probability is 0.8.
+
+238
+00:18:20.683 --> 00:18:23.933
+Okay. We can compute a probability.
+
+239
+00:18:24.073 --> 00:18:29.273
+But what do those two numbers,
+−2.8 and 0.7, actually mean?
+
+240
+00:18:30.105 --> 00:18:33.040
+Start with what we know. Look at the left.
+
+241
+00:18:33.195 --> 00:18:36.250
+In linear regression,
+the slope is easy to read.
+
+242
+00:18:36.410 --> 00:18:41.350
+One more inch for the parents adds
+0.63 inch to the predicted height.
+
+243
+00:18:41.510 --> 00:18:46.230
+Here, here, and here. Always
+the same. We can rely on it.
+
+244
+00:18:46.973 --> 00:18:52.523
+Is it the same for us? Does one more
+hour add 0.7 to the probability?
+
+245
+00:18:52.698 --> 00:18:53.998
+Look at the right.
+
+246
+00:18:54.716 --> 00:19:01.116
+From 3 hours to 4 hours,
+the probability goes from 0.33 to 0.5.
+
+247
+00:19:01.271 --> 00:19:03.976
+One more hour adds 0.17.
+
+248
+00:19:06.731 --> 00:19:10.356
+From 1 hour to 2, it adds only 0.09.
+
+249
+00:19:14.273 --> 00:19:16.903
+From 8 to 9, 0.03.
+
+250
+00:19:18.108 --> 00:19:22.863
+So the amount depends on where
+you start. And it is never 0.7.
+
+251
+00:19:23.013 --> 00:19:28.533
+That is the problem. We cannot say “one
+more hour adds β₁ to the probability”.
+
+252
+00:19:29.288 --> 00:19:32.023
+Now look at the two little
+equations at the bottom.
+
+253
+00:19:32.178 --> 00:19:35.443
+In linear regression,
+the linear part stands alone.
+
+254
+00:19:35.588 --> 00:19:40.363
+In our model, it is buried inside
+the S-curve. So here is the plan.
+
+255
+00:19:40.548 --> 00:19:41.883
+Let's dig it out.
+
+256
+00:19:43.040 --> 00:19:47.110
+Think about why the slope was so
+easy to read in linear regression.
+
+257
+00:19:47.250 --> 00:19:49.790
+The linear part was alone on one side.
+
+258
+00:19:49.975 --> 00:19:53.350
+So whatever was on the
+other side went up by β₁.
+
+259
+00:19:54.116 --> 00:19:55.696
+Let's do the same here.
+
+260
+00:19:55.901 --> 00:20:01.436
+Solve the model for β₀ + β₁x,
+and see what is left on the other side.
+
+261
+00:20:01.576 --> 00:20:04.576
+It is a little algebra,
+and every step is small.
+
+262
+00:20:05.375 --> 00:20:06.990
+Line one is the model.
+
+263
+00:20:08.273 --> 00:20:10.063
+Take 1 over each side.
+
+264
+00:20:11.495 --> 00:20:17.250
+Subtract 1. On the left, 1 over
+π minus 1 is 1 minus π, over π.
+
+265
+00:20:18.640 --> 00:20:23.810
+Take 1 over each side again. That also
+removes the minus sign in the exponent.
+
+266
+00:20:25.206 --> 00:20:28.146
+And take the log. The e is gone.
+
+267
+00:20:28.936 --> 00:20:31.726
+There. The linear part is alone.
+
+268
+00:20:31.871 --> 00:20:35.176
+Now read that last line
+just like a regression line.
+
+269
+00:20:35.351 --> 00:20:36.826
+Look at the two cards.
+
+270
+00:20:37.593 --> 00:20:42.223
+Linear regression: one more
+unit of x adds β₁ to ŷ.
+
+271
+00:20:42.993 --> 00:20:48.423
+Logistic regression: one more unit of
+x adds β₁ to this thing on the left.
+
+272
+00:20:48.563 --> 00:20:51.093
+The log of π over 1 minus π.
+
+273
+00:20:51.840 --> 00:20:55.390
+It is the same reading.
+Only the left side is new.
+
+274
+00:20:55.530 --> 00:20:59.740
+But what is that left side?
+Is it just the log of some fraction?
+
+275
+00:20:59.880 --> 00:21:03.950
+Or does it mean something? Look
+at the fraction inside the log.
+
+276
+00:21:04.100 --> 00:21:05.660
+You have seen it before.
+
+277
+00:21:06.806 --> 00:21:12.246
+π over 1 minus π. The chance that it
+happens, over the chance that it does not.
+
+278
+00:21:12.396 --> 00:21:15.866
+We met it at the start
+of class. It is the odds.
+
+279
+00:21:16.641 --> 00:21:22.796
+Look at our 3-hour students.
+Probability 0.33. Odds 0.5.
+
+280
+00:21:22.946 --> 00:21:24.246
+1 to 2.
+
+281
+00:21:24.975 --> 00:21:28.280
+So the left side of our
+model is the log of the odds.
+
+282
+00:21:28.430 --> 00:21:32.410
+We call it the log-odds.
+It has a second name, the logit.
+
+283
+00:21:33.173 --> 00:21:35.493
+And now we can finish our sentence.
+
+284
+00:21:35.648 --> 00:21:40.233
+For each one-unit increase in x,
+the log-odds go up by β₁.
+
+285
+00:21:40.973 --> 00:21:45.123
+But how do we think about a log-odds?
+Look at the three scales.
+
+286
+00:21:45.873 --> 00:21:51.043
+The top one is the probability.
+It has a wall at 0 and a wall at 1.
+
+287
+00:21:52.206 --> 00:21:57.326
+Take the odds. As the probability gets
+close to 1, the odds keep growing.
+
+288
+00:21:57.466 --> 00:22:01.246
+The ceiling is gone.
+But there is still a floor at 0.
+
+289
+00:22:02.441 --> 00:22:05.596
+Now take the log. Remember the warm-up?
+
+290
+00:22:05.736 --> 00:22:09.186
+The log takes positive
+numbers and gives any number.
+
+291
+00:22:09.371 --> 00:22:11.056
+So the floor is gone too.
+
+292
+00:22:12.545 --> 00:22:16.110
+An even chance: odds of 1,
+and log-odds of 0.
+
+293
+00:22:19.873 --> 00:22:25.323
+And these two are mirror
+images. −1.1, and +1.1.
+
+294
+00:22:26.118 --> 00:22:29.883
+So a log-odds can be any
+number. And so can a line.
+
+295
+00:22:30.023 --> 00:22:32.293
+That is why the line lives on this scale.
+
+296
+00:22:33.465 --> 00:22:37.180
+So there is a straight line in
+logistic regression after all.
+
+297
+00:22:37.355 --> 00:22:39.140
+Let me show it as pictures.
+
+298
+00:22:39.931 --> 00:22:42.506
+Here is the model the way we first met it.
+
+299
+00:22:42.646 --> 00:22:46.936
+The probability against hours
+is an S-curve. Not a line.
+
+300
+00:22:47.076 --> 00:22:50.376
+The blue dot is your friend, at 0.33.
+
+301
+00:22:51.873 --> 00:22:56.243
+Divide by 1 minus π. Now the
+vertical scale is the odds.
+
+302
+00:22:56.438 --> 00:23:02.273
+Still not a line. It grows faster
+and faster. Your friend is at 0.5.
+
+303
+00:23:03.783 --> 00:23:07.793
+Take the log. Now the vertical
+scale is the log-odds.
+
+304
+00:23:07.933 --> 00:23:12.613
+And the model is a straight
+line. Your friend is at −0.7.
+
+305
+00:23:13.373 --> 00:23:18.073
+These are three pictures of one model.
+Nothing about the model changed.
+
+306
+00:23:18.213 --> 00:23:20.473
+We only changed the vertical scale.
+
+307
+00:23:20.613 --> 00:23:23.883
+And on a line, we know how to
+read a slope and an intercept.
+
+308
+00:23:25.085 --> 00:23:26.720
+So let's read the slope.
+
+309
+00:23:26.860 --> 00:23:34.080
+The fitted model, on the log-odds scale,
+is a line: −2.8, plus 0.7 times hours.
+
+310
+00:23:34.870 --> 00:23:38.900
+One. On a line, one more
+unit of x adds the slope.
+
+311
+00:23:39.080 --> 00:23:44.640
+So for each extra hour of study,
+the log-odds of passing go up by 0.7.
+
+312
+00:23:45.436 --> 00:23:49.056
+That is correct.
+But nobody thinks in log-odds.
+
+313
+00:23:49.241 --> 00:23:51.756
+So let's take one step back, to the odds.
+
+314
+00:23:52.516 --> 00:23:57.486
+Two. Adding to a log is the same
+as multiplying inside the log.
+
+315
+00:23:57.641 --> 00:24:01.826
+Look at the ratio: the odds
+at x + 1, over the odds at x.
+
+316
+00:24:01.976 --> 00:24:08.356
+The β₀ cancels. The β₁x cancels.
+What is left is e to the β₁.
+
+317
+00:24:08.511 --> 00:24:12.156
+For us, e to the 0.7. That is 2.
+
+318
+00:24:12.956 --> 00:24:16.336
+So here is the sentence I
+want you to be able to say.
+
+319
+00:24:16.491 --> 00:24:21.296
+For each extra hour of study,
+the odds of passing are multiplied by 2.
+
+320
+00:24:21.446 --> 00:24:26.546
+The odds double. And that number,
+e to the β₁, is an odds ratio.
+
+321
+00:24:26.686 --> 00:24:30.336
+The same kind of number we
+computed from counts at the start.
+
+322
+00:24:31.551 --> 00:24:38.356
+Check it on the right. From 3 hours
+to 4: the log-odds go from −0.7 to 0.
+
+323
+00:24:38.496 --> 00:24:44.306
+Plus 0.7. The odds go
+from 0.5 to 1. Times 2.
+
+324
+00:24:45.488 --> 00:24:50.763
+Now watch the middle column while
+I move. Plus 0.7 never changes.
+
+325
+00:24:50.903 --> 00:24:54.623
+Times 2 never changes.
+Only the last row moves.
+
+326
+00:24:54.763 --> 00:24:58.193
+The change in probability
+depends on where you start.
+
+327
+00:25:00.073 --> 00:25:05.703
+And for 2 more hours? Double,
+and double again. About 4 times the odds.
+
+328
+00:25:05.858 --> 00:25:09.613
+Exactly, e to the 1.4, which is 4.1.
+
+329
+00:25:09.753 --> 00:25:14.223
+Do you remember what we got from
+the counts, 5 hours against 3 hours?
+
+330
+00:25:14.408 --> 00:25:17.893
+4.2. The model agrees with the data.
+
+331
+00:25:19.050 --> 00:25:23.120
+The slope is done.
+Now the intercept, −2.8.
+
+332
+00:25:23.873 --> 00:25:28.963
+It is the same idea as in linear
+regression. Put x equal to 0.
+
+333
+00:25:29.103 --> 00:25:33.123
+The slope term drops out,
+and the log-odds are −2.8.
+
+334
+00:25:33.263 --> 00:25:37.503
+On the top picture, that is where
+the line crosses the vertical axis.
+
+335
+00:25:38.288 --> 00:25:43.953
+Again, nobody thinks in log-odds,
+so convert. The odds are e to the −2.8.
+
+336
+00:25:44.103 --> 00:25:48.053
+That is 0.06. About 1 to 16.
+
+337
+00:25:48.198 --> 00:25:52.883
+For every student who passes with
+no study at all, about 16 do not.
+
+338
+00:25:53.023 --> 00:25:56.713
+And the probability is also about 0.06.
+
+339
+00:25:57.473 --> 00:26:02.933
+Does the data agree? 8 students
+studied 0 hours. None of them passed.
+
+340
+00:26:03.678 --> 00:26:06.903
+One caution, the same one
+as in linear regression.
+
+341
+00:26:07.043 --> 00:26:11.093
+The intercept only means something
+when x equals 0 makes sense.
+
+342
+00:26:11.268 --> 00:26:14.993
+0 hours of study makes
+sense. So here it does.
+
+343
+00:26:16.160 --> 00:26:21.250
+Your turn. Four short questions.
+The fitted model is at the top.
+
+344
+00:26:21.390 --> 00:26:25.040
+Pause after each one and try
+it before I show the answer.
+
+345
+00:26:25.836 --> 00:26:31.766
+One. A classmate says: “Every extra hour
+of study doubles my chance of passing.”
+
+346
+00:26:31.931 --> 00:26:33.396
+Fix the sentence.
+
+347
+00:26:36.573 --> 00:26:41.103
+It doubles the odds, not the
+probability. Think about 6 hours.
+
+348
+00:26:41.243 --> 00:26:46.423
+The probability is already 0.8.
+It cannot double to 1.6.
+
+349
+00:26:47.183 --> 00:26:51.043
+Two. One student studied
+2 hours more than another.
+
+350
+00:26:51.183 --> 00:26:53.103
+Compare their odds of passing.
+
+351
+00:26:56.306 --> 00:27:02.506
+e to the 0.7 times 2. That is
+4.1. About 4 times the odds.
+
+352
+00:27:03.318 --> 00:27:08.093
+Three. At how many hours is the
+probability of passing one half?
+
+353
+00:27:11.273 --> 00:27:17.243
+One half means odds of 1, and the log
+of 1 is 0. So set the linear part to 0.
+
+354
+00:27:17.393 --> 00:27:21.153
+2.8 over 0.7. 4 hours.
+
+355
+00:27:21.961 --> 00:27:22.946
+Four.
+
+356
+00:27:22.986 --> 00:27:26.134
+For the same students,
+a model that uses hours of
+
+357
+00:27:26.174 --> 00:27:32.356
+gaming as its only predictor has
+a slope of −0.4. What does it say?
+
+358
+00:27:35.540 --> 00:27:39.320
+e to the −0.4 is 0.67.
+
+359
+00:27:39.460 --> 00:27:45.090
+Each extra hour of gaming multiplies
+the odds of passing by 0.67.
+
+360
+00:27:45.230 --> 00:27:47.470
+The odds go down by about a third.
+
+361
+00:27:47.625 --> 00:27:51.240
+A negative slope means the
+odds go down as x goes up.
+
+362
+00:27:52.041 --> 00:27:56.076
+So here is the recipe for
+reading a slope. Say odds.
+
+363
+00:27:56.216 --> 00:27:59.766
+Give the multiplier.
+And name the unit of x.
+
+364
+00:28:00.951 --> 00:28:06.696
+One last step. The model gives a
+probability. It does not say pass or fail.
+
+365
+00:28:06.846 --> 00:28:09.016
+To decide, we choose a threshold.
+
+366
+00:28:09.818 --> 00:28:15.043
+Say we choose one half. A probability
+of one half is a log-odds of 0.
+
+367
+00:28:15.183 --> 00:28:17.663
+And for our students, that is 4 hours.
+
+368
+00:28:17.838 --> 00:28:21.123
+So the rule is: predict
+“pass” for 4 hours or more.
+
+369
+00:28:21.893 --> 00:28:27.503
+How good is that rule? Look at the table.
+It is called a confusion matrix.
+
+370
+00:28:27.643 --> 00:28:31.993
+The rows are what really happened.
+The columns are what the rule says.
+
+371
+00:28:32.143 --> 00:28:36.843
+The blue cells are right.
+105 passed and the rule said pass.
+
+372
+00:28:36.998 --> 00:28:43.093
+48 did not pass and the rule said
+not pass. That is 153 of 200.
+
+373
+00:28:43.840 --> 00:28:46.420
+The red cells are the
+two kinds of mistake.
+
+374
+00:28:46.575 --> 00:28:52.440
+14 passed, but the rule said not pass.
+33 did not pass, but the rule said pass.
+
+375
+00:28:53.641 --> 00:28:57.296
+Raise the threshold.
+Now we say “pass” less often.
+
+376
+00:28:57.461 --> 00:29:03.186
+One mistake drops from 33 to 9.
+The other jumps from 14 to 46.
+
+377
+00:29:03.980 --> 00:29:08.810
+So the threshold is our choice, and it
+trades one kind of mistake for the other.
+
+378
+00:29:08.970 --> 00:29:12.270
+Which mistake costs more? That decides it.
+
+379
+00:29:13.773 --> 00:29:18.853
+And your friend, with 3 hours?
+0.33 is below one half.
+
+380
+00:29:19.028 --> 00:29:24.323
+So this rule says: does not pass. But
+remember, it is still one chance in three.
+
+381
+00:29:25.493 --> 00:29:30.183
+Let's pull it together. Four things, and
+they are the four goals from the start.
+
+382
+00:29:30.970 --> 00:29:34.310
+One. Odds are π over 1 minus π.
+
+383
+00:29:34.450 --> 00:29:37.680
+Probability and odds are
+two scales for one chance.
+
+384
+00:29:38.450 --> 00:29:43.190
+Two. A straight line is the wrong
+model for a 1-or-0 response.
+
+385
+00:29:43.330 --> 00:29:45.680
+It leaves the range from 0 to 1.
+
+386
+00:29:46.485 --> 00:29:52.230
+Three. Logistic regression puts the
+linear part inside the logistic function.
+
+387
+00:29:52.370 --> 00:29:55.410
+And on the log-odds scale,
+the model is a line.
+
+388
+00:29:56.228 --> 00:30:01.593
+Four. e to the β₁ multiplies the
+odds for each extra unit of x.
+
+389
+00:30:01.738 --> 00:30:06.133
+For our students, each extra hour of
+study doubles the odds of passing.
+
+390
+00:30:06.873 --> 00:30:10.343
+The table on the right puts today
+next to what you already knew.
+
+391
+00:30:10.483 --> 00:30:12.323
+It is the same linear part.
+
+392
+00:30:12.463 --> 00:30:16.623
+The response is new, and the scale
+where the model is a line is new.
+
+393
+00:30:17.373 --> 00:30:21.613
+And your friend who studied 3 hours?
+About one chance in three.
+
+394
+00:30:21.763 --> 00:30:23.423
+How close was your guess?
+
+395
+00:30:24.608 --> 00:30:30.973
+One question is still open.
+How does the computer find −2.8 and 0.7?
+
+396
+00:30:31.148 --> 00:30:32.753
+Here is a first look.
+
+397
+00:30:33.516 --> 00:30:36.276
+In linear regression,
+we picked the line that makes
+
+398
+00:30:36.316 --> 00:30:40.886
+the sum of squared errors as
+small as possible. Least squares.
+
+399
+00:30:41.026 --> 00:30:42.906
+And there was a formula for it.
+
+400
+00:30:43.688 --> 00:30:47.913
+For a 1-or-0 response we need a
+different way to score a curve.
+
+401
+00:30:48.053 --> 00:30:49.673
+The idea is simple.
+
+402
+00:30:49.818 --> 00:30:53.533
+A good curve should make the data
+we actually saw look probable.
+
+403
+00:30:54.318 --> 00:30:59.093
+So, step by step. Pick two
+numbers. They give one curve.
+
+404
+00:30:59.248 --> 00:31:01.358
+For each student,
+take the probability that
+
+405
+00:31:01.398 --> 00:31:07.023
+the curve gives to what really happened.
+Multiply those over all 200 students.
+
+406
+00:31:07.173 --> 00:31:08.973
+That is called the likelihood.
+
+407
+00:31:09.128 --> 00:31:13.173
+In practice we add the logs,
+and we call it the log-likelihood.
+
+408
+00:31:13.358 --> 00:31:14.683
+Higher is better.
+
+409
+00:31:15.860 --> 00:31:19.070
+Here is a poor curve. The number is low.
+
+410
+00:31:19.210 --> 00:31:22.600
+As I move the curve toward the
+points, the number goes up.
+
+411
+00:31:25.506 --> 00:31:27.586
+There is no formula this time.
+
+412
+00:31:27.766 --> 00:31:33.136
+So the computer improves the curve, step
+by step, until the number stops going up.
+
+413
+00:31:33.276 --> 00:31:39.856
+It stops at −2.81 and 0.7. Those are
+the two numbers we used all class.
+
+414
+00:31:40.606 --> 00:31:46.046
+This method is called maximum likelihood.
+In R it is one line, with glm.
+
+415
+00:31:46.186 --> 00:31:48.486
+And that is where we start next time.
+
+416
+00:31:49.840 --> 00:31:52.640
+Everything from today
+is on the course page.
+
+417
+00:31:52.830 --> 00:31:58.480
+Scan the code, or go to yatawara.com
+and open the logistic regression page.
+
+418
+00:31:58.620 --> 00:32:01.030
+You will find these
+slides with all the tools,
+
+419
+00:32:01.070 --> 00:32:04.850
+the handout and its answer key,
+and more ways to practice.
+
+420
+00:32:05.606 --> 00:32:08.666
+Thanks for watching. See you next time.
+
