@@ -1,4 +1,842 @@
-<!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Logit Blaster</title>
-<style>body{font:18px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;margin:0;display:grid;place-items:center;min-height:100vh;background:#fff;color:#111}main{max-width:520px;padding:24px;text-align:center}h1{font-size:40px;margin:0 0 12px}a{display:inline-block;margin-top:18px;padding:12px 22px;border-radius:999px;background:#111;color:#fff;text-decoration:none;font-weight:600}</style></head>
-<body><main><h1>Logit Blaster</h1><p>The shooting game is being loaded onto this page. Please come back in a few minutes.</p><a href="../">Back to the lesson</a></main></body></html>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Logit Blaster: a logistic regression game</title>
+<meta name="description" content="A shooting game for the logistic regression lesson. Shoot the right answer, or clear the wrong statements.">
+<link rel="icon" href="data:,">
+<style>
+:root{
+  --bg:#fff; --ink:#14161a; --ink2:#5b6270; --ink3:#8b919c; --line:#e6e8ed; --panel:#f4f5f7; --panel2:#e9ebef;
+  --blue:#1463ff; --blue-soft:#eaf1ff; --orange:#f2622e; --red:#d92d20; --red-soft:#fdecea; --green:#16794c; --green-soft:#e8f6ee;
+  --sans:'Inter',system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
+  --disp:'Inter Display','Inter',system-ui,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif;
+  --mono:ui-monospace,'SF Mono',Menlo,Consolas,'DejaVu Sans Mono',monospace;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none}
+html{-webkit-text-size-adjust:100%}
+body{background:var(--bg);color:var(--ink);font:400 17px/1.5 var(--sans);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;display:flex;flex-direction:column;height:100vh;height:100dvh;touch-action:manipulation}
+sup{font-size:.72em;line-height:0}
+.top{flex:none;background:rgba(255,255,255,.93);border-bottom:1px solid var(--line)}
+.top .wrap{max-width:1080px;margin:0 auto;padding:0 24px;display:flex;align-items:center;gap:10px;height:54px}
+.top a{color:var(--ink2);text-decoration:none;font:500 15px var(--sans);white-space:nowrap;display:inline-flex;align-items:center;min-height:44px}
+.top a.brand{color:var(--ink);font-weight:600}
+.top .here{font:600 15px var(--sans);color:var(--blue);white-space:nowrap}
+.top .sp{flex:1}
+.btn{font:600 15px/1 var(--sans);padding:11px 18px;border-radius:999px;border:0;background:var(--panel);color:var(--ink);cursor:pointer;white-space:nowrap;min-height:44px}
+.btn:hover{background:var(--panel2)}
+.btn.pri{background:var(--ink);color:#fff}
+.btn.sm{padding:9px 13px;font-size:14px}
+a.btn{display:inline-flex;align-items:center;text-decoration:none}
+.btn:focus-visible,a:focus-visible,.level:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+main{flex:1;min-height:0;padding:14px 16px 16px}
+.stage{height:100%;max-width:1080px;margin:0 auto;background:var(--ink);color:#fff;border-radius:28px;overflow:hidden;display:flex;flex-direction:column}
+.stage .btn{background:#2a2e36;color:#fff}
+.stage .btn:hover{background:#343944}
+.stage .btn.pri{background:var(--blue)}
+.stage .btn.pri:hover{background:#0f52d8}
+.stage .btn[aria-pressed=true]{background:#fff;color:var(--ink)}
+.stage .btn:focus-visible,.stage a:focus-visible,.level:focus-visible{outline-color:#8fb4ff}
+.screen{flex:1;min-height:0;display:flex;flex-direction:column}
+.scroll{overflow-y:auto;padding:30px 30px 34px;-webkit-overflow-scrolling:touch}
+h1{font:700 clamp(32px,5vw,52px)/1.05 var(--disp);letter-spacing:-.025em;margin:0 0 10px}
+h2{font:700 clamp(26px,3.6vw,38px)/1.1 var(--disp);letter-spacing:-.02em;margin:0 0 10px}
+h3{font:700 19px/1.2 var(--disp);margin:22px 0 6px}
+.scroll p{color:#c9cdd6;max-width:680px;margin:0 0 12px}
+.levels{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:18px 0 16px;max-width:820px}
+.level{text-align:left;background:#22252c;border:1.5px solid #343944;border-radius:18px;padding:16px;color:#fff;cursor:pointer;font:inherit;font-size:15.5px;line-height:1.45}
+.level:hover{border-color:#8fb4ff}
+.level b{display:block;font:700 20px var(--disp);margin-bottom:4px}
+.level span{color:#c9cdd6;display:block}
+.level i{font-style:normal;color:#8fb4ff;font-size:14px;display:block;margin-top:8px;font-weight:600}
+.level u{text-decoration:none;display:inline-block;margin-top:10px;background:var(--blue);color:#fff;font-weight:600;border-radius:999px;padding:8px 14px}
+.opts{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 6px}
+.fine{font-size:15px;color:#aab0bb!important}
+.how{margin:0;padding:0;list-style:none;color:#c9cdd6;font-size:15.5px;max-width:680px}
+.how li{padding:5px 0}.how b{color:#fff}
+.go{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0 0}
+/* play */
+.hud{flex:none;display:flex;gap:4px 16px;flex-wrap:wrap;align-items:center;padding:12px 18px 4px;font:600 15px var(--sans);color:#c9cdd6}
+.hud b{color:#fff;font-variant-numeric:tabular-nums}
+.hud #lives b{letter-spacing:.12em}
+#qbar{flex:none;padding:4px 18px 10px}
+#qtext{margin:0;font:700 clamp(18px,2.5vw,24px)/1.25 var(--disp);letter-spacing:-.01em}
+#qhint{margin:3px 0 0;font-size:14.5px;color:#aab0bb}
+#field{flex:1;min-height:0;position:relative;overflow:hidden;overflow:clip;background:#1b1e24 radial-gradient(#2a2e36 1px,transparent 1.5px) 0 0/26px 26px;border-top:1px solid #2a2e36;touch-action:none;-webkit-user-select:none;user-select:none;cursor:crosshair}
+.tg{position:absolute;left:0;top:0;margin:0;display:flex;align-items:center;text-align:left;min-height:52px;padding:9px 10px 9px 38px;background:#262a33;border:2px solid #3f4553;border-radius:16px;color:#fff;font:600 15px/1.3 var(--sans);cursor:pointer;will-change:transform;overflow-wrap:break-word;-webkit-tap-highlight-color:transparent;touch-action:none;transition:opacity .25s}
+.tg .tx{min-width:0;max-width:100%}
+.tg .k{position:absolute;left:8px;top:50%;margin-top:-12px;width:23px;height:23px;border-radius:50%;background:#3f4553;color:#c9cdd6;font:700 13px/23px var(--sans);text-align:center}
+.tg:hover{border-color:#6b7280}
+.tg.aim{border-color:#8fb4ff;background:#2a3246}
+.tg.aim .k{background:var(--blue);color:#fff}
+.tg:focus{outline:none}
+.tg:focus-visible{outline:3px solid #8fb4ff;outline-offset:1px}
+.tg.out{opacity:0;pointer-events:none}
+#ground{position:absolute;left:0;right:0;bottom:0;height:84px;border-top:2px dashed #3f4553;pointer-events:none;background:linear-gradient(#1b1e24,#14161a)}
+#gun{position:absolute;left:50%;bottom:46px;width:0;height:0}
+#gun .base{position:absolute;left:-19px;top:-19px;width:38px;height:38px;border-radius:50%;background:#2a3246;border:2px solid #8fb4ff}
+#gun .barrel{position:absolute;left:-5px;top:-36px;width:10px;height:36px;border-radius:5px;background:#8fb4ff;transform-origin:50% 100%}
+#live{position:absolute;left:8px;right:8px;bottom:3px;margin:0;height:21px;text-align:center;font:600 14px/21px var(--sans);color:#c9cdd6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.shot{position:absolute;left:-6px;top:-6px;width:12px;height:12px;border-radius:50%;background:#fff;box-shadow:0 0 0 3px rgba(143,180,255,.45);pointer-events:none;will-change:transform}
+.pt{position:absolute;left:-3px;top:-3px;width:6px;height:6px;border-radius:50%;pointer-events:none;animation:fly .5s ease-out forwards}
+.pt.ok{background:#5fd39b}.pt.no{background:#ff8f84}
+@keyframes fly{from{transform:translate(var(--x),var(--y))}to{transform:translate(calc(var(--x) + var(--dx)),calc(var(--y) + var(--dy)));opacity:0}}
+.mark{position:absolute;left:0;top:0;padding:6px 12px;border-radius:999px;font:700 15px/1.2 var(--sans);pointer-events:none;white-space:nowrap;animation:rise 1s ease-out forwards;z-index:3}
+.mark.ok{background:#12452f;border:1.5px solid #2fa56f;color:#c8f5dd}
+.mark.no{background:#4a1b17;border:1.5px solid #d9574c;color:#ffd2cc}
+@keyframes rise{0%{opacity:0;margin-top:6px}15%{opacity:1;margin-top:0}75%{opacity:1}100%{opacity:0;margin-top:-14px}}
+#field.nudge{animation:nudge .24s linear}
+@keyframes nudge{20%{transform:translateX(-5px)}50%{transform:translateX(5px)}80%{transform:translateX(-3px)}}
+.ov{position:absolute;inset:0;background:rgba(20,22,26,.88);display:flex;align-items:center;justify-content:center;padding:12px;z-index:5}
+#reason{cursor:pointer}
+.rcard{background:#22252c;border:2px solid #343944;border-radius:20px;padding:16px 18px;max-width:640px;width:100%;max-height:100%;overflow-y:auto;touch-action:pan-y;font-size:16px;line-height:1.4}
+.rcard.ok{border-color:#2fa56f}.rcard.no{border-color:#d9574c}
+.rcard p{margin:0 0 8px}
+.rh{font:700 21px/1.2 var(--disp)}
+.rh.ok{color:#7be0ae}.rh.no{color:#ff9c92}
+.ra b{color:#fff}.ra,.rw{color:#dfe2e8}
+.rl{margin:0 0 8px;padding:0;list-style:none}
+.rl li{padding:6px 0;border-top:1px solid #343944;color:#dfe2e8;font-size:15px}
+.rl li b{color:#fff}.rl li em{font-style:normal;color:#aab0bb;display:block}
+.rbar{height:4px;border-radius:2px;background:#343944;overflow:hidden;margin:10px 0}
+.rbar i{display:block;height:100%;background:#8fb4ff;transform-origin:0 50%}
+.rfoot{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.rfoot span{font-size:14px;color:#aab0bb}
+.pcard{text-align:center}
+.pcard .go{justify-content:center}
+/* end */
+.stats{display:flex;flex-wrap:wrap;gap:12px;margin:14px 0 6px}
+.stat{background:#22252c;border:1.5px solid #343944;border-radius:18px;padding:12px 18px;min-width:120px}
+.stat span{display:block;font:600 14px var(--sans);color:#aab0bb}
+.stat b{font:700 30px/1.15 var(--disp);font-variant-numeric:tabular-nums}
+#endh:focus{outline:none}
+.miss{margin:6px 0 0;padding:0;list-style:none;max-width:760px}
+.miss li{padding:12px 0;border-top:1px solid #343944;font-size:16px;color:#c9cdd6}
+.miss li b{color:#fff}.miss li .a{color:#7be0ae;font-weight:600}
+@media (max-width:700px){
+  main{padding:0}
+  .stage{border-radius:0}
+  .top .wrap{padding:0 10px;gap:6px}
+  .top .wide{display:none}
+  .scroll{padding:20px 16px 26px}
+  .levels{grid-template-columns:1fr}
+  .hud{padding:9px 12px 2px;font-size:14px;gap:2px 13px}
+  #qbar{padding:3px 12px 8px}
+  .tg{padding:8px 8px 8px 35px}
+  .tg .k{left:6px}
+}
+@media (min-width:701px){.tg{font-size:16.5px;padding:11px 14px 11px 42px}.tg .k{left:10px}}
+@media (max-height:520px){.top .wrap{height:46px}.hud{padding-top:6px}}
+@media (prefers-reduced-motion:reduce){
+  #field.nudge{animation:none}
+  .pt{display:none}
+  .mark{animation:hold 1s linear forwards}
+  .tg{transition:none}
+  @keyframes hold{0%,85%{opacity:1}100%{opacity:0}}
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="../">Logistic regression</a>
+    <span class="here wide">Logit Blaster</span>
+    <span class="sp"></span>
+    <a class="wide" id="backtop" href="../#sprint">Back to the lesson</a>
+    <button class="btn sm" id="sndTop" type="button" aria-pressed="false">Sound off</button>
+    <button class="btn sm" id="pauseBtn" type="button" hidden>Pause</button>
+  </div>
+</header>
+<main>
+<div class="stage">
+
+<section class="screen scroll" id="start">
+  <h1>Logit Blaster</h1>
+  <p>Answers drift down. You shoot. Each round has 10 questions from the logistic regression lesson, and you have 3 lives. The targets move slowly, so take the time to read them.</p>
+  <div class="levels">
+    <button class="level" type="button" data-mode="1"><b>Hit the right answer</b><span>A question is shown at the top. Four answers drift down. Shoot the right one before it lands.</span><i id="best1"></i><u>Play this mode</u></button>
+    <button class="level" type="button" data-mode="2"><b>Clear the wrong ones</b><span>Statements drift down. Some are true and some are wrong. Shoot every wrong one. Let the true ones land.</span><i id="best2"></i><u>Play this mode</u></button>
+  </div>
+  <div class="opts">
+    <button class="btn" id="relaxBtn" type="button" aria-pressed="false">Relaxed: off</button>
+    <button class="btn" id="sndStart" type="button" aria-pressed="false">Sound: off</button>
+  </div>
+  <p class="fine">Relaxed: the targets drift at half speed and nothing is lost when one lands. It just comes round again.</p>
+  <h3>How to play</h3>
+  <ul class="how">
+    <li><b>Mouse:</b> move to aim. Click a target, or anywhere, to fire.</li>
+    <li><b>Touch:</b> tap a target to fire at it.</li>
+    <li><b>Keyboard:</b> Left and Right move the aim. Space or Enter fires. Keys 1 to 5 fire at that target. P pauses.</li>
+    <li><b>Lives:</b> a wrong hit costs a life. So does a target that needed shooting and lands.</li>
+  </ul>
+  <div class="go"><a class="btn" href="../#sprint">Back to the lesson</a></div>
+</section>
+
+<section class="screen" id="play" hidden>
+  <div class="hud">
+    <span id="lives" role="img" aria-label="3 lives">Lives <b>●●●</b></span>
+    <span>Score <b id="score">0</b></span>
+    <span>Streak <b id="streak">0</b></span>
+    <span id="qcount" role="img" aria-label="Question 1 of 10">Q <b id="qn">1</b>/10</span>
+  </div>
+  <div id="qbar"><p id="qtext"></p><p id="qhint" hidden>Shoot the wrong ones. Let the true ones land.</p></div>
+  <div id="field">
+    <div id="ground"><div id="gun"><div class="barrel" id="barrel"></div><div class="base"></div></div><p id="live" aria-live="polite"></p></div>
+    <div class="ov" id="reason" hidden><div class="rcard" id="rcard" aria-live="polite"></div></div>
+    <div class="ov" id="pauseov" hidden><div class="rcard pcard"><p class="rh">Paused</p><p class="rw">The targets wait for you.</p><div class="go"><button class="btn pri" id="resume" type="button">Resume</button><button class="btn" id="quit" type="button">Quit to the start</button></div></div></div>
+  </div>
+</section>
+
+<section class="screen scroll" id="end" hidden>
+  <h2 id="endh" tabindex="-1">Round complete</h2>
+  <p id="endp"></p>
+  <div class="stats">
+    <div class="stat"><span>Score</span><b id="endscore">0</b></div>
+    <div class="stat"><span>Best score</span><b id="endbest">0</b></div>
+    <div class="stat"><span>Right first time</span><b id="endright">0</b></div>
+  </div>
+  <div class="go">
+    <button class="btn pri" id="again" type="button">Play again</button>
+    <button class="btn" id="switch" type="button">Switch mode</button>
+    <a class="btn" href="../#sprint">Back to the lesson</a>
+  </div>
+  <h3 id="missh">Questions to look at again</h3>
+  <ul class="miss" id="missl"></ul>
+</section>
+
+</div>
+</main>
+<noscript><p style="padding:20px">This game needs JavaScript. The lesson page works without it.</p></noscript>
+
+<script id="bank">
+/* Question bank. Every number is from the checked facts sheet. tools/check runs the last element of each row:
+   pairs [number as printed, expression] recomputed from the model (−2.8, 0.7) and the data file; 'ne' means "must differ". */
+const LB_BANK = {
+/* [topic, question, right answer, wrong answers, reason, checks] */
+Q: [
+[0,'You want to predict a house\'s sale price in dollars. What kind of problem is it?','Regression: the response is a number',['Classification: it is a category','Binary classification','Neither: a price cannot be predicted'],'A price is a number, so this is regression.'],
+[0,'An email is spam or not spam. What kind of response is that?','Binary: two categories',['Multiclass: three or more categories','Ordinal: categories with an order','A number, so it is regression'],'Spam or not spam is two categories. That is a binary response.'],
+[0,'Blood type is A, B, AB or O. What kind of response is that?','Multiclass: categories with no order',['Binary: two categories','Ordinal: categories with an order','A number, so it is regression'],'Four categories with no natural order make a multiclass response.'],
+[0,'A survey answer is low, medium or high. What kind of response is that?','Ordinal: categories with an order',['Binary: two categories','Multiclass: categories with no order','A number, so it is regression'],'Low, medium and high are categories with a natural order. That is ordinal.'],
+[0,'Regression predicts a number. What does classification predict?','A category',['A straight line','An average','A number with units'],'Regression gives a number. Classification gives a category.'],
+[0,'In our example, how is the response "passed" recorded?','1 for passed, 0 for did not pass',['As the exam score out of 100','As the hours studied','As a letter grade from A to F'],'The response is binary: 1 if the student passed and 0 if the student did not pass.'],
+[0,'How many students are in today\'s data set?','200',['119','81','24'],'There are 200 students. 119 passed and 81 did not pass.',[['200','N'],['119','NP'],['81','N-NP'],['24','dn(3)']]],
+[0,'How many of the 200 students passed the exam?','119',['81','105','153'],'119 of the 200 passed. That is a proportion of 0.595.',[['119','NP'],['0.595','NP/N'],['200','N']]],
+
+[1,'You roll a fair die. What is the probability of a six?','1/6, about 0.17',['1/5 = 0.2','5/6, about 0.83','1/2 = 0.5'],'One face out of six: 1/6 = 0.17. The odds are a different number, 1/5 = 0.2.',[['0.17','1/6'],['0.2','1/5'],['0.83','5/6']]],
+[1,'You roll a fair die. What are the odds of a six?','1 to 5, which is 0.2',['1 to 6, about 0.17','5 to 1, which is 5','6 to 1, which is 6'],'Odds compare one way to get a six with five ways not to: 1/5 = 0.2.',[['0.2','1/5']]],
+[1,'How are the odds defined from a probability π?','π / (1 − π)',['π / (1 + π)','(1 − π) / π','1 − π'],'Odds compare the chance it happens with the chance it does not: π / (1 − π).'],
+[1,'At 3 hours, 8 of 24 students passed. What are the odds of passing?','8/16 = 0.5',['8/24 = 0.33','16/8 = 2','24/8 = 3'],'8 passed and 16 did not, so the odds are 8/16 = 0.5, or 1 to 2.',[['8','dp(3)'],['24','dn(3)'],['16','dn(3)-dp(3)'],['0.5','dp(3)/(dn(3)-dp(3))'],['0.33','dp(3)/dn(3)']]],
+[1,'At 3 hours, 8 of 24 students passed. What is the probability of passing?','8/24 = 0.33',['8/16 = 0.5','16/24 = 0.67','8/32 = 0.25'],'Probability divides by all 24 students: 8/24 = 0.33.',[['0.33','dp(3)/dn(3)'],['24','dn(3)'],['8','dp(3)'],['0.67','16/24'],['0.25','8/32']]],
+[1,'At 5 hours, 19 of 28 students passed. What are the odds of passing?','19/9 = 2.1',['19/28 = 0.68','9/19 = 0.47','28/9 = 3.1'],'19 passed and 9 did not, so the odds are 19/9 = 2.1.',[['19','dp(5)'],['28','dn(5)'],['9','dn(5)-dp(5)'],['2.1','dp(5)/(dn(5)-dp(5))'],['0.68','19/28'],['0.47','9/19'],['3.1','28/9']]],
+[1,'75 of 100 pass. What are the odds of passing?','3',['0.75','4','0.33'],'75 pass and 25 do not: 75/25 = 3.',[['3','75/25']]],
+[1,'90 of 100 pass. What are the odds of passing?','9',['0.9','10','0.11'],'90 pass and 10 do not: 90/10 = 9.',[['9','90/10']]],
+[1,'99 of 100 pass. What are the odds of passing?','99',['0.99','0.01','9.9'],'99 pass and 1 does not: 99/1 = 99. Odds have no upper limit.',[['99','99/1'],['0.01','1/99']]],
+[1,'The probability is 0.5. What are the odds?','1',['0.5','2','0'],'0.5 / 0.5 = 1. Odds of 1 mean an even chance.',[['1','0.5/0.5']]],
+[1,'The chance of rain is 0.2. What are the odds of rain?','0.25',['0.2','4','0.8'],'0.2 / 0.8 = 0.25. The 4 is the odds against rain.',[['0.25','0.2/0.8'],['4','0.8/0.2']]],
+[1,'The odds are 4 to 1. What is the probability?','4/5 = 0.8',['1/4 = 0.25','1/5 = 0.2','4/1 = 4'],'Probability = odds / (1 + odds) = 4/5 = 0.8.',[['0.8','4/(1+4)']]],
+[1,'How do you turn odds into a probability?','odds / (1 + odds)',['odds / (1 − odds)','1 / odds','odds − 1'],'Probability = odds / (1 + odds). Odds of 3 give 3/4 = 0.75.',[['0.75','3/(1+3)']]],
+[1,'The odds are 3. What is the probability?','0.75',['0.3','0.33','3'],'3 / (1 + 3) = 0.75.',[['0.75','3/(1+3)']]],
+[1,'What values can odds take?','0 and up, with no upper limit',['Only from 0 to 1','Only from −1 to 1','Any number, negative too'],'Odds start at 0 and have no upper limit. 99 of 100 gives odds of 99.'],
+[1,'The probability is 0.6. What are the odds?','1.5',['0.6','0.4','0.67'],'0.6 / 0.4 = 1.5.',[['1.5','0.6/0.4'],['0.67','0.4/0.6']]],
+[1,'The odds are 1. What is the probability?','0.5',['1','0','0.1'],'1 / (1 + 1) = 0.5. Odds of 1 are an even chance.',[['0.5','1/(1+1)']]],
+[1,'Overall, 119 passed and 81 did not pass. What are the odds of passing?','119/81 = 1.47',['119/200 = 0.595','81/119 = 0.68','200/119 = 1.68'],'Odds divide those who passed by those who did not: 119/81 = 1.47.',[['1.47','NP/(N-NP)'],['0.595','NP/N'],['0.68','(N-NP)/NP'],['1.68','N/NP']]],
+
+[2,'The odds are 2.11 at 5 hours and 0.5 at 3 hours. What is the odds ratio?','2.11 / 0.5 = 4.2',['2.11 − 0.5 = 1.61','0.5 / 2.11 = 0.24','2.11 + 0.5 = 2.61'],'An odds ratio divides one odds by the other: 2.11 / 0.5 = 4.2.',[['2.11','dp(5)/(dn(5)-dp(5))'],['0.5','dp(3)/(dn(3)-dp(3))'],['4.2','(dp(5)/(dn(5)-dp(5)))/(dp(3)/(dn(3)-dp(3)))'],['0.24','0.5/2.11'],['2.61','2.11+0.5'],['1.61','2.11-0.5']]],
+[2,'Pass rates are 0.68 at 5 hours and 0.33 at 3 hours. So 5-hour students are...','about 2 times as likely to pass',['about 4.2 times as likely to pass','0.35 times as likely to pass','about 2 times the odds of passing'],'0.68 / 0.33 is about 2 on the probability scale. On the odds scale the ratio is 4.2.',[['0.68','dp(5)/dn(5)'],['0.33','dp(3)/dn(3)'],['2','(dp(5)/dn(5))/(dp(3)/dn(3))'],['4.2','(dp(5)/(dn(5)-dp(5)))/(dp(3)/(dn(3)-dp(3)))']]],
+[2,'"2 times as likely" and "4.2 times the odds", for the same students. Are both true?','Yes: they use two different scales',['No: one of them must be wrong','Yes: they mean the same thing','No: both are wrong'],'2 compares probabilities and 4.2 compares odds. Both are true.'],
+[2,'What does an odds ratio compare?','The odds in one group with another',['Two probabilities, by subtracting','A probability with its own odds','The slope with the intercept'],'An odds ratio is one odds divided by another.'],
+
+[3,'What does the straight line predict at 10 hours?','1.16, which is impossible',['0.99','0.50','Exactly 1.00'],'0.041 + 0.112 × 10 = 1.16. A probability cannot be above 1.',[['0.041','lsfit.a'],['0.112','lsfit.b'],['1.16','ls(10)'],['0.99','P(10)']]],
+[3,'Why is a straight line the wrong model for a 1 or 0 response?','It leaves the range 0 to 1',['It is too hard to compute','Its slope is always 0','It cannot use hours as x'],'A probability must stay between 0 and 1. The line gives 1.16 at 10 hours.',[['1.16','ls(10)']]],
+[3,'For 1 and 0 values, what is the average at each x?','The proportion with y = 1',['Always 0 or 1','The odds','The log-odds'],'The average of 1s and 0s is the proportion of 1s. It estimates P(y = 1 | x).'],
+[3,'Plot the pass proportions against hours. What shape do they make?','An S shape',['A straight line','A U shape','A flat line'],'The averages rise slowly, then quickly, then level off near 1. That is an S.'],
+[3,'What does the least-squares line give at 4 hours?','About 0.49',['About 1.16','About 0.04','About 4.9'],'0.041 + 0.112 × 4 = 0.49. The line is fine in the middle and fails at the ends.',[['0.49','ls(4)'],['0.04','ls(0)'],['1.16','ls(10)']]],
+[3,'What does P(y = 1 | x) mean?','The probability of y = 1, given x',['The probability of x, given y = 1','y times 1, divided by x','The odds of x'],'The bar is read "given". It is the chance of y = 1 for a known x.'],
+
+[4,'What is σ(0)?','0.5',['0','1','e'],'σ(0) = 1 / (1 + e<sup>0</sup>) = 1/2.',[['0.5','sig(0)']]],
+[4,'Which one is the logistic function σ(z)?','1 / (1 + e<sup>−z</sup>)',['1 / (1 − e<sup>−z</sup>)','e<sup>−z</sup> / (1 + z)','z / (1 + z)'],'σ(z) = 1 / (1 + e<sup>−z</sup>). Any number goes in. A number between 0 and 1 comes out.'],
+[4,'What is σ(2), to two decimals?','0.88',['0.12','2','0.50'],'σ(2) = 1 / (1 + e<sup>−2</sup>) = 0.88.',[['0.88','sig(2)'],['0.12','sig(-2)']]],
+[4,'σ(z) takes any number z. What comes out?','A number between 0 and 1',['A number between −1 and 1','Any positive number','Exactly 0 or exactly 1'],'The logistic function squeezes any number into the range 0 to 1.'],
+[4,'As z gets very large, what does σ(z) get close to?','1',['0','0.5','Infinity'],'e<sup>−z</sup> shrinks to 0, so σ(z) gets close to 1 / (1 + 0) = 1.',[['1','sig(40)']]],
+[4,'As z gets very negative, what does σ(z) get close to?','0',['−1','0.5','Minus infinity'],'e<sup>−z</sup> grows very large, so σ(z) gets close to 0. It never goes below 0.',[['0','sig(-40)']]],
+[4,'σ(2) = 0.88. What is σ(−2)?','0.12',['−0.88','0.88','−0.12'],'The curve is symmetric about 0.5: σ(−2) = 1 − 0.88 = 0.12.',[['0.12','sig(-2)'],['0.88','sig(2)']]],
+
+[5,'log-odds = −2.8 + 0.7 × hours. What is the linear part at 3 hours?','−0.7',['0.7','−2.1','4.9'],'−2.8 + 0.7 × 3 = −2.8 + 2.1 = −0.7.',[['−0.7','L(3)'],['−2.1','L(1)'],['2.1','0.7*3'],['4.9','2.8+2.1']]],
+[5,'At 3 hours the log-odds are −0.7. What is the probability of passing?','σ(−0.7) = 0.33',['−0.7','σ(0.7) = 0.67','0.50'],'Step two puts the linear part into the S-curve: σ(−0.7) = 0.33.',[['−0.7','L(3)'],['0.33','sig(-0.7)'],['0.67','sig(0.7)'],['0.33','P(3)']]],
+[5,'What is the model\'s probability of passing at 4 hours?','0.50',['0.80','0.33','2.8'],'−2.8 + 0.7 × 4 = 0, and σ(0) = 0.5.',[['0.50','P(4)'],['0.80','P(6)'],['0.33','P(3)'],['0','L(4)']]],
+[5,'What is the model\'s probability of passing at 6 hours?','0.80',['1.40','0.50','0.94'],'−2.8 + 0.7 × 6 = 1.4, and σ(1.4) = 0.80.',[['0.80','P(6)'],['1.4','L(6)'],['0.94','P(8)'],['0.50','P(4)']]],
+[5,'At 5 hours the log-odds are 0.7. What is the model\'s probability of passing?','0.67',['0.33','2.01','0.50'],'σ(0.7) = 0.67. The 2.01 is the odds, not the probability.',[['0.67','P(5)'],['2.01','O(5)'],['0.7','L(5)'],['0.33','P(3)']]],
+[5,'A probability takes two steps. What is step one?','Compute the linear part β₀ + β₁x',['Apply the S-curve σ first','Round to 0 or 1','Divide the odds by 2'],'First the linear part, β₀ + β₁x. Then the S-curve turns it into a probability.'],
+[5,'A probability takes two steps. What is step two?','Put the linear part into σ',['Multiply the linear part by e','Add an error term','Take the logarithm'],'Step two is the S-curve: π = σ(β₀ + β₁x).'],
+[5,'In logistic regression, what is y given x?','Bernoulli(π), with no error term',['Normal, with mean π','π plus a normal error','Always equal to π'],'y is 1 with probability π and 0 otherwise. No error term is added.'],
+[5,'At 8 hours the log-odds are 2.8. What is the model\'s probability of passing?','0.94',['2.8','0.06','0.80'],'σ(2.8) = 0.94.',[['0.94','P(8)'],['2.8','L(8)'],['0.06','sig(-2.8)'],['0.80','P(6)']]],
+[5,'What are the model\'s log-odds at 10 hours?','4.2',['7.0','−4.2','0.99'],'−2.8 + 0.7 × 10 = −2.8 + 7 = 4.2.',[['4.2','L(10)'],['0.99','P(10)'],['7.0','0.7*10']]],
+[5,'What is the model\'s probability of passing at 10 hours?','About 0.99',['1.16','Exactly 1.00','4.2'],'σ(4.2) = 0.99. The curve gets close to 1 and never passes it.',[['0.99','P(10)'],['4.2','L(10)'],['1.16','ls(10)']]],
+
+[6,'What is another name for the log-odds?','The logit',['The odds ratio','The likelihood','The threshold'],'The log-odds, log(π / (1 − π)), is also called the logit.'],
+[6,'Solve the model for its linear part. What do you get?','log(π / (1 − π)) = β₀ + β₁x',['π = β₀ + β₁x','log(π) = β₀ + β₁x','π / (1 − π) = β₀ + β₁x'],'The log of the odds equals the linear part. That is the log-odds.'],
+[6,'The probability is 0.5. What are the log-odds?','0',['0.5','1','−1'],'The odds are 1, and log(1) = 0.',[['0','log(0.5/0.5)']]],
+[6,'On which scale is the model a straight line?','The log-odds scale',['The probability scale','The odds scale','None of the three scales'],'log-odds = β₀ + β₁x is a line. On the probability scale the same model is an S-curve.'],
+[6,'At 4 hours the log-odds are 0. What are the odds?','e<sup>0</sup> = 1',['0','e, about 2.7','4'],'Odds = e<sup>log-odds</sup>, and e<sup>0</sup> = 1. An even chance.',[['1','O(4)'],['2.7','exp(1)'],['0','L(4)']]],
+[6,'The log-odds are negative. What does that say about the probability?','It is below 0.5',['It is negative','It is above 0.5','It is exactly 0'],'Log-odds of 0 mean a probability of 0.5. Below 0 means below 0.5.',[['0.5','sig(0)']]],
+[6,'What values can log-odds take?','Any number, negative or positive',['Only from 0 to 1','Only 0 and up','Only from −1 to 1'],'Log-odds run from minus infinity to plus infinity. That is why a line fits there.'],
+[6,'The model\'s odds at 3 hours are 0.50. What are the log-odds?','−0.7',['0.5','0.7','−0.5'],'log(0.50) = −0.7, the same as −2.8 + 0.7 × 3.',[['0.50','O(3)'],['−0.7','log(0.5)'],['−0.7','L(3)']]],
+
+[7,'β₁ = 0.7. One more hour adds 0.7 to what?','The log-odds',['The probability','The odds','The number who pass'],'The slope lives on the log-odds scale. It adds 0.7 there for each extra hour.'],
+[7,'One more hour of study multiplies the odds of passing by what?','e<sup>0.7</sup>, about 2',['0.7','e<sup>−2.8</sup>, about 0.06','2.8'],'Adding 0.7 to the log-odds multiplies the odds by e<sup>0.7</sup> = 2.0.',[['2.0','exp(0.7)'],['0.06','exp(-2.8)'],['2','exp(0.7)']]],
+[7,'Two more hours of study multiply the odds of passing by what?','e<sup>1.4</sup>, about 4.1',['1.4','e<sup>0.7</sup>, about 2','0.49'],'Two hours add 1.4 to the log-odds, so the odds are multiplied by e<sup>1.4</sup> = 4.1.',[['4.1','exp(1.4)'],['1.4','2*0.7'],['0.49','0.7*0.7']]],
+[7,'Which sentence about the slope is right?','Each extra hour doubles the odds',['Each extra hour doubles the probability','Each extra hour adds 0.7 to the odds','Each extra hour adds 0.7 to the chance'],'e<sup>0.7</sup> = 2.0 multiplies the odds. It does not double the probability.',[['2.0','exp(0.7)']]],
+[7,'At 6 hours the probability is 0.80. Can one more hour double it?','No. 1.6 is not a probability',['Yes, it becomes 1.6','Yes, because the odds double','No, it stays at 0.80'],'The odds double, from 4.06 to 8.17. The probability goes from 0.80 to 0.89.',[['0.80','P(6)'],['4.06','O(6)'],['8.17','O(7)'],['0.89','P(7)'],['1.6','2*0.8']]],
+[7,'From 3 to 4 hours, how much does the model\'s probability rise?','0.17',['0.70','2.0','0.03'],'0.50 − 0.33 = 0.17. This is the steep middle of the S-curve.',[['0.17','P(4)-P(3)'],['0.50','P(4)'],['0.33','P(3)'],['0.03','P(9)-P(8)']]],
+[7,'From 8 to 9 hours, how much does the model\'s probability rise?','0.03',['0.17','0.70','0.50'],'0.97 − 0.94 = 0.03. Near the top the curve is flat.',[['0.03','P(9)-P(8)'],['0.97','P(9)'],['0.94','P(8)'],['0.17','P(4)-P(3)']]],
+[7,'From 1 to 2 hours, how much does the model\'s probability rise?','0.09',['0.17','0.70','0.50'],'0.20 − 0.11 = 0.09. The odds still double, from 0.12 to 0.25.',[['0.09','P(2)-P(1)'],['0.20','P(2)'],['0.11','P(1)'],['0.12','O(1)'],['0.25','O(2)']]],
+[7,'The model\'s odds at 3 hours are 0.50. What are the odds at 4 hours?','1.0',['1.2','0.25','0.50'],'One more hour doubles the odds: 0.50 × 2.0 = 1.0.',[['0.50','O(3)'],['1.0','O(4)'],['2.0','exp(0.7)'],['0.25','O(2)']]],
+[7,'The model\'s odds at 4 hours are 1. What are the odds at 6 hours?','About 4.1',['About 2','1.4','About 8.2'],'Two more hours multiply the odds by e<sup>1.4</sup> = 4.1.',[['4.1','O(6)'],['8.2','O(7)'],['1','O(4)'],['2','O(5)']]],
+[7,'How much does one more hour change the probability?','It depends on where you start',['Always by 0.7','Always by 0.17','It always doubles it'],'The odds always double. The change in probability is large in the middle and small at the ends.'],
+[7,'Where does the model\'s probability rise fastest?','Near 4 hours, where it is 0.5',['Near 0 hours','Near 10 hours','At the same rate everywhere'],'The S-curve is steepest where the probability is 0.5. For us that is 4 hours.',[['0.5','P(4)'],['4','2.8/0.7']]],
+[7,'What is e<sup>0.7</sup>, to one decimal?','2.0',['0.7','1.7','0.5'],'e<sup>0.7</sup> = 2.0. The 0.5 is e<sup>−0.7</sup>.',[['2.0','exp(0.7)'],['0.5','exp(-0.7)']]],
+
+[8,'β₀ = −2.8 is the log-odds of passing at what point?','At 0 hours of study',['At 4 hours of study','At 1 hour of study','At the average hours of study'],'Set hours to 0 and only β₀ is left. It is the log-odds at 0 hours.',[['−2.8','L(0)']]],
+[8,'At 0 hours, what are the model\'s odds of passing?','e<sup>−2.8</sup>, about 0.06',['−2.8','e<sup>2.8</sup>, about 16.4','0'],'Odds = e<sup>−2.8</sup> = 0.06. Odds are never negative.',[['0.06','O(0)'],['16.4','exp(2.8)']]],
+[8,'Odds of 0.06 are about the same as which of these?','1 to 16',['6 to 1','16 to 1','1 to 6'],'1/16 = 0.06. About one pass for every 16 who do not pass.',[['0.06','1/16'],['0.06','exp(-2.8)'],['16','1/exp(-2.8)']]],
+[8,'In the data, how many of the 8 students with 0 hours passed?','0 of 8',['1 of 8','4 of 8','8 of 8'],'None of the 8 passed. The model agrees: it gives a probability of about 0.06.',[['8','dn(0)'],['0','dp(0)'],['0.06','P(0)']]],
+[8,'At how many hours does the model give a probability of 0.5?','4 hours',['2.8 hours','0.7 hours','5 hours'],'The log-odds are 0 when hours = 2.8 / 0.7 = 4.',[['4','2.8/0.7'],['0.5','P(4)']]],
+
+[9,'A slope is negative. As x goes up, what happens to the odds?','They go down',['They go up','They become negative','They stay the same'],'A negative slope gives a multiplier below 1, so the odds go down.'],
+[9,'Gaming model: slope −0.4. One more hour of gaming multiplies the odds by what?','0.67',['−0.4','1.49','−0.67'],'e<sup>−0.4</sup> = 0.67. The 1.49 is e<sup>0.4</sup>, the wrong sign.',[['0.67','exp(-0.4)'],['1.49','exp(0.4)'],['−0.4','gfit.b1']]],
+[9,'The odds are multiplied by 0.67. By about how much do they drop?','33%',['67%','40%','0.67%'],'1 − 0.67 = 0.33. The odds drop by about a third for each extra hour.',[['0.33','1-exp(-0.4)'],['33','100*(1-exp(-0.4))']]],
+[9,'Gaming slope −0.4. One more hour of gaming changes the log-odds by what?','−0.4',['0.67','+0.4','−0.67'],'The slope is the change in the log-odds: −0.4 for each extra hour.',[['−0.4','gfit.b1'],['0.67','exp(-0.4)']]],
+[9,'The odds multiplier is below 1. What is the sign of the slope?','Negative',['Positive','Zero','It cannot be known'],'e<sup>β₁</sup> is below 1 only when β₁ is negative.'],
+[9,'If β₁ = 0, what is the odds multiplier e<sup>0</sup>?','1: the odds do not change',['0: the odds vanish','e, about 2.7','−1'],'e<sup>0</sup> = 1. Multiplying by 1 changes nothing, so x would not matter.',[['1','exp(0)'],['2.7','exp(1)']]],
+
+[10,'With a threshold of 0.5, when does the rule predict "pass"?','For 4 hours or more',['For 6 hours or more','For 0.5 hours or more','For 2.8 hours or more'],'The model\'s probability reaches 0.5 at 4 hours.',[['0.5','P(4)'],['4','cm(0.5).minh'],['6','cm(0.8).minh']]],
+[10,'With a threshold of 0.8, when does the rule predict "pass"?','For 6 hours or more',['For 4 hours or more','For 8 hours or more','For 0.8 hours or more'],'The model\'s probability reaches 0.80 at 6 hours.',[['0.80','P(6)'],['6','cm(0.8).minh'],['4','cm(0.5).minh']]],
+[10,'At threshold 0.5, how many of the 200 students does the rule get right?','153',['105','119','47'],'105 + 48 = 153 are right. The other 47 are the two kinds of mistake.',[['153','cm(0.5).tp+cm(0.5).tn'],['105','cm(0.5).tp'],['48','cm(0.5).tn'],['47','cm(0.5).fp+cm(0.5).fn'],['119','NP']]],
+[10,'At threshold 0.5, how many did not pass but were predicted to pass?','33',['14','48','105'],'33 students did not pass, but the rule said "pass".',[['33','cm(0.5).fp'],['14','cm(0.5).fn'],['48','cm(0.5).tn'],['105','cm(0.5).tp']]],
+[10,'At threshold 0.5, how many passed but were predicted not to pass?','14',['33','48','105'],'14 students passed, but the rule said "not pass".',[['14','cm(0.5).fn'],['33','cm(0.5).fp']]],
+[10,'Raise the threshold from 0.5 to 0.8. False passes go from 33 to what?','9',['46','33','72'],'A higher bar means fewer students are predicted to pass: 33 drops to 9.',[['33','cm(0.5).fp'],['9','cm(0.8).fp'],['46','cm(0.8).fn'],['72','cm(0.8).tn']]],
+[10,'Raise the threshold from 0.5 to 0.8. Missed passes go from 14 to what?','46',['9','14','73'],'More students who passed are now missed: 14 rises to 46.',[['14','cm(0.5).fn'],['46','cm(0.8).fn'],['73','cm(0.8).tp'],['9','cm(0.8).fp']]],
+[10,'You raise the threshold. How often does the rule now say "pass"?','Less often',['More often','Just as often','For every student'],'A higher threshold is harder to reach, so fewer students are predicted to pass.'],
+[10,'What does changing the threshold change?','The decisions, not the probabilities',['The fitted β₀ and β₁','The data','The probabilities, not the decisions'],'The model and its probabilities stay the same. Only the cut-off for the decision moves.'],
+[10,'At threshold 0.5, what share of the 200 students does the rule get right?','76.5%',['59.5%','52.5%','23.5%'],'153 of 200 is 76.5%.',[['76.5','100*(cm(0.5).tp+cm(0.5).tn)/N'],['59.5','100*NP/N'],['52.5','100*cm(0.5).tp/N'],['23.5','100*(cm(0.5).fp+cm(0.5).fn)/N'],['153','cm(0.5).tp+cm(0.5).tn']]],
+[10,'At threshold 0.8, how many of the 200 students does the rule get right?','145',['153','73','55'],'73 + 72 = 145 are right, a few less than the 153 at threshold 0.5.',[['145','cm(0.8).tp+cm(0.8).tn'],['73','cm(0.8).tp'],['72','cm(0.8).tn'],['55','cm(0.8).fp+cm(0.8).fn'],['153','cm(0.5).tp+cm(0.5).tn']]],
+
+[11,'How is a logistic regression fitted?','By maximum likelihood',['By least squares','By drawing a line by eye','By averaging the 1s and 0s'],'The computer searches for the curve that makes the observed data most probable.'],
+[11,'Which curve does maximum likelihood pick?','The one that makes the data most probable',['The one with the smallest squared errors','The one that predicts only 0 or 1','The one with the largest slope'],'Maximum likelihood picks the curve under which the observed data are most probable.'],
+[11,'For our data, where does the search for the best curve stop?','At about −2.81 and 0.70',['At about 0.041 and 0.112','At 0 and 1','At about −0.4 and 0.67'],'The search stops at −2.81 and 0.70. We round them to −2.8 and 0.7.',[['−2.81','fit.b0'],['0.70','fit.b1'],['−2.8','fit.b0'],['0.7','fit.b1'],['0.041','lsfit.a'],['0.112','lsfit.b']]],
+[11,'In R, the fit is one line. What does it use?','glm with family = binomial',['lm, for a straight line','mean of passed','t.test'],'glm(passed ~ hours_studied, family = binomial, data = study) fits the model.']
+],
+/* [topic, statement, 1 if true and 0 if wrong, reason, checks] */
+S: [
+[0,'A house price is a number, so predicting it is regression.',1,'Regression predicts a number.'],
+[0,'Passed or did not pass is a binary response.',1,'Two categories make a binary response.'],
+[0,'Low, medium, high is an ordinal response: categories with an order.',1,'Ordered categories are ordinal.'],
+[0,'119 of the 200 students passed.',1,'119 passed and 81 did not pass.',[['119','NP'],['81','N-NP'],['200','N']]],
+[1,'Odds are π / (1 − π).',1,'Odds compare the chance it happens with the chance it does not.'],
+[1,'For a fair die, the odds of a six are 1 to 5, which is 0.2.',1,'One way to get a six against five ways not to: 1/5 = 0.2.',[['0.2','1/5']]],
+[1,'At 3 hours, 8 of 24 passed, so the odds of passing are 8/16 = 0.5.',1,'8 passed and 16 did not: 8/16 = 0.5.',[['0.5','dp(3)/(dn(3)-dp(3))'],['24','dn(3)'],['8','dp(3)'],['16','dn(3)-dp(3)']]],
+[1,'A probability of 0.75 is the same chance as odds of 3.',1,'0.75 / 0.25 = 3.',[['3','0.75/0.25']]],
+[1,'Probability and odds are two scales for one chance.',1,'They describe the same chance with different numbers.'],
+[1,'Odds of 4 to 1 mean a probability of 0.8.',1,'4 / (1 + 4) = 0.8.',[['0.8','4/(1+4)']]],
+[1,'A chance of rain of 0.2 means odds of 0.25.',1,'0.2 / 0.8 = 0.25.',[['0.25','0.2/0.8']]],
+[1,'Odds have no upper limit: 99 of 100 gives odds of 99.',1,'99 / 1 = 99.',[['99','99/1']]],
+[1,'A probability of 0.5 means odds of 1 and log-odds of 0.',1,'0.5 / 0.5 = 1, and log(1) = 0.',[['1','0.5/0.5'],['0','log(1)']]],
+[2,'5-hour students are about 2 times as likely to pass as 3-hour students.',1,'0.68 / 0.33 is about 2, on the probability scale.',[['0.68','dp(5)/dn(5)'],['0.33','dp(3)/dn(3)'],['2','(dp(5)/dn(5))/(dp(3)/dn(3))']]],
+[2,'The odds of passing at 5 hours are about 4.2 times the odds at 3 hours.',1,'2.11 / 0.5 = 4.2, on the odds scale.',[['4.2','(dp(5)/(dn(5)-dp(5)))/(dp(3)/(dn(3)-dp(3)))'],['2.11','dp(5)/(dn(5)-dp(5))'],['0.5','dp(3)/(dn(3)-dp(3))']]],
+[3,'The straight line predicts 1.16 at 10 hours, which is impossible.',1,'0.041 + 0.112 × 10 = 1.16, above 1.',[['1.16','ls(10)'],['0.041','lsfit.a'],['0.112','lsfit.b']]],
+[3,'The average of 1 and 0 values is the proportion of 1s.',1,'Each average estimates P(y = 1 | x).'],
+[3,'Plotted against hours, the pass proportions follow an S shape.',1,'They rise slowly, then quickly, then level off.'],
+[4,'σ(0) = 0.5.',1,'1 / (1 + e<sup>0</sup>) = 1/2.',[['0.5','sig(0)']]],
+[4,'σ(z) is always between 0 and 1.',1,'That is why it can give a probability.'],
+[4,'σ(2) is about 0.88.',1,'1 / (1 + e<sup>−2</sup>) = 0.88.',[['0.88','sig(2)']]],
+[5,'Logistic regression puts a linear part inside the logistic function.',1,'π = σ(β₀ + β₁x).'],
+[5,'The model has no added error term: y given x is Bernoulli(π).',1,'y is 1 with probability π and 0 otherwise.'],
+[5,'At 3 hours the model gives log-odds of −0.7 and a probability of 0.33.',1,'−2.8 + 0.7 × 3 = −0.7, and σ(−0.7) = 0.33.',[['−0.7','L(3)'],['0.33','P(3)']]],
+[5,'At 4 hours the model\'s probability of passing is 0.5.',1,'−2.8 + 0.7 × 4 = 0, and σ(0) = 0.5.',[['0.5','P(4)'],['0','L(4)']]],
+[6,'On the log-odds scale the model is a straight line.',1,'log-odds = β₀ + β₁x.'],
+[6,'The logit is another name for the log-odds.',1,'logit(π) = log(π / (1 − π)).'],
+[7,'Each extra hour of study adds 0.7 to the log-odds of passing.',1,'That is what β₁ = 0.7 means.'],
+[7,'Each extra hour of study doubles the odds of passing.',1,'e<sup>0.7</sup> = 2.0 multiplies the odds.',[['2.0','exp(0.7)']]],
+[7,'Two extra hours multiply the odds by e<sup>1.4</sup>, about 4.1.',1,'Two hours add 1.4 to the log-odds, and e<sup>1.4</sup> = 4.1.',[['4.1','exp(1.4)'],['1.4','2*0.7']]],
+[7,'From 3 to 4 hours the model\'s probability rises by 0.17.',1,'0.50 − 0.33 = 0.17.',[['0.17','P(4)-P(3)'],['0.50','P(4)'],['0.33','P(3)']]],
+[7,'From 8 to 9 hours the model\'s probability rises by only 0.03.',1,'0.97 − 0.94 = 0.03. The curve is flat near the top.',[['0.03','P(9)-P(8)'],['0.97','P(9)'],['0.94','P(8)']]],
+[7,'The effect of one more hour on the probability depends on where you start.',1,'It is large near 0.5 and small near 0 or 1.'],
+[8,'β₀ = −2.8 is the log-odds of passing for a student with 0 hours.',1,'Set hours to 0 and only β₀ is left.',[['−2.8','L(0)']]],
+[8,'At 0 hours the model\'s odds are about 0.06, or about 1 to 16.',1,'e<sup>−2.8</sup> = 0.06.',[['0.06','O(0)'],['16','1/O(0)']]],
+[8,'None of the 8 students who studied 0 hours passed.',1,'0 of 8 passed in the data.',[['8','dn(0)'],['0','dp(0)']]],
+[9,'Each extra hour of gaming multiplies the odds of passing by 0.67.',1,'e<sup>−0.4</sup> = 0.67.',[['0.67','exp(-0.4)'],['−0.4','gfit.b1']]],
+[9,'A negative slope means the odds go down as x goes up.',1,'The multiplier e<sup>β₁</sup> is below 1.'],
+[9,'A multiplier of 0.67 is a drop of about 33% in the odds.',1,'1 − 0.67 = 0.33.',[['33','100*(1-exp(-0.4))']]],
+[10,'At threshold 0.5 the rule is: predict "pass" for 4 hours or more.',1,'The probability reaches 0.5 at 4 hours.',[['4','cm(0.5).minh'],['0.5','P(4)']]],
+[10,'At threshold 0.5 the rule is right for 153 of the 200 students.',1,'105 + 48 = 153.',[['153','cm(0.5).tp+cm(0.5).tn'],['105','cm(0.5).tp'],['48','cm(0.5).tn']]],
+[10,'Raising the threshold to 0.8 cuts false passes from 33 to 9.',1,'Fewer students are predicted to pass.',[['33','cm(0.5).fp'],['9','cm(0.8).fp']]],
+[10,'Raising the threshold to 0.8 raises missed passes from 14 to 46.',1,'More students who passed fall below the bar.',[['14','cm(0.5).fn'],['46','cm(0.8).fn']]],
+[11,'Maximum likelihood picks the curve that makes the observed data most probable.',1,'That is the idea of maximum likelihood.'],
+[11,'The fitting search stops at about −2.81 and 0.70.',1,'We round them to −2.8 and 0.7.',[['−2.81','fit.b0'],['0.70','fit.b1']]],
+
+[0,'Predicting spam or not spam is a regression problem.',0,'Spam or not spam is a category, so it is classification.'],
+[0,'Blood type (A, B, AB, O) is an ordinal response.',0,'Blood types have no natural order. The response is multiclass.'],
+[0,'A binary response has three or more categories.',0,'Binary means exactly two categories.'],
+[0,'81 of the 200 students passed.',0,'119 passed. 81 is the number who did not pass.',[['81','NP','ne'],['119','NP'],['81','N-NP']]],
+[1,'Odds are π / (1 + π).',0,'Odds are π / (1 − π).'],
+[1,'For a fair die, the odds of a six are 1 to 6.',0,'The odds are 1 to 5. The probability is 1/6.'],
+[1,'At 3 hours, 8 of 24 passed, so the odds of passing are 8/24 = 0.33.',0,'8/24 is the probability. The odds are 8/16 = 0.5.',[['0.33','dp(3)/(dn(3)-dp(3))','ne'],['0.5','dp(3)/(dn(3)-dp(3))']]],
+[1,'A probability of 0.75 is the same chance as odds of 0.75.',0,'The odds are 0.75 / 0.25 = 3.',[['0.75','0.75/0.25','ne'],['3','0.75/0.25']]],
+[1,'Odds can never be larger than 1.',0,'Odds have no upper limit. 90 of 100 gives odds of 9.',[['9','90/10']]],
+[1,'Odds of 4 to 1 mean a probability of 0.25.',0,'4 / (1 + 4) = 0.8.',[['0.25','4/(1+4)','ne'],['0.8','4/(1+4)']]],
+[1,'A chance of rain of 0.2 means odds of 0.2.',0,'0.2 / 0.8 = 0.25.',[['0.2','0.2/0.8','ne'],['0.25','0.2/0.8']]],
+[1,'A probability of 0.9 means odds of 0.9.',0,'0.9 / 0.1 = 9.',[['0.9','0.9/0.1','ne'],['9','0.9/0.1']]],
+[1,'A probability of 0.5 means odds of 0.5.',0,'0.5 / 0.5 = 1. An even chance has odds of 1.',[['0.5','0.5/0.5','ne'],['1','0.5/0.5']]],
+[2,'5-hour students are 4.2 times as likely to pass as 3-hour students.',0,'4.2 is the odds ratio. They are about 2 times as likely.',[['4.2','(dp(5)/dn(5))/(dp(3)/dn(3))','ne'],['2','(dp(5)/dn(5))/(dp(3)/dn(3))']]],
+[2,'An odds ratio of 4.2 means the probability is 4.2 times as large.',0,'It means the odds are 4.2 times as large. The probabilities are 0.68 and 0.33.',[['0.68','dp(5)/dn(5)'],['0.33','dp(3)/dn(3)']]],
+[3,'A straight line always keeps its predictions between 0 and 1.',0,'The line gives 1.16 at 10 hours.',[['1.16','ls(10)']]],
+[3,'The straight line\'s 1.16 at 10 hours is a valid probability.',0,'A probability cannot be above 1.',[['1.16','ls(10)']]],
+[4,'σ(0) = 0.',0,'σ(0) = 0.5.',[['0.5','sig(0)']]],
+[4,'σ(z) can be larger than 1 when z is very large.',0,'σ(z) gets close to 1 and never passes it.'],
+[4,'σ(−2) is about −0.88.',0,'σ is never negative. σ(−2) = 0.12.',[['0.12','sig(-2)'],['−0.88','sig(-2)','ne']]],
+[5,'On the probability scale the model is a straight line.',0,'On the probability scale it is an S-curve. The line is on the log-odds scale.'],
+[5,'Logistic regression adds a normal error term to the probability.',0,'There is no error term. y given x is Bernoulli(π).'],
+[5,'At 3 hours the model\'s probability of passing is −0.7.',0,'−0.7 is the log-odds. The probability is σ(−0.7) = 0.33.',[['0.33','P(3)'],['−0.7','L(3)'],['−0.7','P(3)','ne']]],
+[5,'At 4 hours the model\'s probability of passing is 0.8.',0,'At 4 hours it is 0.5. It reaches 0.8 at 6 hours.',[['0.8','P(4)','ne'],['0.5','P(4)'],['0.8','P(6)']]],
+[6,'The logit is another name for the probability.',0,'The logit is the log-odds, log(π / (1 − π)).'],
+[6,'Log-odds must be between 0 and 1.',0,'Log-odds can be any number. At 0 hours they are −2.8.',[['−2.8','L(0)']]],
+[7,'Each extra hour of study doubles the probability of passing.',0,'It doubles the odds. At 6 hours, 0.80 cannot double to 1.6.',[['0.80','P(6)']]],
+[7,'Each extra hour of study adds 0.7 to the probability of passing.',0,'It adds 0.7 to the log-odds, not to the probability.'],
+[7,'Each extra hour of study adds 2 to the odds of passing.',0,'It multiplies the odds by 2. It does not add 2.',[['2','exp(0.7)']]],
+[7,'Two extra hours multiply the odds by 1.4.',0,'They add 1.4 to the log-odds. The odds are multiplied by e<sup>1.4</sup> = 4.1.',[['1.4','exp(1.4)','ne'],['4.1','exp(1.4)']]],
+[7,'One more hour adds the same amount to the probability from any starting point.',0,'From 3 to 4 hours it adds 0.17. From 8 to 9 hours it adds 0.03.',[['0.17','P(4)-P(3)'],['0.03','P(9)-P(8)']]],
+[7,'At 6 hours the probability is 0.80, so one more hour makes it 1.60.',0,'A probability cannot be 1.60. At 7 hours it is 0.89.',[['0.80','P(6)'],['0.89','P(7)'],['1.60','P(7)','ne']]],
+[7,'The slope promises that any student who studies one more hour will pass.',0,'The slope describes how the odds differ between students. It is not a promise.'],
+[8,'β₀ = −2.8 is the probability of passing at 0 hours.',0,'−2.8 is the log-odds at 0 hours. The probability is about 0.06.',[['0.06','P(0)'],['−2.8','L(0)']]],
+[8,'At 0 hours the model\'s odds of passing are −2.8.',0,'Odds are never negative. They are e<sup>−2.8</sup> = 0.06.',[['0.06','O(0)'],['−2.8','O(0)','ne']]],
+[8,'β₀ tells us how much the log-odds change for each extra hour.',0,'That is β₁. β₀ is the log-odds at 0 hours.'],
+[9,'Each extra hour of gaming multiplies the odds of passing by −0.4.',0,'−0.4 is added to the log-odds. The odds are multiplied by e<sup>−0.4</sup> = 0.67.',[['0.67','exp(-0.4)'],['−0.4','exp(-0.4)','ne']]],
+[9,'A slope of −0.4 means each extra hour of gaming raises the odds.',0,'A negative slope lowers the odds.'],
+[9,'e<sup>−0.4</sup> = 0.67, so the odds drop by 67% for each extra hour.',0,'The odds are multiplied by 0.67, a drop of about 33%.',[['0.67','exp(-0.4)'],['33','100*(1-exp(-0.4))'],['67','100*(1-exp(-0.4))','ne']]],
+[10,'At threshold 0.5 the rule is: predict "pass" for 6 hours or more.',0,'At 0.5 the rule is 4 hours or more. 6 hours goes with threshold 0.8.',[['6','cm(0.5).minh','ne'],['4','cm(0.5).minh'],['6','cm(0.8).minh']]],
+[10,'At threshold 0.5 the rule gets all 200 students right.',0,'It gets 153 of 200 right.',[['153','cm(0.5).tp+cm(0.5).tn'],['200','cm(0.5).tp+cm(0.5).tn','ne']]],
+[10,'Raising the threshold lowers both kinds of mistake.',0,'One kind goes down, 33 to 9. The other goes up, 14 to 46.',[['33','cm(0.5).fp'],['9','cm(0.8).fp'],['14','cm(0.5).fn'],['46','cm(0.8).fn']]],
+[10,'Raising the threshold changes the model\'s probabilities.',0,'The probabilities stay the same. Only the decisions change.'],
+[11,'Logistic regression is fitted by least squares.',0,'It is fitted by maximum likelihood.'],
+[11,'Maximum likelihood picks the curve with the smallest squared errors.',0,'It picks the curve that makes the observed data most probable.']
+]};
+if (typeof module !== 'undefined') module.exports = LB_BANK;
+</script>
+
+<script>
+(function () {
+  'use strict';
+  var B = LB_BANK, ROUND = 10, GROUND = 84;
+  var $ = function (id) { return document.getElementById(id); };
+  var RM = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : { matches: false };
+  var field = $('field'), qtext = $('qtext'), liveEl = $('live'), barrel = $('barrel');
+  var S = { screen: 'start', mode: 1, relaxed: false, sound: false, state: 'idle', paused: false,
+    qi: 0, lives: 3, score: 0, streak: 0, clean: 0, asked: 0, round: [], poolT: [], poolF: [], missed: [],
+    cur: null, targets: [], shots: [], aim: null, v: 10, speedMul: 1, rT: 0, rTot: 1, rGuard: 0 };
+  var FW = 0, FH = 0, groundY = 0, gunX = 0, gunY = 0;
+
+  function rnd(n) { return Math.floor(Math.random() * n); }
+  function shuffle(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = rnd(i + 1), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+  function key() { return 'logitblaster.best.' + S.mode + (S.relaxed ? 'r' : ''); }
+  function getBest(k) { try { return +(window.localStorage.getItem(k || key())) || 0; } catch (e) { return 0; } }
+  function setBest(v) { try { window.localStorage.setItem(key(), String(v)); } catch (e) { } }
+  function say(t) { liveEl.textContent = t; }
+
+  /* ---------- sound: short synth blips, off until the player turns it on ---------- */
+  var AC = null;
+  function blip(kind) {
+    if (!S.sound) return;
+    try {
+      AC = AC || new (window.AudioContext || window.webkitAudioContext)();
+      if (AC.state === 'suspended') AC.resume();
+      var P = { shot: [520, 900, .07, 'square', .035], ok: [660, 1040, .15, 'sine', .09], no: [230, 120, .2, 'sawtooth', .05], land: [320, 210, .12, 'triangle', .06], end: [440, 880, .32, 'sine', .08] }[kind];
+      var o = AC.createOscillator(), g = AC.createGain(), t = AC.currentTime;
+      o.type = P[3]; o.frequency.setValueAtTime(P[0], t); o.frequency.exponentialRampToValueAtTime(P[1], t + P[2]);
+      g.gain.setValueAtTime(P[4], t); g.gain.exponentialRampToValueAtTime(.0001, t + P[2] + .04);
+      o.connect(g); g.connect(AC.destination); o.start(t); o.stop(t + P[2] + .06);
+    } catch (e) { }
+  }
+  function setSound(on) {
+    S.sound = on;
+    $('sndTop').textContent = on ? 'Sound on' : 'Sound off'; $('sndTop').setAttribute('aria-pressed', on);
+    $('sndStart').textContent = on ? 'Sound: on' : 'Sound: off'; $('sndStart').setAttribute('aria-pressed', on);
+    if (on) blip('ok');
+  }
+
+  /* ---------- screens ---------- */
+  function show(name) {
+    S.screen = name;
+    ['start', 'play', 'end'].forEach(function (n) { $(n).hidden = n !== name; });
+    $('pauseBtn').hidden = name !== 'play';
+    $('backtop').hidden = name === 'play';
+    if (name === 'start') {
+      [1, 2].forEach(function (m) { var b = getBest('logitblaster.best.' + m + (S.relaxed ? 'r' : '')); $('best' + m).textContent = b ? 'Your best: ' + b : ''; });
+    }
+  }
+  function hud() {
+    var d = ''; for (var i = 0; i < 3; i++) d += i < S.lives ? '●' : '○';
+    $('lives').querySelector('b').textContent = d;
+    $('lives').setAttribute('aria-label', S.lives + (S.lives === 1 ? ' life' : ' lives'));
+    $('score').textContent = S.score; $('streak').textContent = S.streak; $('qn').textContent = S.qi + 1;
+    $('qcount').setAttribute('aria-label', 'Question ' + (S.qi + 1) + ' of ' + ROUND);
+  }
+  function measure() { FW = field.clientWidth; FH = field.clientHeight; groundY = FH - GROUND; gunX = FW / 2; gunY = FH - 46; }
+
+  /* ---------- round and questions ---------- */
+  function startRound() {
+    S.qi = 0; S.lives = 3; S.score = 0; S.streak = 0; S.clean = 0; S.asked = 0; S.missed = []; S.paused = false;
+    $('pauseov').hidden = true; $('reason').hidden = true; $('pauseBtn').textContent = 'Pause';
+    if (S.mode === 1) S.round = shuffle(B.Q.map(function (_, i) { return i; })).slice(0, ROUND).sort(function (a, b) { return a - b; });
+    else { S.poolT = shuffle(B.S.filter(function (s) { return s[2]; })); S.poolF = shuffle(B.S.filter(function (s) { return !s[2]; })); }
+    show('play'); startQuestion();
+  }
+  function draw(pool, k, truth) {
+    var out = [];
+    while (out.length < k) {
+      if (!pool.length) Array.prototype.push.apply(pool, shuffle(B.S.filter(function (s) { return !!s[2] === truth && out.indexOf(s) < 0; })));
+      out.push(pool.pop());
+    }
+    return out;
+  }
+  function clearField() {
+    S.targets.forEach(function (t) { if (t.el.parentNode) t.el.parentNode.removeChild(t.el); });
+    S.shots.forEach(function (s) { if (s.el.parentNode) s.el.parentNode.removeChild(s.el); });
+    S.targets = []; S.shots = []; S.aim = null;
+  }
+  function startQuestion() {
+    clearField(); measure();
+    var items;
+    if (S.mode === 1) {
+      var q = B.Q[S.round[S.qi]];
+      items = shuffle([{ h: q[2], hit: true }].concat(shuffle(q[3]).slice(0, 3).map(function (w) { return { h: w, hit: false }; })));
+      S.cur = { q: q[1], a: q[2], why: q[4], items: items, errors: 0, done: false };
+      qtext.innerHTML = q[1]; $('qhint').hidden = true;
+    } else {
+      var n = (FW >= 600 && FH >= 430) ? 5 : 4, nf = n === 5 ? 2 + rnd(2) : 1 + rnd(3);
+      var fs = draw(S.poolF, nf, false), ts = draw(S.poolT, n - nf, true);
+      items = shuffle(fs.concat(ts).map(function (s) { return { h: s[1], hit: !s[2], truth: !!s[2], why: s[3], bad: false }; }));
+      S.cur = { q: 'Which of these are wrong?', items: items, errors: 0, done: false };
+      qtext.textContent = S.cur.q; $('qhint').hidden = false;
+    }
+    measure();
+    items.forEach(function (it, i) {
+      var el = document.createElement('button');
+      el.type = 'button'; el.className = 'tg'; el.setAttribute('data-i', i);
+      el.innerHTML = '<span class="k" aria-hidden="true">' + (i + 1) + '</span><span class="tx">' + it.h + '</span>';
+      field.insertBefore(el, $('ground'));
+      var t = { el: el, i: i, item: it, hit: it.hit, x: 0, y: 0, w: 0, h: 0, gone: false, locked: false };
+      el.addEventListener('focus', function () { if (S.aim !== t && !t.gone) setAim(t, false); });
+      S.targets.push(t);
+    });
+    var bottom = layout(true), vis = 0;
+    S.targets.forEach(function (t) { if (t.y > -t.h / 2) vis++; });
+    var T0 = S.mode === 1 ? 8 + 3 * vis : 6 + 5 * vis;
+    S.v = Math.max(3, (groundY - bottom) / T0) * (1 + 0.05 * S.qi) * (S.relaxed ? 0.5 : 1);
+    S.state = 'play'; hud(); setAim(S.targets[0], false);
+    say(S.mode === 1 ? 'Question ' + (S.qi + 1) + '. Shoot the right answer.' : 'Question ' + (S.qi + 1) + '. Shoot every wrong statement.');
+  }
+  function place(t) { t.el.style.transform = 'translate3d(' + t.x + 'px,' + t.y.toFixed(1) + 'px,0)'; }
+  /* Targets sit in columns and all move at one speed, so two targets can never overlap. */
+  function layout(fresh, oldG) {
+    var live = S.targets.filter(function (t) { return !t.gone; }), n = live.length;
+    if (!n) return groundY;
+    var W = FW, H = groundY, frac = 0;
+    if (!fresh) live.forEach(function (t) { frac = Math.max(frac, (t.y + t.h) / (oldG || H)); });
+    var cols = S.mode === 1 ? (W >= 900 ? 4 : 2) : (W >= 980 ? n : W >= 600 ? 2 : 1);
+    cols = Math.min(cols, n);
+    var pad = 10, gap = 10, cw = Math.floor((W - 2 * pad - (cols - 1) * gap) / cols);
+    live.forEach(function (t, i) { t.col = i % cols; t.row = Math.floor(i / cols); t.w = cw; t.x = pad + t.col * (cw + gap); t.el.style.width = cw + 'px'; });
+    live.forEach(function (t) { t.h = t.el.offsetHeight; });
+    var rows = Math.ceil(n / cols), top = [], acc = 0;
+    for (var r = 0; r < rows; r++) { var m = 0; live.forEach(function (t) { if (t.row === r) m = Math.max(m, t.h); }); top[r] = acc; acc += m + gap; }
+    var st = cols > 1 ? (S.mode === 1 ? 16 : 28) : 0, F = acc - gap + st;
+    var bot = fresh ? Math.min(F + 8, S.mode === 1 ? H - 24 : H * 0.72) : Math.min(H - 2, Math.max(frac * H, 60));
+    live.forEach(function (t) { t.y = bot - F + top[t.row] + (t.col % 2 ? st : 0); place(t); });
+    return bot;
+  }
+
+  /* ---------- aim and fire ---------- */
+  function aimAt(x, y) { barrel.style.transform = 'rotate(' + Math.atan2(x - gunX, gunY - y).toFixed(3) + 'rad)'; }
+  function setAim(t, focus) {
+    S.aim = t;
+    S.targets.forEach(function (o) { o.el.classList.toggle('aim', o === t); });
+    if (t) { aimAt(t.x + t.w / 2, t.y + t.h / 2); if (focus) { try { t.el.focus({ preventScroll: true }); } catch (e) { t.el.focus(); } } }
+  }
+  function liveTargets() { return S.targets.filter(function (t) { return !t.gone && !t.locked; }); }
+  function moveAim(d) {
+    var l = liveTargets(); if (!l.length) return;
+    var i = l.indexOf(S.aim);
+    setAim(l[i < 0 ? (d > 0 ? 0 : l.length - 1) : (i + d + l.length) % l.length], true);
+  }
+  function addShot(t, tx, ty) {
+    var el = document.createElement('div'); el.className = 'shot'; field.appendChild(el);
+    var d = Math.hypot(tx - gunX, ty - gunY);
+    S.shots.push({ el: el, t: t, tx: tx, ty: ty, p: 0, dur: Math.max(.12, Math.min(.3, d / 1100)) });
+    aimAt(tx, ty); blip('shot');
+  }
+  function fireAt(t) {
+    if (S.state !== 'play' || S.paused || !t || t.gone || t.locked) return;
+    if (t.y + t.h < 20) return;                       /* not in the play field yet */
+    t.locked = true; addShot(t, t.x + t.w / 2, t.y + t.h / 2);
+  }
+  function fireRay(px, py) {
+    if (py > gunY - 6) return;
+    var dx = px - gunX, dy = py - gunY, len = Math.hypot(dx, dy); dx /= len; dy /= len;
+    var best = null, bs = Infinity;
+    liveTargets().forEach(function (t) {
+      var a = -Infinity, b = Infinity, s1, s2;
+      if (Math.abs(dx) < 1e-9) { if (gunX < t.x || gunX > t.x + t.w) return; }
+      else { s1 = (t.x - gunX) / dx; s2 = (t.x + t.w - gunX) / dx; a = Math.max(a, Math.min(s1, s2)); b = Math.min(b, Math.max(s1, s2)); }
+      s1 = (Math.max(0, t.y) - gunY) / dy; s2 = (t.y + t.h - gunY) / dy; a = Math.max(a, Math.min(s1, s2)); b = Math.min(b, Math.max(s1, s2));
+      if (b >= a && b > 0 && a < bs && t.y + t.h >= 20) { bs = a; best = t; }
+    });
+    if (best) { setAim(best, false); fireAt(best); return; }
+    var s = -gunY / dy;
+    if (dx > 1e-9) s = Math.min(s, (FW - gunX) / dx); else if (dx < -1e-9) s = Math.min(s, -gunX / dx);
+    addShot(null, gunX + dx * s, gunY + dy * s);
+  }
+
+  /* ---------- effects ---------- */
+  function mark(t, cls, text) {
+    var el = document.createElement('div'); el.className = 'mark ' + cls; el.textContent = text; field.appendChild(el);
+    var w = el.offsetWidth, x = Math.max(4, Math.min(FW - w - 4, t.x + t.w / 2 - w / 2)), y = Math.max(4, Math.min(groundY - 34, t.y + t.h / 2 - 16));
+    el.style.transform = 'translate(' + x + 'px,' + y + 'px)';
+    setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 1050);
+  }
+  function burst(t, cls) {
+    if (RM.matches) return;
+    var cx = t.x + t.w / 2, cy = Math.max(10, t.y + t.h / 2);
+    for (var i = 0; i < 9; i++) {
+      var p = document.createElement('i'), a = i / 9 * 6.283 + Math.random() * .5, r = 26 + Math.random() * 30;
+      p.className = 'pt ' + cls;
+      p.style.setProperty('--x', cx + 'px'); p.style.setProperty('--y', cy + 'px');
+      p.style.setProperty('--dx', (Math.cos(a) * r).toFixed(0) + 'px'); p.style.setProperty('--dy', (Math.sin(a) * r).toFixed(0) + 'px');
+      field.appendChild(p);
+      (function (p) { setTimeout(function () { if (p.parentNode) p.parentNode.removeChild(p); }, 560); })(p);
+    }
+  }
+  function nudge() {
+    if (RM.matches) return;
+    field.classList.remove('nudge'); void field.offsetWidth; field.classList.add('nudge');
+    setTimeout(function () { field.classList.remove('nudge'); }, 260);
+  }
+  function removeT(t) {
+    t.gone = true; t.el.classList.add('out'); t.el.classList.remove('aim'); t.el.disabled = true;
+    var el = t.el; setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 280);
+    if (S.aim === t) { var l = liveTargets(); setAim(l.length ? l[0] : null, false); }
+  }
+  function loseLife() { S.lives = Math.max(0, S.lives - 1); S.cur.errors++; hud(); nudge(); blip('no'); }
+
+  /* ---------- hits and landings ---------- */
+  function resolveHit(t) {
+    var c = S.cur; if (!c || c.done || t.gone) return;
+    t.locked = false;
+    if (S.mode === 1) {
+      if (t.hit) {
+        var pts = 100 + (c.errors === 0 ? 20 * Math.min(S.streak, 5) : 0);
+        S.score += pts; burst(t, 'ok'); mark(t, 'ok', '✓ Right'); blip('ok'); removeT(t);
+        say('Right. Plus ' + pts + ' points.'); finishQuestion();
+      } else {
+        loseLife(); burst(t, 'no'); mark(t, 'no', '✗ Wrong'); removeT(t);
+        say('Wrong answer. One life lost.');
+        if (S.lives <= 0) finishQuestion();
+      }
+    } else {
+      if (t.hit) {
+        S.score += 40; hud(); burst(t, 'ok'); mark(t, 'ok', '✓ Right, it is wrong'); blip('ok'); removeT(t);
+        say('Right. That statement is wrong. Plus 40 points.');
+      } else {
+        t.item.bad = true; loseLife(); burst(t, 'no'); mark(t, 'no', '✗ That one is true'); removeT(t);
+        say('That statement is true. One life lost.');
+      }
+      checkClear();
+    }
+  }
+  function checkClear() {
+    if (S.lives <= 0 || !S.targets.some(function (t) { return !t.gone && t.hit; })) finishQuestion();
+  }
+  function wrap(t) {
+    var top = -t.h - 6;
+    S.targets.forEach(function (o) { if (o !== t && !o.gone && o.col === t.col) top = Math.min(top, o.y - t.h - 10); });
+    t.y = top; place(t);
+  }
+  function land(t) {
+    if (S.relaxed && !(S.mode === 2 && !t.hit)) { wrap(t); return; }
+    blip('land');
+    if (S.mode === 1) {
+      if (t.hit) { loseLife(); mark(t, 'no', '✗ The right one landed'); removeT(t); say('The right answer landed. One life lost.'); finishQuestion(); }
+      else removeT(t);
+    } else {
+      if (t.hit) { t.item.bad = true; loseLife(); mark(t, 'no', '✗ A wrong one landed'); removeT(t); say('A wrong statement landed. One life lost.'); }
+      else { mark(t, 'ok', '✓ True, safe'); removeT(t); }
+      checkClear();
+    }
+  }
+
+  /* ---------- the reason, shown after every question ---------- */
+  function finishQuestion() {
+    var c = S.cur; if (c.done) return;
+    c.done = true; S.state = 'reason'; S.asked++;
+    S.shots.forEach(function (s) { if (s.el.parentNode) s.el.parentNode.removeChild(s.el); }); S.shots = [];
+    var clean = c.errors === 0, bonus = 0;
+    if (clean) {
+      if (S.mode === 2) { bonus = 40 + 20 * Math.min(S.streak, 5); S.score += bonus; }
+      S.streak++; S.clean++;
+    } else {
+      S.streak = 0;
+      if (S.mode === 1) S.missed.push({ q: c.q, a: c.a, why: c.why });
+      else c.items.forEach(function (it) { if (it.bad) S.missed.push({ q: it.h, a: it.truth ? 'True' : 'Wrong', why: it.why }); });
+    }
+    S.targets.forEach(function (t) { if (!t.gone) { t.gone = true; t.el.classList.add('out'); t.el.disabled = true; } });
+    hud();
+    var last = S.lives <= 0 || S.qi >= ROUND - 1, h = '', lines = 1;
+    if (S.mode === 1) {
+      h += clean ? '<p class="rh ok">✓ Right</p>' : '<p class="rh no">✗ ' + (S.lives <= 0 ? 'Out of lives' : 'Not this time') + '</p>';
+      h += '<p class="ra">Answer: <b>' + c.a + '</b></p><p class="rw">' + c.why + '</p>';
+    } else {
+      h += clean ? '<p class="rh ok">✓ All clear. Plus ' + bonus + ' points.</p>' : '<p class="rh no">✗ ' + (S.lives <= 0 ? 'Out of lives' : 'Not quite') + '</p>';
+      h += '<ul class="rl">'; lines = 0;
+      c.items.forEach(function (it) {
+        if (!it.truth) { h += '<li><b>✗ Wrong:</b> ' + it.h + '<em>' + it.why + '</em></li>'; lines++; }
+        else if (it.bad) { h += '<li><b>✓ True:</b> ' + it.h + '<em>' + it.why + '</em></li>'; lines++; }
+      });
+      h += '</ul>';
+    }
+    h += '<div class="rbar"><i id="rprog"></i></div><div class="rfoot"><button class="btn pri" id="next" type="button">' + (last ? 'See your results' : 'Next question') + '</button><span>Tap, or press Enter or Space.</span></div>';
+    var card = $('rcard'); card.className = 'rcard ' + (clean ? 'ok' : 'no'); card.innerHTML = h; card.scrollTop = 0;
+    $('reason').hidden = false;
+    S.rTot = S.rT = (S.mode === 1 ? 7 : 5 + 3.5 * lines) * (S.relaxed ? 2 : 1);
+    S.rGuard = performance.now() + 450;
+    if (clean && S.mode === 2) say('All clear. Plus ' + bonus + ' points.');
+  }
+  function tryNext() {
+    if (S.state !== 'reason' || S.paused || performance.now() < S.rGuard) return;
+    next();
+  }
+  function next() {
+    $('reason').hidden = true;
+    if (S.lives <= 0 || S.qi >= ROUND - 1) { endRound(); return; }
+    S.qi++; startQuestion();
+  }
+  function endRound() {
+    S.state = 'idle'; clearField();
+    var old = getBest(), nb = S.score > old;
+    if (nb) setBest(S.score);
+    $('endh').textContent = S.lives <= 0 ? 'Out of lives' : 'Round complete';
+    $('endp').textContent = (S.mode === 1 ? 'Hit the right answer' : 'Clear the wrong ones') + (S.relaxed ? ', relaxed' : '') + '. ' +
+      (nb && S.score > 0 ? 'That is a new best score.' : S.missed.length ? 'The ones below are worth another look.' : 'Nothing missed. Well done.');
+    $('endscore').textContent = S.score; $('endbest').textContent = Math.max(old, S.score);
+    $('endright').textContent = S.clean + ' of ' + S.asked;
+    var ml = $('missl'); ml.innerHTML = '';
+    $('missh').hidden = !S.missed.length;
+    S.missed.forEach(function (m) {
+      var li = document.createElement('li');
+      li.innerHTML = S.mode === 1 ? '<b>' + m.q + '</b><br><span class="a">✓ ' + m.a + '</span><br>' + m.why
+        : '<b>' + m.q + '</b><br><span class="a">' + (m.a === 'True' ? '✓ True' : '✗ Wrong') + '</span><br>' + m.why;
+      ml.appendChild(li);
+    });
+    show('end'); $('end').scrollTop = 0; blip('end');
+    try { $('endh').focus({ preventScroll: true }); } catch (e) { }
+  }
+
+  /* ---------- pause ---------- */
+  function setPause(p) {
+    if (S.screen !== 'play') return;
+    S.paused = p; $('pauseov').hidden = !p; $('pauseBtn').textContent = p ? 'Resume' : 'Pause';
+    if (p) { try { $('resume').focus({ preventScroll: true }); } catch (e) { } }
+  }
+
+  /* ---------- the loop ---------- */
+  var last = 0;
+  function frame(ts) {
+    window.requestAnimationFrame(frame);
+    var dt = Math.min(.05, (ts - last) / 1000) || 0; last = ts;
+    if (S.screen !== 'play' || S.paused) return;
+    if (S.state === 'play') {
+      var v = S.v * S.speedMul, i, t;
+      for (i = 0; i < S.targets.length; i++) {
+        t = S.targets[i]; if (t.gone) continue;
+        t.y += v * dt;
+        if (!t.locked && t.y + t.h >= groundY) { t.y = groundY - t.h; place(t); land(t); if (S.state !== 'play') break; continue; }
+        place(t);
+      }
+      var shots = S.shots.slice();
+      for (i = 0; i < shots.length && S.state === 'play'; i++) {
+        var s = shots[i], tx = s.t ? s.t.x + s.t.w / 2 : s.tx, ty = s.t ? Math.max(8, s.t.y + s.t.h / 2) : s.ty;
+        s.p += dt / s.dur; var p = Math.min(1, s.p);
+        s.el.style.transform = 'translate3d(' + (gunX + (tx - gunX) * p).toFixed(1) + 'px,' + (gunY + (ty - gunY) * p).toFixed(1) + 'px,0)';
+        if (s.p >= 1) {
+          if (s.el.parentNode) s.el.parentNode.removeChild(s.el);
+          var k = S.shots.indexOf(s); if (k >= 0) S.shots.splice(k, 1);
+          if (s.t) resolveHit(s.t);
+        }
+      }
+      if (S.aim && !S.aim.gone && S.state === 'play' && !S.mouseAim) aimAt(S.aim.x + S.aim.w / 2, S.aim.y + S.aim.h / 2);
+    } else if (S.state === 'reason') {
+      S.rT -= dt;
+      var bar = $('rprog'); if (bar) bar.style.transform = 'scaleX(' + Math.max(0, S.rT / S.rTot).toFixed(3) + ')';
+      if (S.rT <= 0) next();
+    }
+  }
+
+  /* ---------- input ---------- */
+  field.addEventListener('click', function (e) {
+    if (S.screen !== 'play' || e.target.closest('#pauseov') || S.paused) return;
+    if (S.state === 'reason') { tryNext(); return; }
+    if (S.state !== 'play') return;
+    var b = e.target.closest('.tg');
+    if (b) { var t = S.targets[+b.getAttribute('data-i')]; if (t) { S.mouseAim = false; setAim(t, false); fireAt(t); } return; }
+    var r = field.getBoundingClientRect(); fireRay(e.clientX - r.left, e.clientY - r.top);
+  });
+  field.addEventListener('pointermove', function (e) {
+    if (e.pointerType !== 'mouse' || S.state !== 'play' || S.paused) return;
+    var r = field.getBoundingClientRect(), y = e.clientY - r.top;
+    if (y < gunY - 6) { S.mouseAim = true; aimAt(e.clientX - r.left, y); }
+  });
+  field.addEventListener('pointerleave', function () { S.mouseAim = false; });
+  field.addEventListener('touchmove', function (e) { if (!e.target.closest('.rcard')) e.preventDefault(); }, { passive: false });
+  field.addEventListener('scroll', function () { field.scrollTop = 0; field.scrollLeft = 0; });
+  document.addEventListener('gesturestart', function (e) { if (S.screen === 'play') e.preventDefault(); });
+  document.addEventListener('keydown', function (e) {
+    if (S.screen !== 'play' || e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
+    var k = e.key, ae = document.activeElement, onBtn = ae && (ae.tagName === 'BUTTON' || ae.tagName === 'A') && !ae.classList.contains('tg') && ae.id !== 'next';
+    if (k === 'p' || k === 'P') { e.preventDefault(); setPause(!S.paused); return; }
+    if (S.paused) return;
+    if (S.state === 'reason') { if ((k === 'Enter' || k === ' ') && !onBtn) { e.preventDefault(); tryNext(); } return; }
+    if (S.state !== 'play') return;
+    if (k === 'ArrowRight' || k === 'ArrowDown') { e.preventDefault(); S.mouseAim = false; moveAim(1); }
+    else if (k === 'ArrowLeft' || k === 'ArrowUp') { e.preventDefault(); S.mouseAim = false; moveAim(-1); }
+    else if (k >= '1' && k <= '5') { var t = S.targets[+k - 1]; e.preventDefault(); if (t && !t.gone && !t.locked) { S.mouseAim = false; setAim(t, false); fireAt(t); } }
+    else if ((k === 'Enter' || k === ' ') && !onBtn) { e.preventDefault(); S.mouseAim = false; if (S.aim) fireAt(S.aim); }
+  });
+  document.addEventListener('visibilitychange', function () { if (document.hidden && S.screen === 'play' && !S.paused) setPause(true); });
+  window.addEventListener('resize', function () {
+    if (S.screen !== 'play') return;
+    var og = groundY; measure();
+    if (S.state === 'play') { layout(false, og); if (S.aim) setAim(S.aim, false); }
+  });
+  $('pauseBtn').addEventListener('click', function () { setPause(!S.paused); });
+  $('resume').addEventListener('click', function () { setPause(false); });
+  $('quit').addEventListener('click', function () { S.paused = false; $('pauseov').hidden = true; S.state = 'idle'; clearField(); show('start'); });
+  $('sndTop').addEventListener('click', function () { setSound(!S.sound); });
+  $('sndStart').addEventListener('click', function () { setSound(!S.sound); });
+  $('relaxBtn').addEventListener('click', function () {
+    S.relaxed = !S.relaxed; this.textContent = S.relaxed ? 'Relaxed: on' : 'Relaxed: off'; this.setAttribute('aria-pressed', S.relaxed); show('start');
+  });
+  Array.prototype.forEach.call(document.querySelectorAll('.level'), function (b) {
+    b.addEventListener('click', function () { S.mode = +b.getAttribute('data-mode'); startRound(); });
+  });
+  $('again').addEventListener('click', startRound);
+  $('switch').addEventListener('click', function () { show('start'); $('start').scrollTop = 0; });
+
+  show('start');
+  window.requestAnimationFrame(frame);
+  window.__LB = { S: S, next: tryNext };
+})();
+</script>
+</body>
+</html>
