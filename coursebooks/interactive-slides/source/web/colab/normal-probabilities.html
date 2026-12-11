@@ -1,0 +1,61 @@
+<meta charset="utf-8">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@observablehq/inputs@1.0.1/dist/index.css">
+<style>#normal-probabilities form { font-size: 15px; --label-width: 150px; --input-width: 260px; } #normal-probabilities svg { overflow: visible; }
+#normal-probabilities button { font: inherit; font-size: 15px; color: #1a73e8; background: #fff; border: 1px solid #1a73e8; border-radius: 999px; padding: 4px 14px; cursor: pointer; }</style>
+<!-- Normal probabilities: a plain-JavaScript port of the "Normal probabilities" slide.
+     Paste into a Colab cell under %%html, or show it with display(HTML(...)). -->
+<div id="normal-probabilities" style="font-family: system-ui, sans-serif; max-width: 680px"></div>
+<script type="module">
+import * as Plot from "https://cdn.jsdelivr.net/npm/@observablehq/plot@0.6.19/+esm";
+import * as Inputs from "https://cdn.jsdelivr.net/npm/@observablehq/inputs@1.0.1/+esm";
+import jStat from "https://cdn.jsdelivr.net/npm/jstat@1.9.6/+esm";
+
+const app = document.getElementById("normal-probabilities");
+const mu = Inputs.range([-50, 150], {value: 0, step: 0.5, label: "Mean μ"});
+const sigma = Inputs.range([0.5, 30], {value: 1, step: 0.5, label: "SD σ"});
+const ask = Inputs.radio(["Below a", "Above a", "Between", "Outside"], {value: "Below a", label: "Find"});
+const ab = document.createElement("div"), chart = document.createElement("div"), said = document.createElement("p");
+said.setAttribute("aria-live", "polite");
+said.style.fontSize = "1.15em";
+app.append(mu, sigma, ask, ab, chart, said);
+
+// a and b run from μ − 4σ to μ + 4σ and start at μ − σ and μ + σ, as on the slide
+let a, b;
+function makeAB() {
+  const m = mu.value, s = sigma.value, two = ask.value === "Between" || ask.value === "Outside";
+  a = Inputs.range([m - 4 * s, m + 4 * s], {value: m - s, step: 0.01, label: "a"});
+  b = Inputs.range([m - 4 * s, m + 4 * s], {value: m + s, step: 0.01, label: "b", disabled: !two});
+  a.addEventListener("input", draw);
+  b.addEventListener("input", draw);
+  ab.replaceChildren(a, b);
+}
+
+function draw() {
+  const m = mu.value, s = sigma.value, k = ask.value, two = k === "Between" || k === "Outside";
+  const lo = Math.min(a.value, b.value), hi = Math.max(a.value, b.value);
+  const F = x => jStat.normal.cdf(x, m, s);
+  const prob = {"Below a": F(a.value), "Above a": 1 - F(a.value), "Between": F(hi) - F(lo), "Outside": F(lo) + 1 - F(hi)}[k];
+  const shade = {"Below a": x => x <= a.value, "Above a": x => x >= a.value, "Between": x => x >= lo && x <= hi, "Outside": x => x <= lo || x >= hi}[k];
+  const r2 = v => +v.toFixed(2), z = v => ((v - m) / s).toFixed(2);
+  const label = {"Below a": `P(X < ${r2(a.value)})`, "Above a": `P(X > ${r2(a.value)})`, "Between": `P(${r2(lo)} < X < ${r2(hi)})`, "Outside": `P(X < ${r2(lo)} or X > ${r2(hi)})`}[k];
+  const grid = Array.from({length: 801}, (_, i) => m - 4.5 * s + 9 * s * i / 800);
+  chart.replaceChildren(Plot.plot({
+    style: {fontSize: "13px"}, width: 640, height: 300, marginLeft: 50,
+    x: {label: "x"}, y: {label: "Density"},
+    ariaLabel: `Normal curve with mean ${m} and SD ${s}. The area for ${label} is shaded.`,
+    marks: [
+      Plot.areaY(grid, {x: d => d, y: d => shade(d) ? jStat.normal.pdf(d, m, s) : 0, fill: "#1a73e8", fillOpacity: 0.4}),
+      Plot.line(grid, {x: d => d, y: d => jStat.normal.pdf(d, m, s), stroke: "#1a73e8", strokeWidth: 2.5}),
+      Plot.ruleX(two ? [lo, hi] : [a.value], {stroke: "currentColor", strokeWidth: 2}),
+      Plot.ruleY([0])
+    ]
+  }));
+  const p = prob < 0.0001 ? "< 0.0001" : prob > 1 - 1e-12 ? "= 1" : prob > 0.9999 ? "> 0.9999" : `= ${prob.toFixed(4)}`;
+  said.textContent = `${label} ${p}. In z-scores: ${two ? `z = ${z(lo)} and ${z(hi)}` : `z = ${z(a.value)}`}.`;
+  app.value = {prob, a: a.value, b: b.value};
+}
+
+for (const input of [mu, sigma, ask]) input.addEventListener("input", () => { makeAB(); draw(); });
+makeAB();
+draw();
+</script>
