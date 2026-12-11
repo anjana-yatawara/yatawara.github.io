@@ -1,0 +1,19 @@
+---
+title: "A slider with R only"
+format: revealjs
+---
+
+## A slider made in R
+
+```{r}
+library(plotly)
+
+d <- expand.grid(x = seq(-6, 6, 0.1), sd = seq(0.5, 3, 0.25))
+d$y <- dnorm(d$x, 0, d$sd)
+
+plot_ly(d, x = ~x, y = ~y, frame = ~sd, type = "scatter", mode = "lines",
+        line = list(color = "#1a73e8", width = 4)) |>
+  layout(yaxis = list(title = "Density", range = c(0, 0.85)), font = list(size = 18)) |>
+  animation_opts(frame = 0, transition = 0) |>
+  animation_slider(currentvalue = list(prefix = "SD = "))
+```

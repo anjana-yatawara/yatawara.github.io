@@ -1,0 +1,72 @@
+---
+title: "Estimating π with random points"
+format:
+  revealjs:
+    include-in-header:
+      text: |
+        <style>
+        .reveal form[class*="oi-"] { --label-width: 9em; --input-width: 22em; font-size: 0.7em; }
+        .reveal form[class*="oi-"] button { white-space: nowrap; }
+        </style>
+        <script>
+        new MutationObserver(() => {
+          document.querySelectorAll('form[class*="oi-"] input[type=range]').forEach(r => r.setAttribute("aria-label", r.form.textContent.trim()));
+          document.querySelectorAll('svg[class*="plot"]').forEach(s => s.setAttribute("role", "img"));
+          document.querySelectorAll('svg[class*="plot"] [aria-label]').forEach(g => g.removeAttribute("aria-label"));
+        }).observe(document.documentElement, {childList: true, subtree: true});
+        </script>
+execute:
+  echo: false
+---
+
+## Estimate π with random points
+
+```{ojs}
+big = ({width: 950, marginLeft: 60, marginTop: 30, marginBottom: 55, style: {fontSize: "18px"}})
+viewof reps = Inputs.button(
+  [["Add 10", v => v + 10], ["Add 1000", v => v + 1000], ["Start again", () => 0]],
+  {value: 0, label: "Points"}
+)
+```
+
+:::: {.columns}
+::: {.column width="52%"}
+```{ojs}
+pts = {
+  const u = d3.randomUniform.source(d3.randomLcg(8))(-1, 1);
+  return d3.range(Math.min(reps, 20000)).map(() => {
+    const x = u(), y = u();
+    return {x, y, inside: x * x + y * y <= 1};
+  });
+}
+inside = pts.filter(d => d.inside).length
+Plot.plot({
+  ...big, width: 440, height: 440, marginBottom: 30,
+  x: {domain: [-1, 1], label: null}, y: {domain: [-1, 1], label: null},
+  ariaLabel: `${pts.length} random points in a square. ${inside} fall inside the circle.`,
+  marks: [
+    Plot.dot(pts, {x: "x", y: "y", r: 2, fill: d => d.inside ? "#1a73e8" : "#e8710a"}),
+    Plot.line(d3.range(0, 6.3, 0.02), {x: t => Math.cos(t), y: t => Math.sin(t), stroke: "#202124", strokeWidth: 2}),
+    Plot.frame()
+  ]
+})
+```
+:::
+::: {.column width="48%"}
+The circle covers π/4 of the square.
+
+::: {aria-live="polite"}
+```{ojs}
+md`Points: ${pts.length}`
+```
+
+```{ojs}
+md`Inside the circle: ${inside}`
+```
+
+```{ojs}
+md`Estimate of π: **${pts.length ? (4 * inside / pts.length).toFixed(4) : "none yet"}**`
+```
+:::
+:::
+::::

@@ -1,0 +1,20 @@
+---
+title: "Slides and text"
+format: revealjs
+---
+
+## Today
+
+- What a sampling distribution is
+- Why a mean varies less than one observation
+- The standard error
+
+## One idea per slide
+
+A statistic changes from sample to sample.
+
+Its distribution is the **sampling distribution**.
+
+::: {.notes}
+Speaker notes go here. Press S to open the speaker view.
+:::

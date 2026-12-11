@@ -1,0 +1,50 @@
+---
+title: "From prior to posterior"
+format:
+  revealjs:
+    include-in-header:
+      text: |
+        <style>
+        .reveal form[class*="oi-"] { --label-width: 9em; --input-width: 22em; font-size: 0.7em; }
+        .reveal form[class*="oi-"] button { white-space: nowrap; }
+        </style>
+        <script>
+        new MutationObserver(() => {
+          document.querySelectorAll('form[class*="oi-"] input[type=range]').forEach(r => r.setAttribute("aria-label", r.form.textContent.trim()));
+          document.querySelectorAll('svg[class*="plot"]').forEach(s => s.setAttribute("role", "img"));
+          document.querySelectorAll('svg[class*="plot"] [aria-label]').forEach(g => g.removeAttribute("aria-label"));
+        }).observe(document.documentElement, {childList: true, subtree: true});
+        </script>
+execute:
+  echo: false
+---
+
+## From prior to posterior
+
+```{ojs}
+big = ({width: 950, marginLeft: 60, marginTop: 30, marginBottom: 55, style: {fontSize: "18px"}})
+jstat = require("jstat@1.9.6")
+viewof a = Inputs.range([0.5, 20], {value: 2, step: 0.5, label: "Prior a"})
+viewof b = Inputs.range([0.5, 20], {value: 2, step: 0.5, label: "Prior b"})
+viewof s = Inputs.range([0, 30], {value: 9, step: 1, label: "Successes in 30 trials"})
+```
+
+```{ojs}
+grid = d3.range(400).map(i => (i + 0.5) / 400)
+Plot.plot({
+  ...big, height: 300,
+  x: {domain: [0, 1], label: "θ"}, y: {domain: [0, 8], label: "Density"},
+  ariaLabel: `Beta prior with parameters ${a} and ${b}, and the posterior after ${s} successes in 30 trials`,
+  marks: [
+    Plot.line(grid, {x: d => d, y: d => jstat.beta.pdf(d, a, b), stroke: "#5f6368", strokeWidth: 3, strokeDasharray: "8 6", clip: true}),
+    Plot.line(grid, {x: d => d, y: d => jstat.beta.pdf(d, a + s, b + 30 - s), stroke: "#1a73e8", strokeWidth: 4, clip: true}),
+    Plot.ruleY([0])
+  ]
+})
+```
+
+::: {aria-live="polite"}
+```{ojs}
+md`Dashed: prior. Solid: posterior. Posterior mean **${((a + s) / (a + b + 30)).toFixed(3)}**, 95% interval ${jstat.beta.inv(0.025, a + s, b + 30 - s).toFixed(2)} to ${jstat.beta.inv(0.975, a + s, b + 30 - s).toFixed(2)}.`
+```
+:::

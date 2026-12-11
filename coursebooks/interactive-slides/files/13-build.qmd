@@ -1,0 +1,57 @@
+---
+title: "The central limit theorem"
+format:
+  revealjs:
+    include-in-header:
+      text: |
+        <style>
+        .reveal form[class*="oi-"] { --label-width: 9em; --input-width: 22em; font-size: 0.7em; }
+        .reveal form[class*="oi-"] button { white-space: nowrap; }
+        </style>
+        <script>
+        new MutationObserver(() => {
+          document.querySelectorAll('form[class*="oi-"] input[type=range]').forEach(r => r.setAttribute("aria-label", r.form.textContent.trim()));
+          document.querySelectorAll('svg[class*="plot"]').forEach(s => s.setAttribute("role", "img"));
+          document.querySelectorAll('svg[class*="plot"] [aria-label]').forEach(g => g.removeAttribute("aria-label"));
+        }).observe(document.documentElement, {childList: true, subtree: true});
+        </script>
+execute:
+  echo: false
+---
+
+## Sample means pile up
+
+```{ojs}
+big = ({width: 950, marginLeft: 60, marginTop: 30, marginBottom: 55, style: {fontSize: "18px"}})
+viewof n = Inputs.range([1, 50], {value: 5, step: 1, label: "Sample size n"})
+viewof reps = Inputs.button(
+  [["Add 1", v => v + 1], ["Add 100", v => v + 100], ["Start again", () => 0]],
+  {value: 0, label: "Samples"}
+)
+```
+
+```{ojs}
+means = {
+  // a seeded generator: the class sees the same result every time
+  const draw = d3.randomExponential.source(d3.randomLcg(1))(1);
+  return d3.range(reps).map(() => d3.mean(d3.range(n), draw));
+}
+```
+
+```{ojs}
+Plot.plot({
+  ...big, height: 330,
+  x: {domain: [0, 3], label: "Sample mean"}, y: {label: "Count"},
+  ariaLabel: `Histogram of ${reps} sample means for samples of size ${n}`,
+  marks: [
+    Plot.rectY(means, Plot.binX({y: "count"}, {x: d => d, thresholds: d3.range(0, 3.01, 0.05), fill: "#1a73e8"})),
+    Plot.ruleY([0])
+  ]
+})
+```
+
+::: {aria-live="polite"}
+```{ojs}
+md`${reps} samples from a skewed population. SD of the means: **${reps > 1 ? d3.deviation(means).toFixed(2) : "none yet"}**. Theory says ${(1 / Math.sqrt(n)).toFixed(2)}.`
+```
+:::

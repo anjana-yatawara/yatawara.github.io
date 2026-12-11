@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Build a sampling distribution | Interactive slides for statistics</title>
+<meta name="description" content="The button counts clicks. The data are a function of the count. That is all the state you need.">
+<meta name="theme-color" content="#ffffff">
+<meta property="og:title" content="Build a sampling distribution | Interactive slides for statistics">
+<meta property="og:description" content="The button counts clicks. The data are a function of the count. That is all the state you need.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css?family=Google+Sans+Text:400,500,700|Google+Sans:400,500,700&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Google+Sans+Code:wght@400;500&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/book.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+<a class="who" href="https://www.yatawara.com/">Anjana Yatawara</a><span class="bar" aria-hidden="true"></span>
+<a class="book" href="index.html">Interactive slides for statistics</a><span class="grow"></span>
+<button type="button" class="menu" aria-expanded="false" aria-controls="contents">Contents</button>
+</header>
+<div class="shell">
+<nav class="side" id="contents" aria-label="Contents"><h2>Start</h2><ol><li><a href="index.html"><span>Overview</span></a></li><li><a href="setup.html"><span>Set up</span></a></li></ol><h2>Slides</h2><ol><li><a href="01-title.html"><span class="n">1</span><span>A title slide</span></a></li><li><a href="02-text.html"><span class="n">2</span><span>Slides and text</span></a></li><li><a href="03-math.html"><span class="n">3</span><span>Equations</span></a></li><li><a href="04-r.html"><span class="n">4</span><span>R output</span></a></li><li><a href="05-layout.html"><span class="n">5</span><span>Layout</span></a></li><li><a href="06-reveal.html"><span class="n">6</span><span>Reveal step by step</span></a></li><li><a href="07-look.html"><span class="n">7</span><span>Make it yours</span></a></li></ol><h2>Interaction</h2><ol><li><a href="08-slider.html"><span class="n">8</span><span>Your first slider</span></a></li><li><a href="09-curve.html"><span class="n">9</span><span>A slider moves a curve</span></a></li><li><a href="10-area.html"><span class="n">10</span><span>Shade an area</span></a></li><li><a href="11-choose.html"><span class="n">11</span><span>Choose with buttons</span></a></li><li><a href="12-draw.html"><span class="n">12</span><span>A button draws a sample</span></a></li><li><a href="13-build.html" aria-current="page"><span class="n">13</span><span>Build a sampling distribution</span></a></li><li><a href="14-play.html"><span class="n">14</span><span>Play and pause</span></a></li><li><a href="15-link.html"><span class="n">15</span><span>Two views, one control</span></a></li><li><a href="16-rdata.html"><span class="n">16</span><span>Use your R data</span></a></li><li><a href="17-check.html"><span class="n">17</span><span>Guess, then check</span></a></li><li><a href="18-steps.html"><span class="n">18</span><span>Step through an algorithm</span></a></li><li><a href="19-ronly.html"><span class="n">19</span><span>A slider with R only</span></a></li></ol><h2>For statistics</h2><ol><li><a href="recipes.html"><span>Recipes</span></a></li><li><a href="map.html"><span>What each course needs</span></a></li></ol><h2>Before class</h2><ol><li><a href="accessibility.html"><span>Accessibility</span></a></li><li><a href="share.html"><span>Present and share</span></a></li></ol></nav>
+<main id="main">
+<p class="where">Step 13 of 19</p>
+<h1>Build a sampling distribution</h1>
+<p class="lead">The button counts clicks. The data are a function of the count. That is all the state you need.</p>
+<div class="pair"><div class="codecol"><section class="card codecard" aria-label="slides.qmd">
+<div class="cardhead"><span class="file">slides.qmd</span><button type="button" class="btn line small" data-fold aria-expanded="false">Show setup lines</button><button type="button" class="btn line small" data-copy="code-14">Copy</button><a class="btn line small" href="files/13-build.qmd" download="slides.qmd">Download</a></div>
+<pre class="code" tabindex="0" role="region" aria-label="Code: slides.qmd"><code id="code-14"><span class="tk-f">---</span>
+<span class="tk-k">title</span>: <span class="tk-s">"The</span> <span class="tk-s">central</span> <span class="tk-s">limit</span> <span class="tk-s">theorem"</span>
+<span class="tk-k">format</span>:
+  <span class="tk-k">revealjs</span>:
+<span class="foldmark"></span><span class="fold">    <span class="tk-k">include-in-header</span>:
+      <span class="tk-k">text</span>: <span class="p p-Indicator">|</span>
+        &lt;style&gt;
+        .reveal form[class*="oi-"] { --label-width: 9em; --input-width: 22em; font-size: 0.7em; }
+        .reveal form[class*="oi-"] button { white-space: nowrap; }
+        &lt;/style&gt;
+        &lt;script&gt;
+        new MutationObserver(() =&gt; {
+          document.querySelectorAll('form[class*="oi-"] input[type=range]').forEach(r =&gt; r.setAttribute("aria-label", r.form.textContent.trim()));
+          document.querySelectorAll('svg[class*="plot"]').forEach(s =&gt; s.setAttribute("role", "img"));
+          document.querySelectorAll('svg[class*="plot"] [aria-label]').forEach(g =&gt; g.removeAttribute("aria-label"));
+        }).observe(document.documentElement, {childList: true, subtree: true});
+        &lt;/script&gt;
+</span><span class="tk-k">execute</span>:
+  <span class="tk-k">echo</span>: <span class="l l-Scalar l-Scalar-Plain">false</span>
+<span class="tk-f">---</span>
+
+<span class="tk-h">## Sample means pile up</span>
+
+<span class="tk-f">```{ojs}</span>
+big = ({width: <span class="tk-n">950</span>, marginLeft: <span class="tk-n">60</span>, marginTop: <span class="tk-n">30</span>, marginBottom: <span class="tk-n">55</span>, style: {fontSize: <span class="tk-s">"18px"</span>}})
+viewof n = Inputs.range([<span class="tk-n">1</span>, <span class="tk-n">50</span>], {value: <span class="tk-n">5</span>, step: <span class="tk-n">1</span>, label: <span class="tk-s">"Sample size n"</span>})
+viewof reps = Inputs.button(
+  [[<span class="tk-s">"Add 1"</span>, v =&gt; v + <span class="tk-n">1</span>], [<span class="tk-s">"Add 100"</span>, v =&gt; v + <span class="tk-n">100</span>], [<span class="tk-s">"Start again"</span>, () =&gt; <span class="tk-n">0</span>]],
+  {value: <span class="tk-n">0</span>, label: <span class="tk-s">"Samples"</span>}
+)
+<span class="tk-f">```</span>
+
+<span class="tk-f">```{ojs}</span>
+means = {
+  <span class="tk-c">// a seeded generator: the class sees the same result every time</span>
+  <span class="tk-k">const</span> draw = d3.randomExponential.source(d3.randomLcg(<span class="tk-n">1</span>))(<span class="tk-n">1</span>);
+  <span class="tk-k">return</span> d3.range(reps).map(() =&gt; d3.mean(d3.range(n), draw));
+}
+<span class="tk-f">```</span>
+
+<span class="tk-f">```{ojs}</span>
+Plot.plot({
+  ...big, height: <span class="tk-n">330</span>,
+  x: {domain: [<span class="tk-n">0</span>, <span class="tk-n">3</span>], label: <span class="tk-s">"Sample mean"</span>}, y: {label: <span class="tk-s">"Count"</span>},
+  ariaLabel: <span class="tk-s">`Histogram of </span><span class="tk-s">${</span>reps<span class="tk-s">}</span><span class="tk-s"> sample means for samples of size </span><span class="tk-s">${</span>n<span class="tk-s">}</span><span class="tk-s">`</span>,
+  marks: [
+    Plot.rectY(means, Plot.binX({y: <span class="tk-s">"count"</span>}, {x: d =&gt; d, thresholds: d3.range(<span class="tk-n">0</span>, <span class="tk-n">3.01</span>, <span class="tk-n">0.05</span>), fill: <span class="tk-s">"#1a73e8"</span>})),
+    Plot.ruleY([<span class="tk-n">0</span>])
+  ]
+})
+<span class="tk-f">```</span>
+
+<span class="tk-k">::: {aria-live=&quot;polite&quot;}</span>
+<span class="tk-f">```{ojs}</span>
+md<span class="tk-s">`</span><span class="tk-s">${</span>reps<span class="tk-s">}</span><span class="tk-s"> samples from a skewed population. SD of the means: **</span><span class="tk-s">${</span>reps &gt; <span class="tk-n">1</span> ? d3.deviation(means).toFixed(<span class="tk-n">2</span>) : <span class="tk-s">"none yet"</span><span class="tk-s">}</span><span class="tk-s">**. Theory says </span><span class="tk-s">${</span>(<span class="tk-n">1</span> / Math.sqrt(n)).toFixed(<span class="tk-n">2</span>)<span class="tk-s">}</span><span class="tk-s">.`</span>
+<span class="tk-f">```</span>
+<span class="tk-k">:::</span>
+</code></pre></section></div><div class="previewcol"><div class="sticky"><section class="card" aria-label="Result">
+<div class="stage"><img src="assets/posters/13-build.webp" width="1200" height="800" alt="Picture of the slides this code makes: The central limit theorem.">
+<button type="button" class="btn fill run" data-run="decks/13-build.html#/1" data-title="Live slides: The central limit theorem">Run it live</button></div>
+<div class="cardfoot"><span>Click a slide, then use the arrow keys.</span><a href="decks/13-build.html" target="_blank" rel="noopener">Open in a new tab</a></div></section></div></div></div>
+<h2>New in this step</h2><dl class="new"><dt><code>Inputs.button([[label, v =&gt; ...], ...])</code></dt><dd>Several buttons that change one number.</dd><dt><code>d3.randomLcg(1)</code></dt><dd>A seed, like <code>set.seed(1)</code>. The same samples every time.</dd><dt><code>d3.range(reps).map(() =&gt; ...)</code></dt><dd>Repeat <code>reps</code> times, like <code>replicate</code>.</dd><dt><code>Plot.binX({y: &quot;count&quot;}, ...)</code></dt><dd>A histogram.</dd></dl>
+<nav class="pager" aria-label="Previous and next page"><a class="prev" href="12-draw.html"><small>Previous</small><b>A button draws a sample</b></a><a class="next" href="14-play.html"><small>Next</small><b>Play and pause</b></a></nav>
+</main>
+</div>
+<footer>
+<p>Made by <a href="https://www.yatawara.com/">Anjana Yatawara</a>, California State University, Bakersfield.</p>
+<p>Every example on this site was rendered with Quarto 1.11 and R 4.3, opened in a browser, and tested.</p>
+</footer>
+<div id="live" class="sr" aria-live="polite"></div>
+<script src="assets/book.js"></script>
+</body>
+</html>

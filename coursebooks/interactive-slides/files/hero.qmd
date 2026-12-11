@@ -1,0 +1,49 @@
+---
+pagetitle: "Normal probabilities"
+format:
+  revealjs:
+    include-in-header:
+      text: |
+        <style>
+        .reveal form[class*="oi-"] { --label-width: 9em; --input-width: 22em; font-size: 0.7em; }
+        .reveal form[class*="oi-"] button { white-space: nowrap; }
+        </style>
+        <script>
+        new MutationObserver(() => {
+          document.querySelectorAll('form[class*="oi-"] input[type=range]').forEach(r => r.setAttribute("aria-label", r.form.textContent.trim()));
+          document.querySelectorAll('svg[class*="plot"]').forEach(s => s.setAttribute("role", "img"));
+          document.querySelectorAll('svg[class*="plot"] [aria-label]').forEach(g => g.removeAttribute("aria-label"));
+        }).observe(document.documentElement, {childList: true, subtree: true});
+        </script>
+execute:
+  echo: false
+---
+
+## Area under the curve
+
+```{ojs}
+big = ({width: 950, marginLeft: 60, marginTop: 30, marginBottom: 55, style: {fontSize: "18px"}})
+jstat = require("jstat@1.9.6")
+viewof z = Inputs.range([-3.5, 3.5], {value: 1.96, step: 0.01, label: "z"})
+```
+
+```{ojs}
+grid = d3.range(-4, 4.01, 0.02)
+Plot.plot({
+  ...big, height: 370,
+  x: {label: "z"}, y: {label: "Density"},
+  ariaLabel: `Standard normal curve. The area to the left of ${z} is shaded.`,
+  marks: [
+    Plot.areaY(grid.filter(d => d <= z), {x: d => d, y: d => jstat.normal.pdf(d, 0, 1), fill: "#1a73e8", fillOpacity: 0.35}),
+    Plot.line(grid, {x: d => d, y: d => jstat.normal.pdf(d, 0, 1), stroke: "#1a73e8", strokeWidth: 3}),
+    Plot.ruleX([z], {stroke: "#202124", strokeWidth: 2}),
+    Plot.ruleY([0])
+  ]
+})
+```
+
+::: {aria-live="polite"}
+```{ojs}
+md`P(Z ≤ ${z.toFixed(2)}) = **${jstat.normal.cdf(z, 0, 1).toFixed(4)}**`
+```
+:::
