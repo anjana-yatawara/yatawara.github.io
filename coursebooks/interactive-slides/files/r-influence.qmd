@@ -1,0 +1,59 @@
+---
+title: "One point can move the line"
+format:
+  revealjs:
+    include-in-header:
+      text: |
+        <style>
+        .reveal form[class*="oi-"] { --label-width: 9em; --input-width: 22em; font-size: 0.7em; }
+        .reveal form[class*="oi-"] button { white-space: nowrap; }
+        </style>
+        <script>
+        new MutationObserver(() => {
+          document.querySelectorAll('form[class*="oi-"] input[type=range]').forEach(r => r.setAttribute("aria-label", r.form.textContent.trim()));
+          document.querySelectorAll('svg[class*="plot"]').forEach(s => s.setAttribute("role", "img"));
+          document.querySelectorAll('svg[class*="plot"] [aria-label]').forEach(g => g.removeAttribute("aria-label"));
+        }).observe(document.documentElement, {childList: true, subtree: true});
+        </script>
+execute:
+  echo: false
+---
+
+## One point can move the line
+
+```{ojs}
+big = ({width: 950, marginLeft: 60, marginTop: 30, marginBottom: 55, style: {fontSize: "18px"}})
+base = [[1, 2.1], [2, 2.9], [3, 4.2], [4, 4.8], [5, 6.1], [6, 6.8], [7, 8.2]]
+viewof px = Inputs.range([0, 14], {value: 12, step: 0.1, label: "The point: x"})
+viewof py = Inputs.range([0, 12], {value: 3, step: 0.1, label: "The point: y"})
+```
+
+```{ojs}
+fit = pts => {
+  const mx = d3.mean(pts, d => d[0]), my = d3.mean(pts, d => d[1]);
+  const b1 = d3.sum(pts, d => (d[0] - mx) * (d[1] - my)) / d3.sum(pts, d => (d[0] - mx) ** 2);
+  return {b0: my - b1 * mx, b1};
+}
+without = fit(base)
+withPoint = fit([...base, [px, py]])
+```
+
+```{ojs}
+Plot.plot({
+  ...big, height: 330,
+  x: {domain: [0, 14], label: "x"}, y: {domain: [0, 12], label: "y"},
+  ariaLabel: `Scatterplot with one movable point. Slope without it ${without.b1.toFixed(2)}, with it ${withPoint.b1.toFixed(2)}.`,
+  marks: [
+    Plot.line([0, 14], {x: d => d, y: d => without.b0 + without.b1 * d, stroke: "#5f6368", strokeWidth: 3, strokeDasharray: "8 6", clip: true}),
+    Plot.line([0, 14], {x: d => d, y: d => withPoint.b0 + withPoint.b1 * d, stroke: "#e8710a", strokeWidth: 4, clip: true}),
+    Plot.dot(base, {x: d => d[0], y: d => d[1], r: 7, fill: "#1a73e8"}),
+    Plot.dot([[px, py]], {x: d => d[0], y: d => d[1], r: 11, fill: "#e8710a", symbol: "diamond"})
+  ]
+})
+```
+
+::: {aria-live="polite"}
+```{ojs}
+md`Slope without the point (dashed): ${without.b1.toFixed(2)}. Slope with the point (solid): **${withPoint.b1.toFixed(2)}**`
+```
+:::

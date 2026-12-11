@@ -1,0 +1,57 @@
+---
+title: "What is a p-value?"
+format:
+  revealjs:
+    include-in-header:
+      text: |
+        <style>
+        .reveal form[class*="oi-"] { --label-width: 9em; --input-width: 22em; font-size: 0.7em; }
+        .reveal form[class*="oi-"] button { white-space: nowrap; }
+        </style>
+        <script>
+        new MutationObserver(() => {
+          document.querySelectorAll('form[class*="oi-"] input[type=range]').forEach(r => r.setAttribute("aria-label", r.form.textContent.trim()));
+          document.querySelectorAll('svg[class*="plot"]').forEach(s => s.setAttribute("role", "img"));
+          document.querySelectorAll('svg[class*="plot"] [aria-label]').forEach(g => g.removeAttribute("aria-label"));
+        }).observe(document.documentElement, {childList: true, subtree: true});
+        </script>
+execute:
+  echo: false
+---
+
+## The p-value is an area
+
+```{ojs}
+big = ({width: 950, marginLeft: 60, marginTop: 30, marginBottom: 55, style: {fontSize: "18px"}})
+jstat = require("jstat@1.9.6")
+viewof zobs = Inputs.range([-4, 4], {value: 1.8, step: 0.01, label: "Observed z"})
+viewof tails = Inputs.radio(["Two-sided", "Greater", "Less"], {value: "Two-sided", label: "Alternative"})
+```
+
+```{ojs}
+extreme = d => tails === "Two-sided" ? Math.abs(d) >= Math.abs(zobs) : tails === "Greater" ? d >= zobs : d <= zobs
+pvalue = tails === "Two-sided" ? 2 * (1 - jstat.normal.cdf(Math.abs(zobs), 0, 1))
+       : tails === "Greater" ? 1 - jstat.normal.cdf(zobs, 0, 1)
+       : jstat.normal.cdf(zobs, 0, 1)
+grid = d3.range(-4.5, 4.51, 0.01)
+```
+
+```{ojs}
+Plot.plot({
+  ...big, height: 330,
+  x: {label: "z"}, y: {label: "Density"},
+  ariaLabel: `Standard normal curve with the ${tails} tail area beyond z = ${zobs} shaded`,
+  marks: [
+    Plot.areaY(grid, {x: d => d, y: d => extreme(d) ? jstat.normal.pdf(d, 0, 1) : 0, fill: "#e8710a", fillOpacity: 0.6}),
+    Plot.line(grid, {x: d => d, y: d => jstat.normal.pdf(d, 0, 1), stroke: "#1a73e8", strokeWidth: 3}),
+    Plot.ruleX([zobs], {stroke: "#202124", strokeWidth: 2}),
+    Plot.ruleY([0])
+  ]
+})
+```
+
+::: {aria-live="polite"}
+```{ojs}
+md`p-value = **${pvalue.toFixed(4)}**`
+```
+:::

@@ -1,0 +1,36 @@
+---
+title: "Check your understanding"
+format:
+  revealjs:
+    include-in-header:
+      text: |
+        <style>
+        .reveal form[class*="oi-"] { --label-width: 9em; --input-width: 22em; font-size: 0.7em; }
+        .reveal form[class*="oi-"] button { white-space: nowrap; }
+        </style>
+        <script>
+        new MutationObserver(() => {
+          document.querySelectorAll('form[class*="oi-"] input[type=range]').forEach(r => r.setAttribute("aria-label", r.form.textContent.trim()));
+          document.querySelectorAll('svg[class*="plot"]').forEach(s => s.setAttribute("role", "img"));
+          document.querySelectorAll('svg[class*="plot"] [aria-label]').forEach(g => g.removeAttribute("aria-label"));
+        }).observe(document.documentElement, {childList: true, subtree: true});
+        </script>
+execute:
+  echo: false
+---
+
+## Your turn
+
+A sample of n = 64 comes from a population with σ = 16.
+
+What is the standard error of the mean?
+
+```{ojs}
+viewof guess = Inputs.text({label: "Your answer", placeholder: "Type a number"})
+viewof show = Inputs.toggle({label: "Show the answer"})
+```
+
+```{ojs}
+feedback = Number(guess) === 2 ? "Correct." : "Divide σ by the square root of n: 16 / 8 = 2."
+md`${show ? "**The answer is 2.** " + feedback : "Type an answer first. Then switch on the answer."}`
+```
