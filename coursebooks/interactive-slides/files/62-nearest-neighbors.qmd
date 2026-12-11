@@ -1,0 +1,65 @@
+---
+title: "Nearest neighbors"
+format:
+  revealjs:
+    controls-layout: bottom-right
+    code-copy: false
+    include-in-header:
+      text: |
+        <style>
+        .reveal form[class*="oi-"] { --label-width: 9em; --input-width: 20em; font-size: .7em; margin: .25em 0; }
+        .reveal form[class*="oi-"] :is(input, select, button) { font: inherit; accent-color: #1a73e8; }
+        .reveal form[class*="oi-"] :is([type=checkbox], [type=radio]) { width: 1em; height: 1em; }
+        .reveal form[class*="oi-"] button { padding: .1em .8em; border: 2px solid #1a73e8; border-radius: 2em; background: #fff; color: #174ea6; white-space: nowrap; cursor: pointer; }
+        .reveal .column form[class*="oi-"] { --label-width: 6.5em; --input-width: 10em; }
+        </style>
+        <script>
+        new MutationObserver(() => {
+          document.querySelectorAll('form[class*="oi-"] [type=range]').forEach(r => r.setAttribute("aria-label", r.form.textContent.trim()));
+          document.querySelectorAll('svg[class*="plot"]').forEach(s => { s.setAttribute("role", "img"); s.querySelectorAll("[aria-label]").forEach(g => g.removeAttribute("aria-label")); });
+          document.querySelectorAll(".slide-menu-button a:not([aria-label])").forEach(a => a.setAttribute("aria-label", "Slide menu"));
+        }).observe(document.documentElement, {childList: true, subtree: true});
+        document.querySelector('meta[name="viewport"]')?.setAttribute("content", "width=device-width, initial-scale=1");
+        addEventListener("visibilitychange", () => window.Reveal?.layout?.());
+        </script>
+execute:
+  echo: false
+---
+## k-nearest neighbors
+
+:::: {.columns}
+::: {.column width="44%"}
+```{ojs}
+big = ({width: 950, marginLeft: 60, marginTop: 30, marginBottom: 55, style: {fontSize: "18px"}})
+viewof k = Inputs.range([1, 15], {value: 5, step: 2, label: "Neighbors k"})
+pts = [[3.5, 3.6, "A"], [3.73, 3.7, "A"], [3.26, 3.23, "A"], [1.05, 2.78, "A"], [2.03, 3.16, "A"], [2.39, 3.8, "A"], [4.06, 3.4, "A"], [3.41, 3.12, "A"], [2.42, 2.79, "A"], [2.36, 3.5, "A"], [3.02, 3.76, "A"], [1.27, 4.15, "A"], [2.01, 2.05, "A"], [2.74, 2.27, "A"], [3.38, 2.25, "A"], [1.61, 1.9, "A"], [4.71, 3.06, "A"], [1.48, 3.01, "A"], [0.98, 5.33, "A"], [1.02, 3.62, "A"], [6.71, 3.11, "B"], [6.39, 6.3, "B"], [6.61, 5.34, "B"], [7.23, 5.21, "B"], [6.44, 4.84, "B"], [6.82, 3.78, "B"], [7.03, 4.34, "B"], [4.58, 5.47, "B"], [8.2, 6.25, "B"], [5.33, 5.91, "B"], [5.41, 4.84, "B"], [6.12, 1.99, "B"], [6.25, 3.66, "B"], [5.09, 3.08, "B"], [4.03, 3.77, "B"], [7.07, 7.17, "B"], [5.97, 6.42, "B"], [5.66, 2.51, "B"], [6.19, 5.58, "B"], [5.44, 5.39, "B"]]
+vote = (x, y, skip) => { const near = d3.sort(d3.range(pts.length).filter(i => i !== skip), i => (pts[i][0] - x) ** 2 + (pts[i][1] - y) ** 2).slice(0, k); return d3.sum(near, i => pts[i][2] === "B") > k / 2 ? "B" : "A"; }
+loo = d3.mean(pts, (p, i) => vote(p[0], p[1], i) === p[2])
+cells = d3.range(0, 9.01, 0.15).flatMap(x => d3.range(0, 8.01, 0.15).map(y => ({x, y, c: vote(x, y, -1)})))
+```
+:::
+::: {.column width="56%"}
+```{ojs}
+Plot.plot({
+  ...big, width: 560, height: 400,
+  x: {label: "x₁", domain: [0, 9]}, y: {label: "x₂", domain: [0, 8]},
+  color: {domain: ["A", "B"], range: ["#1a73e8", "#e8710a"]},
+  ariaLabel: `Decision regions for k = ${k}. Leave-one-out accuracy ${(100 * loo).toFixed(1)} percent.`,
+  marks: [
+    Plot.dot(cells, {x: "x", y: "y", r: 2, fill: "c", fillOpacity: 0.35}),
+    Plot.dot(pts, {x: d => d[0], y: d => d[1], r: 8, fill: d => d[2], symbol: d => d[2], stroke: "white", strokeWidth: 1.5})
+  ]
+})
+```
+:::
+::::
+
+::: {aria-live="polite"}
+```{ojs}
+md`k = ${k}. Leave-one-out accuracy: **${(100 * loo).toFixed(1)}%** (each point classified by its ${k} nearest other points). Circles: class A. Crosses: class B.`
+```
+
+```{ojs}
+md`<small>In R: <code>class::knn.cv(x, labels, k = ${k})</code>. Made-up data.</small>`
+```
+:::

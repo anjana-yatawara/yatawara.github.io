@@ -1,0 +1,47 @@
+---
+title: "Layout"
+format:
+  revealjs:
+    include-in-header:
+      text: |
+        <script>
+        document.querySelector('meta[name="viewport"]')?.setAttribute("content", "width=device-width, initial-scale=1");
+        new MutationObserver(() => document.querySelectorAll(".slide-menu-button a:not([aria-label])").forEach(a => a.setAttribute("aria-label", "Slide menu"))).observe(document.documentElement, {childList: true, subtree: true});
+        </script>
+---
+
+## Two columns
+
+:::: {.columns}
+::: {.column width="45%"}
+**Population**
+
+- Mean $\mu$
+- Standard deviation $\sigma$
+:::
+::: {.column width="55%"}
+**Sample of size $n$**
+
+- Mean $\bar{x}$
+- Standard error $\sigma / \sqrt{n}$
+:::
+::::
+
+## One big line {.center}
+
+::: {style="font-size: 1.6em; text-align: center;"}
+Bigger samples give steadier means.
+:::
+
+## A callout
+
+::: {.callout-tip}
+## Check
+Quadruple the sample size to halve the standard error.
+:::
+
+## More room {.smaller}
+
+Add `{.smaller}` after a slide title when a slide needs more room.
+
+Add `{.scrollable}` when it needs even more.

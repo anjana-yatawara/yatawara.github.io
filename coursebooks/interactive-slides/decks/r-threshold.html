@@ -1,6 +1,5 @@
 <!DOCTYPE html>
 <html lang="en"><head>
-<script src="site_libs/clipboard/clipboard.min.js"></script>
 <script src="site_libs/quarto-html/tabby.min.js"></script>
 <script src="site_libs/quarto-html/popper.min.js"></script>
 <script src="site_libs/quarto-html/tippy.umd.min.js"></script>
@@ -100,7 +99,7 @@
     code span.vs { color: #20794d; } /* VerbatimString */
     code span.wa { color: #5e5e5e; font-style: italic; } /* Warning */
   </style>
-  <link rel="stylesheet" href="site_libs/revealjs/dist/theme/quarto-00ad5a49dff614330cd349bcec985ec3.css">
+  <link rel="stylesheet" href="site_libs/revealjs/dist/theme/quarto-8ff5ebe66308c7ce61f2a23b19848094.css">
   <link href="site_libs/revealjs/plugin/quarto-line-highlight/line-highlight.css" rel="stylesheet">
   <link href="site_libs/revealjs/plugin/reveal-menu/menu.css" rel="stylesheet">
   <link href="site_libs/revealjs/plugin/reveal-menu/quarto-menu.css" rel="stylesheet">
@@ -195,15 +194,20 @@
   <script type="module" src="site_libs/quarto-ojs/quarto-ojs-runtime.js"></script>
   <link href="site_libs/quarto-ojs/quarto-ojs.css" rel="stylesheet">
   <style>
-  .reveal form[class*="oi-"] { --label-width: 9em; --input-width: 22em; font-size: 0.7em; }
-  .reveal form[class*="oi-"] button { white-space: nowrap; }
+  .reveal form[class*="oi-"] { --label-width: 9em; --input-width: 20em; font-size: .7em; margin: .25em 0; }
+  .reveal form[class*="oi-"] :is(input, select, button) { font: inherit; accent-color: #1a73e8; }
+  .reveal form[class*="oi-"] :is([type=checkbox], [type=radio]) { width: 1em; height: 1em; }
+  .reveal form[class*="oi-"] button { padding: .1em .8em; border: 2px solid #1a73e8; border-radius: 2em; background: #fff; color: #174ea6; white-space: nowrap; cursor: pointer; }
+  .reveal .column form[class*="oi-"] { --label-width: 6.5em; --input-width: 10em; }
   </style>
   <script>
   new MutationObserver(() => {
-    document.querySelectorAll('form[class*="oi-"] input[type=range]').forEach(r => r.setAttribute("aria-label", r.form.textContent.trim()));
-    document.querySelectorAll('svg[class*="plot"]').forEach(s => s.setAttribute("role", "img"));
-    document.querySelectorAll('svg[class*="plot"] [aria-label]').forEach(g => g.removeAttribute("aria-label"));
+    document.querySelectorAll('form[class*="oi-"] [type=range]').forEach(r => r.setAttribute("aria-label", r.form.textContent.trim()));
+    document.querySelectorAll('svg[class*="plot"]').forEach(s => { s.setAttribute("role", "img"); s.querySelectorAll("[aria-label]").forEach(g => g.removeAttribute("aria-label")); });
+    document.querySelectorAll(".slide-menu-button a:not([aria-label])").forEach(a => a.setAttribute("aria-label", "Slide menu"));
   }).observe(document.documentElement, {childList: true, subtree: true});
+  document.querySelector('meta[name="viewport"]')?.setAttribute("content", "width=device-width, initial-scale=1");
+  addEventListener("visibilitychange", () => window.Reveal?.layout?.());
   </script>
 </head>
 <body class="quarto-light">
@@ -220,9 +224,9 @@
 <section id="from-a-probability-to-a-decision" class="slide level2">
 <h2>From a probability to a decision</h2>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code hidden" id="cb1" data-startfrom="25" data-source-offset="-0"><pre class="sourceCode numberSource js number-lines code-with-copy"><code class="sourceCode javascript" style="counter-reset: source-line 24;"><span id="cb1-25"><a aria-label="25"></a>groups <span class="op">=</span> [[<span class="dv">0</span><span class="op">,</span> <span class="dv">8</span><span class="op">,</span> <span class="dv">0</span>]<span class="op">,</span> [<span class="dv">1</span><span class="op">,</span> <span class="dv">12</span><span class="op">,</span> <span class="dv">1</span>]<span class="op">,</span> [<span class="dv">2</span><span class="op">,</span> <span class="dv">18</span><span class="op">,</span> <span class="dv">5</span>]<span class="op">,</span> [<span class="dv">3</span><span class="op">,</span> <span class="dv">24</span><span class="op">,</span> <span class="dv">8</span>]<span class="op">,</span> [<span class="dv">4</span><span class="op">,</span> <span class="dv">28</span><span class="op">,</span> <span class="dv">13</span>]<span class="op">,</span> [<span class="dv">5</span><span class="op">,</span> <span class="dv">28</span><span class="op">,</span> <span class="dv">19</span>]<span class="op">,</span> [<span class="dv">6</span><span class="op">,</span> <span class="dv">24</span><span class="op">,</span> <span class="dv">19</span>]<span class="op">,</span> [<span class="dv">7</span><span class="op">,</span> <span class="dv">20</span><span class="op">,</span> <span class="dv">17</span>]<span class="op">,</span> [<span class="dv">8</span><span class="op">,</span> <span class="dv">16</span><span class="op">,</span> <span class="dv">15</span>]<span class="op">,</span> [<span class="dv">9</span><span class="op">,</span> <span class="dv">12</span><span class="op">,</span> <span class="dv">12</span>]<span class="op">,</span> [<span class="dv">10</span><span class="op">,</span> <span class="dv">10</span><span class="op">,</span> <span class="dv">10</span>]]</span>
-<span id="cb1-26"><a aria-label="26"></a>  <span class="op">.</span><span class="fu">map</span>(([hours<span class="op">,</span> n<span class="op">,</span> passed]) <span class="kw">=&gt;</span> ({hours<span class="op">,</span> n<span class="op">,</span> passed}))</span>
-<span id="cb1-27"><a aria-label="27"></a>viewof cut <span class="op">=</span> Inputs<span class="op">.</span><span class="fu">range</span>([<span class="fl">0.05</span><span class="op">,</span> <span class="fl">0.95</span>]<span class="op">,</span> {<span class="dt">value</span><span class="op">:</span> <span class="fl">0.5</span><span class="op">,</span> <span class="dt">step</span><span class="op">:</span> <span class="fl">0.05</span><span class="op">,</span> <span class="dt">label</span><span class="op">:</span> <span class="st">"Threshold"</span>})</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="sourceCode cell-code hidden" id="cb1" data-startfrom="32" data-source-offset="-0"><pre class="sourceCode numberSource js number-lines"><code class="sourceCode javascript" style="counter-reset: source-line 31;"><span id="cb1-32"><a aria-label="32"></a>groups <span class="op">=</span> [[<span class="dv">0</span><span class="op">,</span> <span class="dv">8</span><span class="op">,</span> <span class="dv">0</span>]<span class="op">,</span> [<span class="dv">1</span><span class="op">,</span> <span class="dv">12</span><span class="op">,</span> <span class="dv">1</span>]<span class="op">,</span> [<span class="dv">2</span><span class="op">,</span> <span class="dv">18</span><span class="op">,</span> <span class="dv">5</span>]<span class="op">,</span> [<span class="dv">3</span><span class="op">,</span> <span class="dv">24</span><span class="op">,</span> <span class="dv">8</span>]<span class="op">,</span> [<span class="dv">4</span><span class="op">,</span> <span class="dv">28</span><span class="op">,</span> <span class="dv">13</span>]<span class="op">,</span> [<span class="dv">5</span><span class="op">,</span> <span class="dv">28</span><span class="op">,</span> <span class="dv">19</span>]<span class="op">,</span> [<span class="dv">6</span><span class="op">,</span> <span class="dv">24</span><span class="op">,</span> <span class="dv">19</span>]<span class="op">,</span> [<span class="dv">7</span><span class="op">,</span> <span class="dv">20</span><span class="op">,</span> <span class="dv">17</span>]<span class="op">,</span> [<span class="dv">8</span><span class="op">,</span> <span class="dv">16</span><span class="op">,</span> <span class="dv">15</span>]<span class="op">,</span> [<span class="dv">9</span><span class="op">,</span> <span class="dv">12</span><span class="op">,</span> <span class="dv">12</span>]<span class="op">,</span> [<span class="dv">10</span><span class="op">,</span> <span class="dv">10</span><span class="op">,</span> <span class="dv">10</span>]]</span>
+<span id="cb1-33"><a aria-label="33"></a>  <span class="op">.</span><span class="fu">map</span>(([hours<span class="op">,</span> n<span class="op">,</span> passed]) <span class="kw">=&gt;</span> ({hours<span class="op">,</span> n<span class="op">,</span> passed}))</span>
+<span id="cb1-34"><a aria-label="34"></a>viewof cut <span class="op">=</span> Inputs<span class="op">.</span><span class="fu">range</span>([<span class="fl">0.05</span><span class="op">,</span> <span class="fl">0.95</span>]<span class="op">,</span> {<span class="dt">value</span><span class="op">:</span> <span class="fl">0.5</span><span class="op">,</span> <span class="dt">step</span><span class="op">:</span> <span class="fl">0.05</span><span class="op">,</span> <span class="dt">label</span><span class="op">:</span> <span class="st">"Threshold"</span>})</span></code></pre></div>
 <div class="cell-output cell-output-display">
 <div>
 <div id="ojs-cell-1-1" data-nodetype="declaration">
@@ -239,15 +243,15 @@
 </div>
 </div>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code hidden" id="cb2" data-startfrom="30" data-source-offset="0"><pre class="sourceCode numberSource js number-lines code-with-copy"><code class="sourceCode javascript" style="counter-reset: source-line 29;"><span id="cb2-30"><a aria-label="30"></a>t <span class="op">=</span> {</span>
-<span id="cb2-31"><a aria-label="31"></a>  <span class="kw">let</span> tp <span class="op">=</span> <span class="dv">0</span><span class="op">,</span> fn <span class="op">=</span> <span class="dv">0</span><span class="op">,</span> fp <span class="op">=</span> <span class="dv">0</span><span class="op">,</span> tn <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
-<span id="cb2-32"><a aria-label="32"></a>  <span class="cf">for</span> (<span class="kw">const</span> g <span class="kw">of</span> groups) {</span>
-<span id="cb2-33"><a aria-label="33"></a>    <span class="kw">const</span> saysPass <span class="op">=</span> <span class="dv">1</span> <span class="op">/</span> (<span class="dv">1</span> <span class="op">+</span> <span class="bu">Math</span><span class="op">.</span><span class="fu">exp</span>(<span class="fl">2.8</span> <span class="op">-</span> <span class="fl">0.7</span> <span class="op">*</span> g<span class="op">.</span><span class="at">hours</span>)) <span class="op">&gt;=</span> cut<span class="op">;</span></span>
-<span id="cb2-34"><a aria-label="34"></a>    <span class="cf">if</span> (saysPass) { tp <span class="op">+=</span> g<span class="op">.</span><span class="at">passed</span><span class="op">;</span> fp <span class="op">+=</span> g<span class="op">.</span><span class="at">n</span> <span class="op">-</span> g<span class="op">.</span><span class="at">passed</span><span class="op">;</span> }</span>
-<span id="cb2-35"><a aria-label="35"></a>    <span class="cf">else</span> { fn <span class="op">+=</span> g<span class="op">.</span><span class="at">passed</span><span class="op">;</span> tn <span class="op">+=</span> g<span class="op">.</span><span class="at">n</span> <span class="op">-</span> g<span class="op">.</span><span class="at">passed</span><span class="op">;</span> }</span>
-<span id="cb2-36"><a aria-label="36"></a>  }</span>
-<span id="cb2-37"><a aria-label="37"></a>  <span class="cf">return</span> {tp<span class="op">,</span> fn<span class="op">,</span> fp<span class="op">,</span> tn}<span class="op">;</span></span>
-<span id="cb2-38"><a aria-label="38"></a>}</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="sourceCode cell-code hidden" id="cb2" data-startfrom="37" data-source-offset="0"><pre class="sourceCode numberSource js number-lines"><code class="sourceCode javascript" style="counter-reset: source-line 36;"><span id="cb2-37"><a aria-label="37"></a>t <span class="op">=</span> {</span>
+<span id="cb2-38"><a aria-label="38"></a>  <span class="kw">let</span> tp <span class="op">=</span> <span class="dv">0</span><span class="op">,</span> fn <span class="op">=</span> <span class="dv">0</span><span class="op">,</span> fp <span class="op">=</span> <span class="dv">0</span><span class="op">,</span> tn <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb2-39"><a aria-label="39"></a>  <span class="cf">for</span> (<span class="kw">const</span> g <span class="kw">of</span> groups) {</span>
+<span id="cb2-40"><a aria-label="40"></a>    <span class="kw">const</span> saysPass <span class="op">=</span> <span class="dv">1</span> <span class="op">/</span> (<span class="dv">1</span> <span class="op">+</span> <span class="bu">Math</span><span class="op">.</span><span class="fu">exp</span>(<span class="fl">2.8</span> <span class="op">-</span> <span class="fl">0.7</span> <span class="op">*</span> g<span class="op">.</span><span class="at">hours</span>)) <span class="op">&gt;=</span> cut<span class="op">;</span></span>
+<span id="cb2-41"><a aria-label="41"></a>    <span class="cf">if</span> (saysPass) { tp <span class="op">+=</span> g<span class="op">.</span><span class="at">passed</span><span class="op">;</span> fp <span class="op">+=</span> g<span class="op">.</span><span class="at">n</span> <span class="op">-</span> g<span class="op">.</span><span class="at">passed</span><span class="op">;</span> }</span>
+<span id="cb2-42"><a aria-label="42"></a>    <span class="cf">else</span> { fn <span class="op">+=</span> g<span class="op">.</span><span class="at">passed</span><span class="op">;</span> tn <span class="op">+=</span> g<span class="op">.</span><span class="at">n</span> <span class="op">-</span> g<span class="op">.</span><span class="at">passed</span><span class="op">;</span> }</span>
+<span id="cb2-43"><a aria-label="43"></a>  }</span>
+<span id="cb2-44"><a aria-label="44"></a>  <span class="cf">return</span> {tp<span class="op">,</span> fn<span class="op">,</span> fp<span class="op">,</span> tn}<span class="op">;</span></span>
+<span id="cb2-45"><a aria-label="45"></a>}</span></code></pre></div>
 <div class="cell-output cell-output-display">
 <div id="ojs-cell-2" data-nodetype="declaration">
 
@@ -255,14 +259,14 @@
 </div>
 </div>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code hidden" id="cb3" data-startfrom="42" data-source-offset="0"><pre class="sourceCode numberSource js number-lines code-with-copy"><code class="sourceCode javascript" style="counter-reset: source-line 41;"><span id="cb3-42"><a aria-label="42"></a>htl<span class="op">.</span><span class="fu">html</span><span class="vs">`&lt;table style="font-size: 0.8em; margin: 0.4em 0;"&gt;</span></span>
-<span id="cb3-43"><a aria-label="43"></a><span class="vs">  &lt;caption&gt;The model says pass when the fitted probability is at least </span><span class="sc">${</span>cut<span class="op">.</span><span class="fu">toFixed</span>(<span class="dv">2</span>)<span class="sc">}</span><span class="vs">&lt;/caption&gt;</span></span>
-<span id="cb3-44"><a aria-label="44"></a><span class="vs">  &lt;thead&gt;&lt;tr&gt;&lt;td&gt;&lt;/td&gt;&lt;th scope="col"&gt;Model says pass&lt;/th&gt;&lt;th scope="col"&gt;Model says not pass&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;</span></span>
-<span id="cb3-45"><a aria-label="45"></a><span class="vs">  &lt;tbody&gt;</span></span>
-<span id="cb3-46"><a aria-label="46"></a><span class="vs">    &lt;tr&gt;&lt;th scope="row"&gt;Passed&lt;/th&gt;&lt;td&gt;</span><span class="sc">${</span>t<span class="op">.</span><span class="at">tp</span><span class="sc">}</span><span class="vs">&lt;/td&gt;&lt;td&gt;</span><span class="sc">${</span>t<span class="op">.</span><span class="at">fn</span><span class="sc">}</span><span class="vs">&lt;/td&gt;&lt;/tr&gt;</span></span>
-<span id="cb3-47"><a aria-label="47"></a><span class="vs">    &lt;tr&gt;&lt;th scope="row"&gt;Did not pass&lt;/th&gt;&lt;td&gt;</span><span class="sc">${</span>t<span class="op">.</span><span class="at">fp</span><span class="sc">}</span><span class="vs">&lt;/td&gt;&lt;td&gt;</span><span class="sc">${</span>t<span class="op">.</span><span class="at">tn</span><span class="sc">}</span><span class="vs">&lt;/td&gt;&lt;/tr&gt;</span></span>
-<span id="cb3-48"><a aria-label="48"></a><span class="vs">  &lt;/tbody&gt;</span></span>
-<span id="cb3-49"><a aria-label="49"></a><span class="vs">&lt;/table&gt;`</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="sourceCode cell-code hidden" id="cb3" data-startfrom="49" data-source-offset="0"><pre class="sourceCode numberSource js number-lines"><code class="sourceCode javascript" style="counter-reset: source-line 48;"><span id="cb3-49"><a aria-label="49"></a>htl<span class="op">.</span><span class="fu">html</span><span class="vs">`&lt;table style="font-size: 0.8em; margin: 0.4em 0;"&gt;</span></span>
+<span id="cb3-50"><a aria-label="50"></a><span class="vs">  &lt;caption&gt;Model: σ(−2.8 + 0.7 × hours). It says pass when this is at least </span><span class="sc">${</span>cut<span class="op">.</span><span class="fu">toFixed</span>(<span class="dv">2</span>)<span class="sc">}</span><span class="vs">.&lt;/caption&gt;</span></span>
+<span id="cb3-51"><a aria-label="51"></a><span class="vs">  &lt;thead&gt;&lt;tr&gt;&lt;td&gt;&lt;/td&gt;&lt;th scope="col"&gt;Model says pass&lt;/th&gt;&lt;th scope="col"&gt;Model says not pass&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;</span></span>
+<span id="cb3-52"><a aria-label="52"></a><span class="vs">  &lt;tbody&gt;</span></span>
+<span id="cb3-53"><a aria-label="53"></a><span class="vs">    &lt;tr&gt;&lt;th scope="row"&gt;Passed&lt;/th&gt;&lt;td&gt;</span><span class="sc">${</span>t<span class="op">.</span><span class="at">tp</span><span class="sc">}</span><span class="vs">&lt;/td&gt;&lt;td&gt;</span><span class="sc">${</span>t<span class="op">.</span><span class="at">fn</span><span class="sc">}</span><span class="vs">&lt;/td&gt;&lt;/tr&gt;</span></span>
+<span id="cb3-54"><a aria-label="54"></a><span class="vs">    &lt;tr&gt;&lt;th scope="row"&gt;Did not pass&lt;/th&gt;&lt;td&gt;</span><span class="sc">${</span>t<span class="op">.</span><span class="at">fp</span><span class="sc">}</span><span class="vs">&lt;/td&gt;&lt;td&gt;</span><span class="sc">${</span>t<span class="op">.</span><span class="at">tn</span><span class="sc">}</span><span class="vs">&lt;/td&gt;&lt;/tr&gt;</span></span>
+<span id="cb3-55"><a aria-label="55"></a><span class="vs">  &lt;/tbody&gt;</span></span>
+<span id="cb3-56"><a aria-label="56"></a><span class="vs">&lt;/table&gt;`</span></span></code></pre></div>
 <div class="cell-output cell-output-display">
 <div id="ojs-cell-3" data-nodetype="expression">
 
@@ -271,7 +275,7 @@
 </div>
 <div aria-live="polite">
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code hidden" id="cb4" data-startfrom="54" data-source-offset="0"><pre class="sourceCode numberSource js number-lines code-with-copy"><code class="sourceCode javascript" style="counter-reset: source-line 53;"><span id="cb4-54"><a aria-label="54"></a><span class="fu">md</span><span class="vs">`Right: **</span><span class="sc">${</span>t<span class="op">.</span><span class="at">tp</span> <span class="op">+</span> t<span class="op">.</span><span class="at">tn</span><span class="sc">}</span><span class="vs"> of 200**. Of those who passed, the model finds </span><span class="sc">${</span>(<span class="dv">100</span> <span class="op">*</span> t<span class="op">.</span><span class="at">tp</span> <span class="op">/</span> (t<span class="op">.</span><span class="at">tp</span> <span class="op">+</span> t<span class="op">.</span><span class="at">fn</span>))<span class="op">.</span><span class="fu">toFixed</span>(<span class="dv">0</span>)<span class="sc">}</span><span class="vs">%. Of those who did not, it finds </span><span class="sc">${</span>(<span class="dv">100</span> <span class="op">*</span> t<span class="op">.</span><span class="at">tn</span> <span class="op">/</span> (t<span class="op">.</span><span class="at">tn</span> <span class="op">+</span> t<span class="op">.</span><span class="at">fp</span>))<span class="op">.</span><span class="fu">toFixed</span>(<span class="dv">0</span>)<span class="sc">}</span><span class="vs">%.`</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="sourceCode cell-code hidden" id="cb4" data-startfrom="61" data-source-offset="0"><pre class="sourceCode numberSource js number-lines"><code class="sourceCode javascript" style="counter-reset: source-line 60;"><span id="cb4-61"><a aria-label="61"></a><span class="fu">md</span><span class="vs">`Right: **</span><span class="sc">${</span>t<span class="op">.</span><span class="at">tp</span> <span class="op">+</span> t<span class="op">.</span><span class="at">tn</span><span class="sc">}</span><span class="vs"> of 200**. Of those who passed, the model finds </span><span class="sc">${</span>(<span class="dv">100</span> <span class="op">*</span> t<span class="op">.</span><span class="at">tp</span> <span class="op">/</span> (t<span class="op">.</span><span class="at">tp</span> <span class="op">+</span> t<span class="op">.</span><span class="at">fn</span>))<span class="op">.</span><span class="fu">toFixed</span>(<span class="dv">0</span>)<span class="sc">}</span><span class="vs">%. Of those who did not, it finds </span><span class="sc">${</span>(<span class="dv">100</span> <span class="op">*</span> t<span class="op">.</span><span class="at">tn</span> <span class="op">/</span> (t<span class="op">.</span><span class="at">tn</span> <span class="op">+</span> t<span class="op">.</span><span class="at">fp</span>))<span class="op">.</span><span class="fu">toFixed</span>(<span class="dv">0</span>)<span class="sc">}</span><span class="vs">%.`</span></span></code></pre></div>
 <div class="cell-output cell-output-display">
 <div id="ojs-cell-4" data-nodetype="expression">
 
@@ -329,7 +333,7 @@
         controlsTutorial: false,
 
         // Determines where controls appear, "edges" or "bottom-right"
-        controlsLayout: 'edges',
+        controlsLayout: 'bottom-right',
 
         // Visibility rule for backwards navigation arrows; "faded", "hidden"
         // or "visible"
@@ -499,7 +503,7 @@
       });
     </script>
     <script type="ojs-module-contents">
-    eyJjb250ZW50cyI6W3sibWV0aG9kTmFtZSI6ImludGVycHJldCIsImNlbGxOYW1lIjoib2pzLWNlbGwtMSIsImlubGluZSI6ZmFsc2UsInNvdXJjZSI6Imdyb3VwcyA9IFtbMCwgOCwgMF0sIFsxLCAxMiwgMV0sIFsyLCAxOCwgNV0sIFszLCAyNCwgOF0sIFs0LCAyOCwgMTNdLCBbNSwgMjgsIDE5XSwgWzYsIDI0LCAxOV0sIFs3LCAyMCwgMTddLCBbOCwgMTYsIDE1XSwgWzksIDEyLCAxMl0sIFsxMCwgMTAsIDEwXV1cbiAgLm1hcCgoW2hvdXJzLCBuLCBwYXNzZWRdKSA9PiAoe2hvdXJzLCBuLCBwYXNzZWR9KSlcbnZpZXdvZiBjdXQgPSBJbnB1dHMucmFuZ2UoWzAuMDUsIDAuOTVdLCB7dmFsdWU6IDAuNSwgc3RlcDogMC4wNSwgbGFiZWw6IFwiVGhyZXNob2xkXCJ9KVxuIn0seyJtZXRob2ROYW1lIjoiaW50ZXJwcmV0IiwiY2VsbE5hbWUiOiJvanMtY2VsbC0yIiwiaW5saW5lIjpmYWxzZSwic291cmNlIjoidCA9IHtcbiAgbGV0IHRwID0gMCwgZm4gPSAwLCBmcCA9IDAsIHRuID0gMDtcbiAgZm9yIChjb25zdCBnIG9mIGdyb3Vwcykge1xuICAgIGNvbnN0IHNheXNQYXNzID0gMSAvICgxICsgTWF0aC5leHAoMi44IC0gMC43ICogZy5ob3VycykpID49IGN1dDtcbiAgICBpZiAoc2F5c1Bhc3MpIHsgdHAgKz0gZy5wYXNzZWQ7IGZwICs9IGcubiAtIGcucGFzc2VkOyB9XG4gICAgZWxzZSB7IGZuICs9IGcucGFzc2VkOyB0biArPSBnLm4gLSBnLnBhc3NlZDsgfVxuICB9XG4gIHJldHVybiB7dHAsIGZuLCBmcCwgdG59O1xufVxuIn0seyJtZXRob2ROYW1lIjoiaW50ZXJwcmV0IiwiY2VsbE5hbWUiOiJvanMtY2VsbC0zIiwiaW5saW5lIjpmYWxzZSwic291cmNlIjoiaHRsLmh0bWxgPHRhYmxlIHN0eWxlPVwiZm9udC1zaXplOiAwLjhlbTsgbWFyZ2luOiAwLjRlbSAwO1wiPlxuICA8Y2FwdGlvbj5UaGUgbW9kZWwgc2F5cyBwYXNzIHdoZW4gdGhlIGZpdHRlZCBwcm9iYWJpbGl0eSBpcyBhdCBsZWFzdCAke2N1dC50b0ZpeGVkKDIpfTwvY2FwdGlvbj5cbiAgPHRoZWFkPjx0cj48dGQ+PC90ZD48dGggc2NvcGU9XCJjb2xcIj5Nb2RlbCBzYXlzIHBhc3M8L3RoPjx0aCBzY29wZT1cImNvbFwiPk1vZGVsIHNheXMgbm90IHBhc3M8L3RoPjwvdHI+PC90aGVhZD5cbiAgPHRib2R5PlxuICAgIDx0cj48dGggc2NvcGU9XCJyb3dcIj5QYXNzZWQ8L3RoPjx0ZD4ke3QudHB9PC90ZD48dGQ+JHt0LmZufTwvdGQ+PC90cj5cbiAgICA8dHI+PHRoIHNjb3BlPVwicm93XCI+RGlkIG5vdCBwYXNzPC90aD48dGQ+JHt0LmZwfTwvdGQ+PHRkPiR7dC50bn08L3RkPjwvdHI+XG4gIDwvdGJvZHk+XG48L3RhYmxlPmBcbiJ9LHsibWV0aG9kTmFtZSI6ImludGVycHJldCIsImNlbGxOYW1lIjoib2pzLWNlbGwtNCIsImlubGluZSI6ZmFsc2UsInNvdXJjZSI6Im1kYFJpZ2h0OiAqKiR7dC50cCArIHQudG59IG9mIDIwMCoqLiBPZiB0aG9zZSB3aG8gcGFzc2VkLCB0aGUgbW9kZWwgZmluZHMgJHsoMTAwICogdC50cCAvICh0LnRwICsgdC5mbikpLnRvRml4ZWQoMCl9JS4gT2YgdGhvc2Ugd2hvIGRpZCBub3QsIGl0IGZpbmRzICR7KDEwMCAqIHQudG4gLyAodC50biArIHQuZnApKS50b0ZpeGVkKDApfSUuYFxuIn0seyJtZXRob2ROYW1lIjoiaW50ZXJwcmV0UXVpZXQiLCJzb3VyY2UiOiJzaGlueUlucHV0KCdjdXQnKSJ9XX0=
+    eyJjb250ZW50cyI6W3sibWV0aG9kTmFtZSI6ImludGVycHJldCIsImNlbGxOYW1lIjoib2pzLWNlbGwtMSIsImlubGluZSI6ZmFsc2UsInNvdXJjZSI6Imdyb3VwcyA9IFtbMCwgOCwgMF0sIFsxLCAxMiwgMV0sIFsyLCAxOCwgNV0sIFszLCAyNCwgOF0sIFs0LCAyOCwgMTNdLCBbNSwgMjgsIDE5XSwgWzYsIDI0LCAxOV0sIFs3LCAyMCwgMTddLCBbOCwgMTYsIDE1XSwgWzksIDEyLCAxMl0sIFsxMCwgMTAsIDEwXV1cbiAgLm1hcCgoW2hvdXJzLCBuLCBwYXNzZWRdKSA9PiAoe2hvdXJzLCBuLCBwYXNzZWR9KSlcbnZpZXdvZiBjdXQgPSBJbnB1dHMucmFuZ2UoWzAuMDUsIDAuOTVdLCB7dmFsdWU6IDAuNSwgc3RlcDogMC4wNSwgbGFiZWw6IFwiVGhyZXNob2xkXCJ9KVxuIn0seyJtZXRob2ROYW1lIjoiaW50ZXJwcmV0IiwiY2VsbE5hbWUiOiJvanMtY2VsbC0yIiwiaW5saW5lIjpmYWxzZSwic291cmNlIjoidCA9IHtcbiAgbGV0IHRwID0gMCwgZm4gPSAwLCBmcCA9IDAsIHRuID0gMDtcbiAgZm9yIChjb25zdCBnIG9mIGdyb3Vwcykge1xuICAgIGNvbnN0IHNheXNQYXNzID0gMSAvICgxICsgTWF0aC5leHAoMi44IC0gMC43ICogZy5ob3VycykpID49IGN1dDtcbiAgICBpZiAoc2F5c1Bhc3MpIHsgdHAgKz0gZy5wYXNzZWQ7IGZwICs9IGcubiAtIGcucGFzc2VkOyB9XG4gICAgZWxzZSB7IGZuICs9IGcucGFzc2VkOyB0biArPSBnLm4gLSBnLnBhc3NlZDsgfVxuICB9XG4gIHJldHVybiB7dHAsIGZuLCBmcCwgdG59O1xufVxuIn0seyJtZXRob2ROYW1lIjoiaW50ZXJwcmV0IiwiY2VsbE5hbWUiOiJvanMtY2VsbC0zIiwiaW5saW5lIjpmYWxzZSwic291cmNlIjoiaHRsLmh0bWxgPHRhYmxlIHN0eWxlPVwiZm9udC1zaXplOiAwLjhlbTsgbWFyZ2luOiAwLjRlbSAwO1wiPlxuICA8Y2FwdGlvbj5Nb2RlbDogz4Mo4oiSMi44ICsgMC43IMOXIGhvdXJzKS4gSXQgc2F5cyBwYXNzIHdoZW4gdGhpcyBpcyBhdCBsZWFzdCAke2N1dC50b0ZpeGVkKDIpfS48L2NhcHRpb24+XG4gIDx0aGVhZD48dHI+PHRkPjwvdGQ+PHRoIHNjb3BlPVwiY29sXCI+TW9kZWwgc2F5cyBwYXNzPC90aD48dGggc2NvcGU9XCJjb2xcIj5Nb2RlbCBzYXlzIG5vdCBwYXNzPC90aD48L3RyPjwvdGhlYWQ+XG4gIDx0Ym9keT5cbiAgICA8dHI+PHRoIHNjb3BlPVwicm93XCI+UGFzc2VkPC90aD48dGQ+JHt0LnRwfTwvdGQ+PHRkPiR7dC5mbn08L3RkPjwvdHI+XG4gICAgPHRyPjx0aCBzY29wZT1cInJvd1wiPkRpZCBub3QgcGFzczwvdGg+PHRkPiR7dC5mcH08L3RkPjx0ZD4ke3QudG59PC90ZD48L3RyPlxuICA8L3Rib2R5PlxuPC90YWJsZT5gXG4ifSx7Im1ldGhvZE5hbWUiOiJpbnRlcnByZXQiLCJjZWxsTmFtZSI6Im9qcy1jZWxsLTQiLCJpbmxpbmUiOmZhbHNlLCJzb3VyY2UiOiJtZGBSaWdodDogKioke3QudHAgKyB0LnRufSBvZiAyMDAqKi4gT2YgdGhvc2Ugd2hvIHBhc3NlZCwgdGhlIG1vZGVsIGZpbmRzICR7KDEwMCAqIHQudHAgLyAodC50cCArIHQuZm4pKS50b0ZpeGVkKDApfSUuIE9mIHRob3NlIHdobyBkaWQgbm90LCBpdCBmaW5kcyAkeygxMDAgKiB0LnRuIC8gKHQudG4gKyB0LmZwKSkudG9GaXhlZCgwKX0lLmBcbiJ9LHsibWV0aG9kTmFtZSI6ImludGVycHJldFF1aWV0Iiwic291cmNlIjoic2hpbnlJbnB1dCgnY3V0JykifV19
     </script>
     <script type="module">
     if (window.location.protocol === "file:") { alert("The OJS runtime does not work with file:// URLs. Please use a web server to view this document."); }
@@ -515,68 +519,6 @@
         tabsets.forEach(function(tabset) {
           const tabby = new Tabby('#' + tabset.id);
         });
-        const isCodeAnnotation = (el) => {
-          for (const clz of el.classList) {
-            if (clz.startsWith('code-annotation-')) {                     
-              return true;
-            }
-          }
-          return false;
-        }
-        const onCopySuccess = function(e) {
-          // button target
-          const button = e.trigger;
-          // don't keep focus
-          button.blur();
-          // flash "checked"
-          button.classList.add('code-copy-button-checked');
-          var currentTitle = button.getAttribute("title");
-          button.setAttribute("title", "Copied!");
-          let tooltip;
-          if (window.bootstrap) {
-            button.setAttribute("data-bs-toggle", "tooltip");
-            button.setAttribute("data-bs-placement", "left");
-            button.setAttribute("data-bs-title", "Copied!");
-            tooltip = new bootstrap.Tooltip(button, 
-              { trigger: "manual", 
-                customClass: "code-copy-button-tooltip",
-                offset: [0, -8]});
-            tooltip.show();    
-          }
-          setTimeout(function() {
-            if (tooltip) {
-              tooltip.hide();
-              button.removeAttribute("data-bs-title");
-              button.removeAttribute("data-bs-toggle");
-              button.removeAttribute("data-bs-placement");
-            }
-            button.setAttribute("title", currentTitle);
-            button.classList.remove('code-copy-button-checked');
-          }, 1000);
-          // clear code selection
-          e.clearSelection();
-        }
-        const getTextToCopy = function(trigger) {
-          const outerScaffold = trigger.parentElement.cloneNode(true);
-          const codeEl = outerScaffold.querySelector('code');
-          for (const childEl of codeEl.children) {
-            if (isCodeAnnotation(childEl)) {
-              childEl.remove();
-            }
-          }
-          return codeEl.innerText;
-        }
-        const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
-          text: getTextToCopy
-        });
-        clipboard.on('success', onCopySuccess);
-        if (window.document.getElementById('quarto-embedded-source-code-modal')) {
-          const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
-            text: getTextToCopy,
-            container: window.document.getElementById('quarto-embedded-source-code-modal')
-          });
-          clipboardModal.on('success', onCopySuccess);
-        }
           var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
           var mailtoRegex = new RegExp(/^mailto:/);
             var filterRegex = new RegExp('/' + window.location.host + '/');

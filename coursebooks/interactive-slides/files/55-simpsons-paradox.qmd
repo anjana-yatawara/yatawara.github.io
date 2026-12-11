@@ -1,0 +1,69 @@
+---
+title: "Simpson's paradox"
+format:
+  revealjs:
+    controls-layout: bottom-right
+    code-copy: false
+    include-in-header:
+      text: |
+        <style>
+        .reveal form[class*="oi-"] { --label-width: 9em; --input-width: 20em; font-size: .7em; margin: .25em 0; }
+        .reveal form[class*="oi-"] :is(input, select, button) { font: inherit; accent-color: #1a73e8; }
+        .reveal form[class*="oi-"] :is([type=checkbox], [type=radio]) { width: 1em; height: 1em; }
+        .reveal form[class*="oi-"] button { padding: .1em .8em; border: 2px solid #1a73e8; border-radius: 2em; background: #fff; color: #174ea6; white-space: nowrap; cursor: pointer; }
+        .reveal .column form[class*="oi-"] { --label-width: 6.5em; --input-width: 10em; }
+        </style>
+        <script>
+        new MutationObserver(() => {
+          document.querySelectorAll('form[class*="oi-"] [type=range]').forEach(r => r.setAttribute("aria-label", r.form.textContent.trim()));
+          document.querySelectorAll('svg[class*="plot"]').forEach(s => { s.setAttribute("role", "img"); s.querySelectorAll("[aria-label]").forEach(g => g.removeAttribute("aria-label")); });
+          document.querySelectorAll(".slide-menu-button a:not([aria-label])").forEach(a => a.setAttribute("aria-label", "Slide menu"));
+        }).observe(document.documentElement, {childList: true, subtree: true});
+        document.querySelector('meta[name="viewport"]')?.setAttribute("content", "width=device-width, initial-scale=1");
+        addEventListener("visibilitychange", () => window.Reveal?.layout?.());
+        </script>
+execute:
+  echo: false
+---
+## Simpson's paradox
+
+:::: {.columns}
+::: {.column width="44%"}
+```{ojs}
+big = ({width: 950, marginLeft: 60, marginTop: 30, marginBottom: 55, style: {fontSize: "18px"}})
+viewof gap = Inputs.range([0, 8], {value: 5, step: 0.1, label: "Gap between groups"})
+ols = (x, y) => { const mx = d3.mean(x), my = d3.mean(y), sxx = d3.sum(x, v => (v - mx) ** 2), b1 = d3.sum(x, (v, i) => (v - mx) * (y[i] - my)) / sxx; return {b0: my - b1 * mx, b1, sxx, mx}; }
+pm = v => (v < 0 ? "− " : "+ ") + Math.abs(v).toFixed(3)
+base = d3.range(1, 9)
+e = [0.4, -0.3, 0.2, -0.5, 0.6, -0.2, 0.1, -0.3]
+pts = [...base.map((v, i) => ({g: "A", x: v, y: 9 - 0.5 * v + e[i]})), ...base.map((v, i) => ({g: "B", x: v + gap, y: 9 - 0.5 * v + 1.5 * gap + e[i]}))]
+all = ols(pts.map(d => d.x), pts.map(d => d.y))
+fa = ols(base, pts.slice(0, 8).map(d => d.y))
+fb = ols(pts.slice(8).map(d => d.x), pts.slice(8).map(d => d.y))
+```
+:::
+::: {.column width="56%"}
+```{ojs}
+Plot.plot({
+  ...big, width: 560, height: 340,
+  x: {label: "x", domain: [0, 17]}, y: {label: "y", domain: [3, 22]},
+  color: {domain: ["A", "B"], range: ["#1a73e8", "#e8710a"]},
+  ariaLabel: `Two groups. Slope inside each group ${fa.b1.toFixed(2)}. Slope ignoring groups ${all.b1.toFixed(2)}.`,
+  marks: [
+    Plot.line([0, 17], {x: d => d, y: d => all.b0 + all.b1 * d, stroke: "#202124", strokeWidth: 3, strokeDasharray: "8 6"}),
+    Plot.line([1, 8], {x: d => d, y: d => fa.b0 + fa.b1 * d, stroke: "#1a73e8", strokeWidth: 3}),
+    Plot.line([1 + gap, 8 + gap], {x: d => d, y: d => fb.b0 + fb.b1 * d, stroke: "#e8710a", strokeWidth: 3}),
+    Plot.dot(pts, {x: "x", y: "y", r: 7, fill: "g", symbol: "g"})
+  ]
+})
+```
+:::
+::::
+
+::: {aria-live="polite"}
+```{ojs}
+md`Slope inside each group: **${fa.b1.toFixed(3)}** (A, circles) and **${fb.b1.toFixed(3)}** (B, crosses). Slope ignoring the groups (dashed): **${pm(all.b1)}**. ${all.b1 > 0 ? "The sign has flipped." : "Same sign as inside the groups."}`
+```
+
+<small>In R: <code>lm(y ~ x)</code> ignores the groups; <code>lm(y ~ x + group)</code> adjusts for them. Made-up data.</small>
+:::

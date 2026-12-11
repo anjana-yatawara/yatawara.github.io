@@ -1,0 +1,65 @@
+---
+title: "Expected value"
+format:
+  revealjs:
+    controls-layout: bottom-right
+    code-copy: false
+    include-in-header:
+      text: |
+        <style>
+        .reveal form[class*="oi-"] { --label-width: 9em; --input-width: 20em; font-size: .7em; margin: .25em 0; }
+        .reveal form[class*="oi-"] :is(input, select, button) { font: inherit; accent-color: #1a73e8; }
+        .reveal form[class*="oi-"] :is([type=checkbox], [type=radio]) { width: 1em; height: 1em; }
+        .reveal form[class*="oi-"] button { padding: .1em .8em; border: 2px solid #1a73e8; border-radius: 2em; background: #fff; color: #174ea6; white-space: nowrap; cursor: pointer; }
+        .reveal .column form[class*="oi-"] { --label-width: 6.5em; --input-width: 10em; }
+        </style>
+        <script>
+        new MutationObserver(() => {
+          document.querySelectorAll('form[class*="oi-"] [type=range]').forEach(r => r.setAttribute("aria-label", r.form.textContent.trim()));
+          document.querySelectorAll('svg[class*="plot"]').forEach(s => { s.setAttribute("role", "img"); s.querySelectorAll("[aria-label]").forEach(g => g.removeAttribute("aria-label")); });
+          document.querySelectorAll(".slide-menu-button a:not([aria-label])").forEach(a => a.setAttribute("aria-label", "Slide menu"));
+        }).observe(document.documentElement, {childList: true, subtree: true});
+        document.querySelector('meta[name="viewport"]')?.setAttribute("content", "width=device-width, initial-scale=1");
+        addEventListener("visibilitychange", () => window.Reveal?.layout?.());
+        </script>
+execute:
+  echo: false
+---
+## Expected value: the balance point
+
+:::: {.columns}
+::: {.column width="44%"}
+```{ojs}
+big = ({width: 950, marginLeft: 60, marginTop: 30, marginBottom: 55, style: {fontSize: "18px"}})
+viewof w0 = Inputs.range([0, 10], {value: 1, step: 1, label: "Weight on 0"})
+viewof w1 = Inputs.range([0, 10], {value: 3, step: 1, label: "Weight on 1"})
+viewof w2 = Inputs.range([0, 10], {value: 4, step: 1, label: "Weight on 2"})
+viewof w3 = Inputs.range([0, 10], {value: 1, step: 1, label: "Weight on 3"})
+viewof w4 = Inputs.range([0, 10], {value: 1, step: 1, label: "Weight on 4"})
+```
+:::
+::: {.column width="56%"}
+```{ojs}
+total = w0 + w1 + w2 + w3 + w4
+dist = [w0, w1, w2, w3, w4].map((w, x) => ({x, p: total ? w / total : 0}))
+mu = d3.sum(dist, d => d.x * d.p)
+sd = Math.sqrt(d3.sum(dist, d => (d.x - mu) ** 2 * d.p))
+Plot.plot({
+  ...big, width: 560, height: 360,
+  x: {domain: [-0.6, 4.6], label: "x"}, y: {label: "P(X = x)", domain: [0, 1]},
+  ariaLabel: `Probability bars for x from 0 to 4. The expected value is ${mu.toFixed(2)}.`,
+  marks: [
+    Plot.rectY(dist, {x1: d => d.x - 0.35, x2: d => d.x + 0.35, y: "p", fill: "#1a73e8"}),
+    Plot.ruleY([0]),
+    total ? Plot.dot([mu], {x: d => d, y: 0, symbol: "triangle", r: 14, fill: "#e8710a", dy: 16}) : null
+  ]
+})
+```
+:::
+::::
+
+::: {aria-live="polite"}
+```{ojs}
+md`${total ? `E(X) = **${mu.toFixed(2)}**, the balance point (triangle). SD = **${sd.toFixed(2)}**.` : "Give at least one value a weight above 0."}`
+```
+:::

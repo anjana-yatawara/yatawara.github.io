@@ -1,6 +1,0 @@
----
-title: "Sampling distributions"
-subtitle: "STAT 101, week 6"
-author: "Your Name"
-format: revealjs
----

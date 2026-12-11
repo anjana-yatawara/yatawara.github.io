@@ -1,0 +1,58 @@
+---
+title: "The likelihood function"
+format:
+  revealjs:
+    controls-layout: bottom-right
+    code-copy: false
+    include-in-header:
+      text: |
+        <style>
+        .reveal form[class*="oi-"] { --label-width: 9em; --input-width: 20em; font-size: .7em; margin: .25em 0; }
+        .reveal form[class*="oi-"] :is(input, select, button) { font: inherit; accent-color: #1a73e8; }
+        .reveal form[class*="oi-"] :is([type=checkbox], [type=radio]) { width: 1em; height: 1em; }
+        .reveal form[class*="oi-"] button { padding: .1em .8em; border: 2px solid #1a73e8; border-radius: 2em; background: #fff; color: #174ea6; white-space: nowrap; cursor: pointer; }
+        .reveal .column form[class*="oi-"] { --label-width: 6.5em; --input-width: 10em; }
+        </style>
+        <script>
+        new MutationObserver(() => {
+          document.querySelectorAll('form[class*="oi-"] [type=range]').forEach(r => r.setAttribute("aria-label", r.form.textContent.trim()));
+          document.querySelectorAll('svg[class*="plot"]').forEach(s => { s.setAttribute("role", "img"); s.querySelectorAll("[aria-label]").forEach(g => g.removeAttribute("aria-label")); });
+          document.querySelectorAll(".slide-menu-button a:not([aria-label])").forEach(a => a.setAttribute("aria-label", "Slide menu"));
+        }).observe(document.documentElement, {childList: true, subtree: true});
+        document.querySelector('meta[name="viewport"]')?.setAttribute("content", "width=device-width, initial-scale=1");
+        addEventListener("visibilitychange", () => window.Reveal?.layout?.());
+        </script>
+execute:
+  echo: false
+---
+
+## Which p makes the data most likely?
+
+```{ojs}
+big = ({width: 950, marginLeft: 60, marginTop: 30, marginBottom: 55, style: {fontSize: "18px"}})
+jstat = require("jstat@1.9.6")
+viewof heads = Inputs.range([0, 20], {value: 14, step: 1, label: "Heads in 20 flips"})
+viewof p = Inputs.range([0.01, 0.99], {value: 0.5, step: 0.01, label: "Try a value of p"})
+```
+
+```{ojs}
+lik = q => jstat.binomial.pdf(heads, 20, q)
+Plot.plot({
+  ...big, height: 340,
+  x: {domain: [0, 1], label: "p"}, y: {label: "Likelihood L(p)"},
+  ariaLabel: `Binomial likelihood for ${heads} heads in 20 flips, with a point at p = ${p}`,
+  marks: [
+    Plot.line(d3.range(0.005, 1, 0.005), {x: d => d, y: lik, stroke: "#1a73e8", strokeWidth: 3}),
+    Plot.ruleX([heads / 20], {stroke: "#5f6368", strokeDasharray: "8 6"}),
+    Plot.ruleX([p], {y2: lik(p), stroke: "#e8710a", strokeWidth: 2}),
+    Plot.dot([p], {x: d => d, y: lik, r: 9, fill: "#e8710a"}),
+    Plot.ruleY([0])
+  ]
+})
+```
+
+::: {aria-live="polite"}
+```{ojs}
+md`L(${p.toFixed(2)}) = **${lik(p).toFixed(4)}**. The peak is at ${(heads / 20).toFixed(2)}, where L = ${lik(heads / 20).toFixed(4)}.`
+```
+:::

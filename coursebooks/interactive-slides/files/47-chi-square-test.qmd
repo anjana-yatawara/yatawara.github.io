@@ -1,0 +1,75 @@
+---
+title: "Chi-square test"
+format:
+  revealjs:
+    controls-layout: bottom-right
+    code-copy: false
+    include-in-header:
+      text: |
+        <style>
+        .reveal form[class*="oi-"] { --label-width: 9em; --input-width: 20em; font-size: .7em; margin: .25em 0; }
+        .reveal form[class*="oi-"] :is(input, select, button) { font: inherit; accent-color: #1a73e8; }
+        .reveal form[class*="oi-"] :is([type=checkbox], [type=radio]) { width: 1em; height: 1em; }
+        .reveal form[class*="oi-"] button { padding: .1em .8em; border: 2px solid #1a73e8; border-radius: 2em; background: #fff; color: #174ea6; white-space: nowrap; cursor: pointer; }
+        .reveal .column form[class*="oi-"] { --label-width: 6.5em; --input-width: 10em; }
+        </style>
+        <script>
+        new MutationObserver(() => {
+          document.querySelectorAll('form[class*="oi-"] [type=range]').forEach(r => r.setAttribute("aria-label", r.form.textContent.trim()));
+          document.querySelectorAll('svg[class*="plot"]').forEach(s => { s.setAttribute("role", "img"); s.querySelectorAll("[aria-label]").forEach(g => g.removeAttribute("aria-label")); });
+          document.querySelectorAll(".slide-menu-button a:not([aria-label])").forEach(a => a.setAttribute("aria-label", "Slide menu"));
+        }).observe(document.documentElement, {childList: true, subtree: true});
+        document.querySelector('meta[name="viewport"]')?.setAttribute("content", "width=device-width, initial-scale=1");
+        addEventListener("visibilitychange", () => window.Reveal?.layout?.());
+        </script>
+execute:
+  echo: false
+---
+## Chi-square test for a 2 × 2 table
+
+:::: {.columns}
+::: {.column width="44%"}
+```{ojs}
+big = ({width: 950, marginLeft: 60, marginTop: 30, marginBottom: 55, style: {fontSize: "18px"}})
+jstat = require("jstat@1.9.6")
+viewof a = Inputs.range([0, 100], {value: 30, step: 1, label: "New, improved"})
+viewof b = Inputs.range([0, 100], {value: 20, step: 1, label: "New, not"})
+viewof c = Inputs.range([0, 100], {value: 18, step: 1, label: "Old, improved"})
+viewof d = Inputs.range([0, 100], {value: 32, step: 1, label: "Old, not"})
+```
+:::
+::: {.column width="56%"}
+```{ojs}
+ptext = v => v < 0.0001 ? "< **0.0001**" : v > 1 - 1e-12 ? "= **1**" : v > 0.9999 ? "> **0.9999**" : `= **${v.toFixed(4)}**`
+obs = [[a, b], [c, d]]
+rows = obs.map(r => r[0] + r[1])
+colsum = [a + c, b + d]
+N = a + b + c + d
+ok = rows.every(v => v > 0) && colsum.every(v => v > 0)
+expd = rows.map(r => colsum.map(k => r * k / N))
+x2 = ok ? d3.sum([0, 1], i => d3.sum([0, 1], j => (obs[i][j] - expd[i][j]) ** 2 / expd[i][j])) : NaN
+pval = ok ? 1 - jstat.chisquare.cdf(x2, 1) : NaN
+bars = [{g: "New", p: rows[0] ? a / rows[0] : 0}, {g: "Old", p: rows[1] ? c / rows[1] : 0}]
+Plot.plot({
+  ...big, width: 560, height: 260, marginLeft: 60,
+  x: {label: "Improved (%)", domain: [0, 100], percent: true}, y: {label: null, domain: ["New", "Old"]},
+  ariaLabel: `Percent improved: new ${(100 * bars[0].p).toFixed(0)} percent, old ${(100 * bars[1].p).toFixed(0)} percent`,
+  marks: [
+    Plot.barX(bars, {y: "g", x: 1, fill: "#e8f0fe", stroke: "#5f6368"}),
+    Plot.barX(bars, {y: "g", x: "p", fill: "#1a73e8"}),
+    Plot.text(bars, {y: "g", x: "p", text: d => `${(100 * d.p).toFixed(0)}%`, dx: 8, textAnchor: "start", fontSize: 20, fill: "#202124"})
+  ]
+})
+```
+:::
+::::
+
+::: {aria-live="polite"}
+```{ojs}
+md`${ok ? `Expected counts: ${expd.flat().map(v => v.toFixed(1)).join(", ")}. X² = **${x2.toFixed(3)}** on 1 df. p-value ${ptext(pval)}.${d3.min(expd.flat()) < 5 ? " Some expected counts are below 5, so this p-value is rough." : ""}` : "Each row and each column needs at least one count."}`
+```
+
+```{ojs}
+md`<small>In R: <code>chisq.test(matrix(c(${a}, ${b}, ${c}, ${d}), nrow = 2, byrow = TRUE), correct = FALSE)</code></small>`
+```
+:::

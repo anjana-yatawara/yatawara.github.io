@@ -1,0 +1,64 @@
+---
+title: "Spearman and Pearson"
+format:
+  revealjs:
+    controls-layout: bottom-right
+    code-copy: false
+    include-in-header:
+      text: |
+        <style>
+        .reveal form[class*="oi-"] { --label-width: 9em; --input-width: 20em; font-size: .7em; margin: .25em 0; }
+        .reveal form[class*="oi-"] :is(input, select, button) { font: inherit; accent-color: #1a73e8; }
+        .reveal form[class*="oi-"] :is([type=checkbox], [type=radio]) { width: 1em; height: 1em; }
+        .reveal form[class*="oi-"] button { padding: .1em .8em; border: 2px solid #1a73e8; border-radius: 2em; background: #fff; color: #174ea6; white-space: nowrap; cursor: pointer; }
+        .reveal .column form[class*="oi-"] { --label-width: 6.5em; --input-width: 10em; }
+        </style>
+        <script>
+        new MutationObserver(() => {
+          document.querySelectorAll('form[class*="oi-"] [type=range]').forEach(r => r.setAttribute("aria-label", r.form.textContent.trim()));
+          document.querySelectorAll('svg[class*="plot"]').forEach(s => { s.setAttribute("role", "img"); s.querySelectorAll("[aria-label]").forEach(g => g.removeAttribute("aria-label")); });
+          document.querySelectorAll(".slide-menu-button a:not([aria-label])").forEach(a => a.setAttribute("aria-label", "Slide menu"));
+        }).observe(document.documentElement, {childList: true, subtree: true});
+        document.querySelector('meta[name="viewport"]')?.setAttribute("content", "width=device-width, initial-scale=1");
+        addEventListener("visibilitychange", () => window.Reveal?.layout?.());
+        </script>
+execute:
+  echo: false
+---
+## Spearman versus Pearson
+
+:::: {.columns}
+::: {.column width="44%"}
+```{ojs}
+big = ({width: 950, marginLeft: 60, marginTop: 30, marginBottom: 55, style: {fontSize: "18px"}})
+viewof last = Inputs.range([-20, 30], {value: 12, step: 0.5, label: "Last point's y"})
+rank = v => { const o = d3.range(v.length).sort((i, j) => v[i] - v[j]), r = new Array(v.length); for (let i = 0; i < o.length;) { let j = i; while (j + 1 < o.length && v[o[j + 1]] === v[o[i]]) j++; for (let k = i; k <= j; k++) r[o[k]] = (i + j) / 2 + 1; i = j + 1; } return r; }
+x = d3.range(1, 13)
+y = [2.1, 2.9, 3.4, 4.8, 5.1, 6.3, 6.8, 8.2, 8.9, 9.6, 11.0, last]
+cor = (u, v) => { const mu = d3.mean(u), mv = d3.mean(v); return d3.sum(u, (a, i) => (a - mu) * (v[i] - mv)) / Math.sqrt(d3.sum(u, a => (a - mu) ** 2) * d3.sum(v, b => (b - mv) ** 2)); }
+pearson = cor(x, y)
+spearman = cor(rank(x), rank(y))
+```
+:::
+::: {.column width="56%"}
+```{ojs}
+Plot.plot({
+  ...big, width: 560, height: 360,
+  x: {label: "x", domain: [0, 13]}, y: {label: "y", domain: [-21, 31]},
+  ariaLabel: `Scatter plot of 12 points. The last point is at y = ${last}.`,
+  marks: [
+    Plot.dot(x.slice(0, 11), {x: d => d, y: (d, i) => y[i], r: 7, fill: "#1a73e8"}),
+    Plot.dot([12], {x: d => d, y: last, r: 11, symbol: "times", stroke: "#e8710a", strokeWidth: 4})
+  ]
+})
+```
+:::
+::::
+
+::: {aria-live="polite"}
+```{ojs}
+md`Pearson r = **${pearson.toFixed(3)}**. Spearman ρ = **${spearman.toFixed(3)}**. Spearman is Pearson computed on the ranks.`
+```
+
+<small>In R: <code>cor(x, y)</code> and <code>cor(x, y, method = "spearman")</code>.</small>
+:::

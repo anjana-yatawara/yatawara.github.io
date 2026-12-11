@@ -1,6 +1,5 @@
 <!DOCTYPE html>
 <html lang="en"><head>
-<script src="site_libs/clipboard/clipboard.min.js"></script>
 <script src="site_libs/quarto-html/tabby.min.js"></script>
 <script src="site_libs/quarto-html/popper.min.js"></script>
 <script src="site_libs/quarto-html/tippy.umd.min.js"></script>
@@ -100,7 +99,7 @@
     code span.vs { color: #20794d; } /* VerbatimString */
     code span.wa { color: #5e5e5e; font-style: italic; } /* Warning */
   </style>
-  <link rel="stylesheet" href="site_libs/revealjs/dist/theme/quarto-00ad5a49dff614330cd349bcec985ec3.css">
+  <link rel="stylesheet" href="site_libs/revealjs/dist/theme/quarto-8ff5ebe66308c7ce61f2a23b19848094.css">
   <link href="site_libs/revealjs/plugin/quarto-line-highlight/line-highlight.css" rel="stylesheet">
   <link href="site_libs/revealjs/plugin/reveal-menu/menu.css" rel="stylesheet">
   <link href="site_libs/revealjs/plugin/reveal-menu/quarto-menu.css" rel="stylesheet">
@@ -195,15 +194,20 @@
   <script type="module" src="site_libs/quarto-ojs/quarto-ojs-runtime.js"></script>
   <link href="site_libs/quarto-ojs/quarto-ojs.css" rel="stylesheet">
   <style>
-  .reveal form[class*="oi-"] { --label-width: 9em; --input-width: 22em; font-size: 0.7em; }
-  .reveal form[class*="oi-"] button { white-space: nowrap; }
+  .reveal form[class*="oi-"] { --label-width: 9em; --input-width: 20em; font-size: .7em; margin: .25em 0; }
+  .reveal form[class*="oi-"] :is(input, select, button) { font: inherit; accent-color: #1a73e8; }
+  .reveal form[class*="oi-"] :is([type=checkbox], [type=radio]) { width: 1em; height: 1em; }
+  .reveal form[class*="oi-"] button { padding: .1em .8em; border: 2px solid #1a73e8; border-radius: 2em; background: #fff; color: #174ea6; white-space: nowrap; cursor: pointer; }
+  .reveal .column form[class*="oi-"] { --label-width: 6.5em; --input-width: 10em; }
   </style>
   <script>
   new MutationObserver(() => {
-    document.querySelectorAll('form[class*="oi-"] input[type=range]').forEach(r => r.setAttribute("aria-label", r.form.textContent.trim()));
-    document.querySelectorAll('svg[class*="plot"]').forEach(s => s.setAttribute("role", "img"));
-    document.querySelectorAll('svg[class*="plot"] [aria-label]').forEach(g => g.removeAttribute("aria-label"));
+    document.querySelectorAll('form[class*="oi-"] [type=range]').forEach(r => r.setAttribute("aria-label", r.form.textContent.trim()));
+    document.querySelectorAll('svg[class*="plot"]').forEach(s => { s.setAttribute("role", "img"); s.querySelectorAll("[aria-label]").forEach(g => g.removeAttribute("aria-label")); });
+    document.querySelectorAll(".slide-menu-button a:not([aria-label])").forEach(a => a.setAttribute("aria-label", "Slide menu"));
   }).observe(document.documentElement, {childList: true, subtree: true});
+  document.querySelector('meta[name="viewport"]')?.setAttribute("content", "width=device-width, initial-scale=1");
+  addEventListener("visibilitychange", () => window.Reveal?.layout?.());
   </script>
 </head>
 <body class="quarto-light">
@@ -220,11 +224,11 @@
 <section id="samples-100-intervals" class="slide level2">
 <h2>100 samples, 100 intervals</h2>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code hidden" id="cb1" data-startfrom="25" data-source-offset="-0"><pre class="sourceCode numberSource js number-lines code-with-copy"><code class="sourceCode javascript" style="counter-reset: source-line 24;"><span id="cb1-25"><a aria-label="25"></a>big <span class="op">=</span> ({<span class="dt">width</span><span class="op">:</span> <span class="dv">950</span><span class="op">,</span> <span class="dt">marginLeft</span><span class="op">:</span> <span class="dv">60</span><span class="op">,</span> <span class="dt">marginTop</span><span class="op">:</span> <span class="dv">30</span><span class="op">,</span> <span class="dt">marginBottom</span><span class="op">:</span> <span class="dv">55</span><span class="op">,</span> <span class="dt">style</span><span class="op">:</span> {<span class="dt">fontSize</span><span class="op">:</span> <span class="st">"18px"</span>}})</span>
-<span id="cb1-26"><a aria-label="26"></a>jstat <span class="op">=</span> <span class="pp">require</span>(<span class="st">"jstat@1.9.6"</span>)</span>
-<span id="cb1-27"><a aria-label="27"></a>viewof level <span class="op">=</span> Inputs<span class="op">.</span><span class="fu">range</span>([<span class="dv">80</span><span class="op">,</span> <span class="dv">99</span>]<span class="op">,</span> {<span class="dt">value</span><span class="op">:</span> <span class="dv">95</span><span class="op">,</span> <span class="dt">step</span><span class="op">:</span> <span class="dv">1</span><span class="op">,</span> <span class="dt">label</span><span class="op">:</span> <span class="st">"Confidence level (%)"</span>})</span>
-<span id="cb1-28"><a aria-label="28"></a>viewof n <span class="op">=</span> Inputs<span class="op">.</span><span class="fu">range</span>([<span class="dv">5</span><span class="op">,</span> <span class="dv">100</span>]<span class="op">,</span> {<span class="dt">value</span><span class="op">:</span> <span class="dv">25</span><span class="op">,</span> <span class="dt">step</span><span class="op">:</span> <span class="dv">5</span><span class="op">,</span> <span class="dt">label</span><span class="op">:</span> <span class="st">"Sample size n"</span>})</span>
-<span id="cb1-29"><a aria-label="29"></a>viewof again <span class="op">=</span> Inputs<span class="op">.</span><span class="fu">button</span>(<span class="st">"100 new samples"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="sourceCode cell-code hidden" id="cb1" data-startfrom="32" data-source-offset="-0"><pre class="sourceCode numberSource js number-lines"><code class="sourceCode javascript" style="counter-reset: source-line 31;"><span id="cb1-32"><a aria-label="32"></a>big <span class="op">=</span> ({<span class="dt">width</span><span class="op">:</span> <span class="dv">950</span><span class="op">,</span> <span class="dt">marginLeft</span><span class="op">:</span> <span class="dv">60</span><span class="op">,</span> <span class="dt">marginTop</span><span class="op">:</span> <span class="dv">30</span><span class="op">,</span> <span class="dt">marginBottom</span><span class="op">:</span> <span class="dv">55</span><span class="op">,</span> <span class="dt">style</span><span class="op">:</span> {<span class="dt">fontSize</span><span class="op">:</span> <span class="st">"18px"</span>}})</span>
+<span id="cb1-33"><a aria-label="33"></a>jstat <span class="op">=</span> <span class="pp">require</span>(<span class="st">"jstat@1.9.6"</span>)</span>
+<span id="cb1-34"><a aria-label="34"></a>viewof level <span class="op">=</span> Inputs<span class="op">.</span><span class="fu">range</span>([<span class="dv">80</span><span class="op">,</span> <span class="dv">99</span>]<span class="op">,</span> {<span class="dt">value</span><span class="op">:</span> <span class="dv">95</span><span class="op">,</span> <span class="dt">step</span><span class="op">:</span> <span class="dv">1</span><span class="op">,</span> <span class="dt">label</span><span class="op">:</span> <span class="st">"Confidence level (%)"</span>})</span>
+<span id="cb1-35"><a aria-label="35"></a>viewof n <span class="op">=</span> Inputs<span class="op">.</span><span class="fu">range</span>([<span class="dv">5</span><span class="op">,</span> <span class="dv">100</span>]<span class="op">,</span> {<span class="dt">value</span><span class="op">:</span> <span class="dv">25</span><span class="op">,</span> <span class="dt">step</span><span class="op">:</span> <span class="dv">5</span><span class="op">,</span> <span class="dt">label</span><span class="op">:</span> <span class="st">"Sample size n"</span>})</span>
+<span id="cb1-36"><a aria-label="36"></a>viewof again <span class="op">=</span> Inputs<span class="op">.</span><span class="fu">button</span>(<span class="st">"100 new samples"</span>)</span></code></pre></div>
 <div class="cell-output cell-output-display">
 <div>
 <div id="ojs-cell-1-1" data-nodetype="declaration">
@@ -262,15 +266,15 @@
 </div>
 </div>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code hidden" id="cb2" data-startfrom="33" data-source-offset="-0"><pre class="sourceCode numberSource js number-lines code-with-copy"><code class="sourceCode javascript" style="counter-reset: source-line 32;"><span id="cb2-33"><a aria-label="33"></a>cis <span class="op">=</span> {</span>
-<span id="cb2-34"><a aria-label="34"></a>  <span class="kw">const</span> draw <span class="op">=</span> d3<span class="op">.</span><span class="at">randomNormal</span><span class="op">.</span><span class="fu">source</span>(d3<span class="op">.</span><span class="fu">randomLcg</span>(again <span class="op">+</span> <span class="dv">1</span>))(<span class="dv">50</span><span class="op">,</span> <span class="dv">10</span>)<span class="op">;</span></span>
-<span id="cb2-35"><a aria-label="35"></a>  <span class="kw">const</span> half <span class="op">=</span> jstat<span class="op">.</span><span class="at">normal</span><span class="op">.</span><span class="fu">inv</span>(<span class="dv">1</span> <span class="op">-</span> (<span class="dv">1</span> <span class="op">-</span> level <span class="op">/</span> <span class="dv">100</span>) <span class="op">/</span> <span class="dv">2</span><span class="op">,</span> <span class="dv">0</span><span class="op">,</span> <span class="dv">1</span>) <span class="op">*</span> <span class="dv">10</span> <span class="op">/</span> <span class="bu">Math</span><span class="op">.</span><span class="fu">sqrt</span>(n)<span class="op">;</span></span>
-<span id="cb2-36"><a aria-label="36"></a>  <span class="cf">return</span> d3<span class="op">.</span><span class="fu">range</span>(<span class="dv">100</span>)<span class="op">.</span><span class="fu">map</span>(i <span class="kw">=&gt;</span> {</span>
-<span id="cb2-37"><a aria-label="37"></a>    <span class="kw">const</span> mean <span class="op">=</span> d3<span class="op">.</span><span class="fu">mean</span>(d3<span class="op">.</span><span class="fu">range</span>(n)<span class="op">,</span> draw)<span class="op">;</span></span>
-<span id="cb2-38"><a aria-label="38"></a>    <span class="cf">return</span> {i<span class="op">,</span> <span class="dt">lo</span><span class="op">:</span> mean <span class="op">-</span> half<span class="op">,</span> <span class="dt">hi</span><span class="op">:</span> mean <span class="op">+</span> half<span class="op">,</span> <span class="dt">hit</span><span class="op">:</span> <span class="bu">Math</span><span class="op">.</span><span class="fu">abs</span>(mean <span class="op">-</span> <span class="dv">50</span>) <span class="op">&lt;=</span> half}<span class="op">;</span></span>
-<span id="cb2-39"><a aria-label="39"></a>  })<span class="op">;</span></span>
-<span id="cb2-40"><a aria-label="40"></a>}</span>
-<span id="cb2-41"><a aria-label="41"></a>hits <span class="op">=</span> cis<span class="op">.</span><span class="fu">filter</span>(d <span class="kw">=&gt;</span> d<span class="op">.</span><span class="at">hit</span>)<span class="op">.</span><span class="at">length</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="sourceCode cell-code hidden" id="cb2" data-startfrom="40" data-source-offset="-0"><pre class="sourceCode numberSource js number-lines"><code class="sourceCode javascript" style="counter-reset: source-line 39;"><span id="cb2-40"><a aria-label="40"></a>cis <span class="op">=</span> {</span>
+<span id="cb2-41"><a aria-label="41"></a>  <span class="kw">const</span> draw <span class="op">=</span> d3<span class="op">.</span><span class="at">randomNormal</span><span class="op">.</span><span class="fu">source</span>(d3<span class="op">.</span><span class="fu">randomLcg</span>(again <span class="op">+</span> <span class="dv">1</span>))(<span class="dv">50</span><span class="op">,</span> <span class="dv">10</span>)<span class="op">;</span></span>
+<span id="cb2-42"><a aria-label="42"></a>  <span class="kw">const</span> half <span class="op">=</span> jstat<span class="op">.</span><span class="at">normal</span><span class="op">.</span><span class="fu">inv</span>(<span class="dv">1</span> <span class="op">-</span> (<span class="dv">1</span> <span class="op">-</span> level <span class="op">/</span> <span class="dv">100</span>) <span class="op">/</span> <span class="dv">2</span><span class="op">,</span> <span class="dv">0</span><span class="op">,</span> <span class="dv">1</span>) <span class="op">*</span> <span class="dv">10</span> <span class="op">/</span> <span class="bu">Math</span><span class="op">.</span><span class="fu">sqrt</span>(n)<span class="op">;</span></span>
+<span id="cb2-43"><a aria-label="43"></a>  <span class="cf">return</span> d3<span class="op">.</span><span class="fu">range</span>(<span class="dv">100</span>)<span class="op">.</span><span class="fu">map</span>(i <span class="kw">=&gt;</span> {</span>
+<span id="cb2-44"><a aria-label="44"></a>    <span class="kw">const</span> mean <span class="op">=</span> d3<span class="op">.</span><span class="fu">mean</span>(d3<span class="op">.</span><span class="fu">range</span>(n)<span class="op">,</span> draw)<span class="op">;</span></span>
+<span id="cb2-45"><a aria-label="45"></a>    <span class="cf">return</span> {i<span class="op">,</span> <span class="dt">lo</span><span class="op">:</span> mean <span class="op">-</span> half<span class="op">,</span> <span class="dt">hi</span><span class="op">:</span> mean <span class="op">+</span> half<span class="op">,</span> <span class="dt">hit</span><span class="op">:</span> <span class="bu">Math</span><span class="op">.</span><span class="fu">abs</span>(mean <span class="op">-</span> <span class="dv">50</span>) <span class="op">&lt;=</span> half}<span class="op">;</span></span>
+<span id="cb2-46"><a aria-label="46"></a>  })<span class="op">;</span></span>
+<span id="cb2-47"><a aria-label="47"></a>}</span>
+<span id="cb2-48"><a aria-label="48"></a>hits <span class="op">=</span> cis<span class="op">.</span><span class="fu">filter</span>(d <span class="kw">=&gt;</span> d<span class="op">.</span><span class="at">hit</span>)<span class="op">.</span><span class="at">length</span></span></code></pre></div>
 <div class="cell-output cell-output-display">
 <div>
 <div id="ojs-cell-2-1" data-nodetype="declaration">
@@ -287,15 +291,15 @@
 </div>
 </div>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code hidden" id="cb3" data-startfrom="44" data-source-offset="0"><pre class="sourceCode numberSource js number-lines code-with-copy"><code class="sourceCode javascript" style="counter-reset: source-line 43;"><span id="cb3-44"><a aria-label="44"></a>Plot<span class="op">.</span><span class="fu">plot</span>({</span>
-<span id="cb3-45"><a aria-label="45"></a>  <span class="op">...</span>big<span class="op">,</span> <span class="dt">height</span><span class="op">:</span> <span class="dv">320</span><span class="op">,</span></span>
-<span id="cb3-46"><a aria-label="46"></a>  <span class="dt">x</span><span class="op">:</span> {<span class="dt">domain</span><span class="op">:</span> [<span class="dv">32</span><span class="op">,</span> <span class="dv">68</span>]<span class="op">,</span> <span class="dt">label</span><span class="op">:</span> <span class="st">"Score"</span>}<span class="op">,</span> <span class="dt">y</span><span class="op">:</span> {<span class="dt">axis</span><span class="op">:</span> <span class="kw">null</span>}<span class="op">,</span></span>
-<span id="cb3-47"><a aria-label="47"></a>  <span class="dt">ariaLabel</span><span class="op">:</span> <span class="vs">`One hundred confidence intervals. </span><span class="sc">${</span>hits<span class="sc">}</span><span class="vs"> contain the true mean of 50.`</span><span class="op">,</span></span>
-<span id="cb3-48"><a aria-label="48"></a>  <span class="dt">marks</span><span class="op">:</span> [</span>
-<span id="cb3-49"><a aria-label="49"></a>    Plot<span class="op">.</span><span class="fu">ruleY</span>(cis<span class="op">,</span> {<span class="dt">y</span><span class="op">:</span> <span class="st">"i"</span><span class="op">,</span> <span class="dt">x1</span><span class="op">:</span> <span class="st">"lo"</span><span class="op">,</span> <span class="dt">x2</span><span class="op">:</span> <span class="st">"hi"</span><span class="op">,</span> <span class="dt">stroke</span><span class="op">:</span> d <span class="kw">=&gt;</span> d<span class="op">.</span><span class="at">hit</span> <span class="op">?</span> <span class="st">"#1a73e8"</span> <span class="op">:</span> <span class="st">"#e8710a"</span><span class="op">,</span> <span class="dt">strokeWidth</span><span class="op">:</span> d <span class="kw">=&gt;</span> d<span class="op">.</span><span class="at">hit</span> <span class="op">?</span> <span class="dv">2</span> <span class="op">:</span> <span class="dv">5</span>})<span class="op">,</span></span>
-<span id="cb3-50"><a aria-label="50"></a>    Plot<span class="op">.</span><span class="fu">ruleX</span>([<span class="dv">50</span>]<span class="op">,</span> {<span class="dt">stroke</span><span class="op">:</span> <span class="st">"#202124"</span><span class="op">,</span> <span class="dt">strokeWidth</span><span class="op">:</span> <span class="dv">2</span>})</span>
-<span id="cb3-51"><a aria-label="51"></a>  ]</span>
-<span id="cb3-52"><a aria-label="52"></a>})</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="sourceCode cell-code hidden" id="cb3" data-startfrom="51" data-source-offset="0"><pre class="sourceCode numberSource js number-lines"><code class="sourceCode javascript" style="counter-reset: source-line 50;"><span id="cb3-51"><a aria-label="51"></a>Plot<span class="op">.</span><span class="fu">plot</span>({</span>
+<span id="cb3-52"><a aria-label="52"></a>  <span class="op">...</span>big<span class="op">,</span> <span class="dt">height</span><span class="op">:</span> <span class="dv">295</span><span class="op">,</span></span>
+<span id="cb3-53"><a aria-label="53"></a>  <span class="dt">x</span><span class="op">:</span> {<span class="dt">domain</span><span class="op">:</span> [<span class="dv">32</span><span class="op">,</span> <span class="dv">68</span>]<span class="op">,</span> <span class="dt">label</span><span class="op">:</span> <span class="st">"Score"</span>}<span class="op">,</span> <span class="dt">y</span><span class="op">:</span> {<span class="dt">axis</span><span class="op">:</span> <span class="kw">null</span>}<span class="op">,</span></span>
+<span id="cb3-54"><a aria-label="54"></a>  <span class="dt">ariaLabel</span><span class="op">:</span> <span class="vs">`One hundred confidence intervals. </span><span class="sc">${</span>hits<span class="sc">}</span><span class="vs"> contain the true mean of 50.`</span><span class="op">,</span></span>
+<span id="cb3-55"><a aria-label="55"></a>  <span class="dt">marks</span><span class="op">:</span> [</span>
+<span id="cb3-56"><a aria-label="56"></a>    Plot<span class="op">.</span><span class="fu">ruleY</span>(cis<span class="op">,</span> {<span class="dt">y</span><span class="op">:</span> <span class="st">"i"</span><span class="op">,</span> <span class="dt">x1</span><span class="op">:</span> <span class="st">"lo"</span><span class="op">,</span> <span class="dt">x2</span><span class="op">:</span> <span class="st">"hi"</span><span class="op">,</span> <span class="dt">stroke</span><span class="op">:</span> d <span class="kw">=&gt;</span> d<span class="op">.</span><span class="at">hit</span> <span class="op">?</span> <span class="st">"#1a73e8"</span> <span class="op">:</span> <span class="st">"#e8710a"</span><span class="op">,</span> <span class="dt">strokeWidth</span><span class="op">:</span> d <span class="kw">=&gt;</span> d<span class="op">.</span><span class="at">hit</span> <span class="op">?</span> <span class="dv">2</span> <span class="op">:</span> <span class="dv">5</span>})<span class="op">,</span></span>
+<span id="cb3-57"><a aria-label="57"></a>    Plot<span class="op">.</span><span class="fu">ruleX</span>([<span class="dv">50</span>]<span class="op">,</span> {<span class="dt">stroke</span><span class="op">:</span> <span class="st">"#202124"</span><span class="op">,</span> <span class="dt">strokeWidth</span><span class="op">:</span> <span class="dv">2</span>})</span>
+<span id="cb3-58"><a aria-label="58"></a>  ]</span>
+<span id="cb3-59"><a aria-label="59"></a>})</span></code></pre></div>
 <div class="cell-output cell-output-display">
 <div id="ojs-cell-3" data-nodetype="expression">
 
@@ -304,7 +308,7 @@
 </div>
 <div aria-live="polite">
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code hidden" id="cb4" data-startfrom="57" data-source-offset="0"><pre class="sourceCode numberSource js number-lines code-with-copy"><code class="sourceCode javascript" style="counter-reset: source-line 56;"><span id="cb4-57"><a aria-label="57"></a><span class="fu">md</span><span class="vs">`**</span><span class="sc">${</span>hits<span class="sc">}</span><span class="vs"> of 100** intervals contain μ = 50. The ones that miss are thick and orange.`</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="sourceCode cell-code hidden" id="cb4" data-startfrom="64" data-source-offset="0"><pre class="sourceCode numberSource js number-lines"><code class="sourceCode javascript" style="counter-reset: source-line 63;"><span id="cb4-64"><a aria-label="64"></a><span class="fu">md</span><span class="vs">`**</span><span class="sc">${</span>hits<span class="sc">}</span><span class="vs"> of 100** intervals contain μ = 50. The ones that miss are thick and orange.`</span></span></code></pre></div>
 <div class="cell-output cell-output-display">
 <div id="ojs-cell-4" data-nodetype="expression">
 
@@ -361,7 +365,7 @@
         controlsTutorial: false,
 
         // Determines where controls appear, "edges" or "bottom-right"
-        controlsLayout: 'edges',
+        controlsLayout: 'bottom-right',
 
         // Visibility rule for backwards navigation arrows; "faded", "hidden"
         // or "visible"
@@ -531,7 +535,7 @@
       });
     </script>
     <script type="ojs-module-contents">
-    eyJjb250ZW50cyI6W3sibWV0aG9kTmFtZSI6ImludGVycHJldCIsImNlbGxOYW1lIjoib2pzLWNlbGwtMSIsImlubGluZSI6ZmFsc2UsInNvdXJjZSI6ImJpZyA9ICh7d2lkdGg6IDk1MCwgbWFyZ2luTGVmdDogNjAsIG1hcmdpblRvcDogMzAsIG1hcmdpbkJvdHRvbTogNTUsIHN0eWxlOiB7Zm9udFNpemU6IFwiMThweFwifX0pXG5qc3RhdCA9IHJlcXVpcmUoXCJqc3RhdEAxLjkuNlwiKVxudmlld29mIGxldmVsID0gSW5wdXRzLnJhbmdlKFs4MCwgOTldLCB7dmFsdWU6IDk1LCBzdGVwOiAxLCBsYWJlbDogXCJDb25maWRlbmNlIGxldmVsICglKVwifSlcbnZpZXdvZiBuID0gSW5wdXRzLnJhbmdlKFs1LCAxMDBdLCB7dmFsdWU6IDI1LCBzdGVwOiA1LCBsYWJlbDogXCJTYW1wbGUgc2l6ZSBuXCJ9KVxudmlld29mIGFnYWluID0gSW5wdXRzLmJ1dHRvbihcIjEwMCBuZXcgc2FtcGxlc1wiKVxuIn0seyJtZXRob2ROYW1lIjoiaW50ZXJwcmV0IiwiY2VsbE5hbWUiOiJvanMtY2VsbC0yIiwiaW5saW5lIjpmYWxzZSwic291cmNlIjoiY2lzID0ge1xuICBjb25zdCBkcmF3ID0gZDMucmFuZG9tTm9ybWFsLnNvdXJjZShkMy5yYW5kb21MY2coYWdhaW4gKyAxKSkoNTAsIDEwKTtcbiAgY29uc3QgaGFsZiA9IGpzdGF0Lm5vcm1hbC5pbnYoMSAtICgxIC0gbGV2ZWwgLyAxMDApIC8gMiwgMCwgMSkgKiAxMCAvIE1hdGguc3FydChuKTtcbiAgcmV0dXJuIGQzLnJhbmdlKDEwMCkubWFwKGkgPT4ge1xuICAgIGNvbnN0IG1lYW4gPSBkMy5tZWFuKGQzLnJhbmdlKG4pLCBkcmF3KTtcbiAgICByZXR1cm4ge2ksIGxvOiBtZWFuIC0gaGFsZiwgaGk6IG1lYW4gKyBoYWxmLCBoaXQ6IE1hdGguYWJzKG1lYW4gLSA1MCkgPD0gaGFsZn07XG4gIH0pO1xufVxuaGl0cyA9IGNpcy5maWx0ZXIoZCA9PiBkLmhpdCkubGVuZ3RoXG4ifSx7Im1ldGhvZE5hbWUiOiJpbnRlcnByZXQiLCJjZWxsTmFtZSI6Im9qcy1jZWxsLTMiLCJpbmxpbmUiOmZhbHNlLCJzb3VyY2UiOiJQbG90LnBsb3Qoe1xuICAuLi5iaWcsIGhlaWdodDogMzIwLFxuICB4OiB7ZG9tYWluOiBbMzIsIDY4XSwgbGFiZWw6IFwiU2NvcmVcIn0sIHk6IHtheGlzOiBudWxsfSxcbiAgYXJpYUxhYmVsOiBgT25lIGh1bmRyZWQgY29uZmlkZW5jZSBpbnRlcnZhbHMuICR7aGl0c30gY29udGFpbiB0aGUgdHJ1ZSBtZWFuIG9mIDUwLmAsXG4gIG1hcmtzOiBbXG4gICAgUGxvdC5ydWxlWShjaXMsIHt5OiBcImlcIiwgeDE6IFwibG9cIiwgeDI6IFwiaGlcIiwgc3Ryb2tlOiBkID0+IGQuaGl0ID8gXCIjMWE3M2U4XCIgOiBcIiNlODcxMGFcIiwgc3Ryb2tlV2lkdGg6IGQgPT4gZC5oaXQgPyAyIDogNX0pLFxuICAgIFBsb3QucnVsZVgoWzUwXSwge3N0cm9rZTogXCIjMjAyMTI0XCIsIHN0cm9rZVdpZHRoOiAyfSlcbiAgXVxufSlcbiJ9LHsibWV0aG9kTmFtZSI6ImludGVycHJldCIsImNlbGxOYW1lIjoib2pzLWNlbGwtNCIsImlubGluZSI6ZmFsc2UsInNvdXJjZSI6Im1kYCoqJHtoaXRzfSBvZiAxMDAqKiBpbnRlcnZhbHMgY29udGFpbiDOvCA9IDUwLiBUaGUgb25lcyB0aGF0IG1pc3MgYXJlIHRoaWNrIGFuZCBvcmFuZ2UuYFxuIn0seyJtZXRob2ROYW1lIjoiaW50ZXJwcmV0UXVpZXQiLCJzb3VyY2UiOiJzaGlueUlucHV0KCdsZXZlbCcpIn0seyJtZXRob2ROYW1lIjoiaW50ZXJwcmV0UXVpZXQiLCJzb3VyY2UiOiJzaGlueUlucHV0KCduJykifSx7Im1ldGhvZE5hbWUiOiJpbnRlcnByZXRRdWlldCIsInNvdXJjZSI6InNoaW55SW5wdXQoJ2FnYWluJykifV19
+    eyJjb250ZW50cyI6W3sibWV0aG9kTmFtZSI6ImludGVycHJldCIsImNlbGxOYW1lIjoib2pzLWNlbGwtMSIsImlubGluZSI6ZmFsc2UsInNvdXJjZSI6ImJpZyA9ICh7d2lkdGg6IDk1MCwgbWFyZ2luTGVmdDogNjAsIG1hcmdpblRvcDogMzAsIG1hcmdpbkJvdHRvbTogNTUsIHN0eWxlOiB7Zm9udFNpemU6IFwiMThweFwifX0pXG5qc3RhdCA9IHJlcXVpcmUoXCJqc3RhdEAxLjkuNlwiKVxudmlld29mIGxldmVsID0gSW5wdXRzLnJhbmdlKFs4MCwgOTldLCB7dmFsdWU6IDk1LCBzdGVwOiAxLCBsYWJlbDogXCJDb25maWRlbmNlIGxldmVsICglKVwifSlcbnZpZXdvZiBuID0gSW5wdXRzLnJhbmdlKFs1LCAxMDBdLCB7dmFsdWU6IDI1LCBzdGVwOiA1LCBsYWJlbDogXCJTYW1wbGUgc2l6ZSBuXCJ9KVxudmlld29mIGFnYWluID0gSW5wdXRzLmJ1dHRvbihcIjEwMCBuZXcgc2FtcGxlc1wiKVxuIn0seyJtZXRob2ROYW1lIjoiaW50ZXJwcmV0IiwiY2VsbE5hbWUiOiJvanMtY2VsbC0yIiwiaW5saW5lIjpmYWxzZSwic291cmNlIjoiY2lzID0ge1xuICBjb25zdCBkcmF3ID0gZDMucmFuZG9tTm9ybWFsLnNvdXJjZShkMy5yYW5kb21MY2coYWdhaW4gKyAxKSkoNTAsIDEwKTtcbiAgY29uc3QgaGFsZiA9IGpzdGF0Lm5vcm1hbC5pbnYoMSAtICgxIC0gbGV2ZWwgLyAxMDApIC8gMiwgMCwgMSkgKiAxMCAvIE1hdGguc3FydChuKTtcbiAgcmV0dXJuIGQzLnJhbmdlKDEwMCkubWFwKGkgPT4ge1xuICAgIGNvbnN0IG1lYW4gPSBkMy5tZWFuKGQzLnJhbmdlKG4pLCBkcmF3KTtcbiAgICByZXR1cm4ge2ksIGxvOiBtZWFuIC0gaGFsZiwgaGk6IG1lYW4gKyBoYWxmLCBoaXQ6IE1hdGguYWJzKG1lYW4gLSA1MCkgPD0gaGFsZn07XG4gIH0pO1xufVxuaGl0cyA9IGNpcy5maWx0ZXIoZCA9PiBkLmhpdCkubGVuZ3RoXG4ifSx7Im1ldGhvZE5hbWUiOiJpbnRlcnByZXQiLCJjZWxsTmFtZSI6Im9qcy1jZWxsLTMiLCJpbmxpbmUiOmZhbHNlLCJzb3VyY2UiOiJQbG90LnBsb3Qoe1xuICAuLi5iaWcsIGhlaWdodDogMjk1LFxuICB4OiB7ZG9tYWluOiBbMzIsIDY4XSwgbGFiZWw6IFwiU2NvcmVcIn0sIHk6IHtheGlzOiBudWxsfSxcbiAgYXJpYUxhYmVsOiBgT25lIGh1bmRyZWQgY29uZmlkZW5jZSBpbnRlcnZhbHMuICR7aGl0c30gY29udGFpbiB0aGUgdHJ1ZSBtZWFuIG9mIDUwLmAsXG4gIG1hcmtzOiBbXG4gICAgUGxvdC5ydWxlWShjaXMsIHt5OiBcImlcIiwgeDE6IFwibG9cIiwgeDI6IFwiaGlcIiwgc3Ryb2tlOiBkID0+IGQuaGl0ID8gXCIjMWE3M2U4XCIgOiBcIiNlODcxMGFcIiwgc3Ryb2tlV2lkdGg6IGQgPT4gZC5oaXQgPyAyIDogNX0pLFxuICAgIFBsb3QucnVsZVgoWzUwXSwge3N0cm9rZTogXCIjMjAyMTI0XCIsIHN0cm9rZVdpZHRoOiAyfSlcbiAgXVxufSlcbiJ9LHsibWV0aG9kTmFtZSI6ImludGVycHJldCIsImNlbGxOYW1lIjoib2pzLWNlbGwtNCIsImlubGluZSI6ZmFsc2UsInNvdXJjZSI6Im1kYCoqJHtoaXRzfSBvZiAxMDAqKiBpbnRlcnZhbHMgY29udGFpbiDOvCA9IDUwLiBUaGUgb25lcyB0aGF0IG1pc3MgYXJlIHRoaWNrIGFuZCBvcmFuZ2UuYFxuIn0seyJtZXRob2ROYW1lIjoiaW50ZXJwcmV0UXVpZXQiLCJzb3VyY2UiOiJzaGlueUlucHV0KCdsZXZlbCcpIn0seyJtZXRob2ROYW1lIjoiaW50ZXJwcmV0UXVpZXQiLCJzb3VyY2UiOiJzaGlueUlucHV0KCduJykifSx7Im1ldGhvZE5hbWUiOiJpbnRlcnByZXRRdWlldCIsInNvdXJjZSI6InNoaW55SW5wdXQoJ2FnYWluJykifV19
     </script>
     <script type="module">
     if (window.location.protocol === "file:") { alert("The OJS runtime does not work with file:// URLs. Please use a web server to view this document."); }
@@ -547,68 +551,6 @@
         tabsets.forEach(function(tabset) {
           const tabby = new Tabby('#' + tabset.id);
         });
-        const isCodeAnnotation = (el) => {
-          for (const clz of el.classList) {
-            if (clz.startsWith('code-annotation-')) {                     
-              return true;
-            }
-          }
-          return false;
-        }
-        const onCopySuccess = function(e) {
-          // button target
-          const button = e.trigger;
-          // don't keep focus
-          button.blur();
-          // flash "checked"
-          button.classList.add('code-copy-button-checked');
-          var currentTitle = button.getAttribute("title");
-          button.setAttribute("title", "Copied!");
-          let tooltip;
-          if (window.bootstrap) {
-            button.setAttribute("data-bs-toggle", "tooltip");
-            button.setAttribute("data-bs-placement", "left");
-            button.setAttribute("data-bs-title", "Copied!");
-            tooltip = new bootstrap.Tooltip(button, 
-              { trigger: "manual", 
-                customClass: "code-copy-button-tooltip",
-                offset: [0, -8]});
-            tooltip.show();    
-          }
-          setTimeout(function() {
-            if (tooltip) {
-              tooltip.hide();
-              button.removeAttribute("data-bs-title");
-              button.removeAttribute("data-bs-toggle");
-              button.removeAttribute("data-bs-placement");
-            }
-            button.setAttribute("title", currentTitle);
-            button.classList.remove('code-copy-button-checked');
-          }, 1000);
-          // clear code selection
-          e.clearSelection();
-        }
-        const getTextToCopy = function(trigger) {
-          const outerScaffold = trigger.parentElement.cloneNode(true);
-          const codeEl = outerScaffold.querySelector('code');
-          for (const childEl of codeEl.children) {
-            if (isCodeAnnotation(childEl)) {
-              childEl.remove();
-            }
-          }
-          return codeEl.innerText;
-        }
-        const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
-          text: getTextToCopy
-        });
-        clipboard.on('success', onCopySuccess);
-        if (window.document.getElementById('quarto-embedded-source-code-modal')) {
-          const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
-            text: getTextToCopy,
-            container: window.document.getElementById('quarto-embedded-source-code-modal')
-          });
-          clipboardModal.on('success', onCopySuccess);
-        }
           var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
           var mailtoRegex = new RegExp(/^mailto:/);
             var filterRegex = new RegExp('/' + window.location.host + '/');

@@ -1,0 +1,90 @@
+---
+title: "One-sample t test"
+format:
+  revealjs:
+    controls-layout: bottom-right
+    code-copy: false
+    include-in-header:
+      text: |
+        <style>
+        .reveal form[class*="oi-"] { --label-width: 9em; --input-width: 20em; font-size: .7em; margin: .25em 0; }
+        .reveal form[class*="oi-"] :is(input, select, button) { font: inherit; accent-color: #1a73e8; }
+        .reveal form[class*="oi-"] :is([type=checkbox], [type=radio]) { width: 1em; height: 1em; }
+        .reveal form[class*="oi-"] button { padding: .1em .8em; border: 2px solid #1a73e8; border-radius: 2em; background: #fff; color: #174ea6; white-space: nowrap; cursor: pointer; }
+        .reveal .column form[class*="oi-"] { --label-width: 6.5em; --input-width: 10em; }
+        </style>
+        <script>
+        new MutationObserver(() => {
+          document.querySelectorAll('form[class*="oi-"] [type=range]').forEach(r => r.setAttribute("aria-label", r.form.textContent.trim()));
+          document.querySelectorAll('svg[class*="plot"]').forEach(s => { s.setAttribute("role", "img"); s.querySelectorAll("[aria-label]").forEach(g => g.removeAttribute("aria-label")); });
+          document.querySelectorAll(".slide-menu-button a:not([aria-label])").forEach(a => a.setAttribute("aria-label", "Slide menu"));
+        }).observe(document.documentElement, {childList: true, subtree: true});
+        document.querySelector('meta[name="viewport"]')?.setAttribute("content", "width=device-width, initial-scale=1");
+        addEventListener("visibilitychange", () => window.Reveal?.layout?.());
+        </script>
+execute:
+  echo: false
+---
+## One-sample t test
+
+:::: {.columns}
+::: {.column width="44%"}
+```{ojs}
+big = ({width: 950, marginLeft: 60, marginTop: 30, marginBottom: 55, style: {fontSize: "18px"}})
+jstat = require("jstat@1.9.6")
+viewof mu0 = Inputs.range([5, 9], {value: 7, step: 0.05, label: "Null mean μ₀"})
+viewof alt = Inputs.radio(["μ ≠ μ₀", "μ < μ₀", "μ > μ₀"], {value: "μ ≠ μ₀", label: "Alternative"})
+```
+
+```{ojs}
+x = [6.2, 7.1, 5.8, 6.9, 7.4, 6.5, 8.0, 5.9, 6.8, 7.2, 6.1, 7.7, 6.6, 7.0, 6.4]
+n = x.length
+xbar = d3.mean(x)
+s = d3.deviation(x)
+Plot.plot({
+  ...big, width: 440, height: 150,
+  x: {label: "Hours of sleep", domain: [5, 9]}, y: {axis: null},
+  ariaLabel: `Dot plot of ${n} values. Mean ${xbar.toFixed(2)}. Null mean ${mu0}.`,
+  marks: [
+    Plot.dot(x, Plot.dodgeY({x: d => d, r: 7, fill: "#1a73e8"})),
+    Plot.ruleX([xbar], {stroke: "#174ea6", strokeWidth: 3}),
+    Plot.ruleX([mu0], {stroke: "#e8710a", strokeWidth: 3, strokeDasharray: "6 4"})
+  ]
+})
+```
+:::
+::: {.column width="56%"}
+```{ojs}
+ptext = v => v < 0.0001 ? "< **0.0001**" : v > 1 - 1e-12 ? "= **1**" : v > 0.9999 ? "> **0.9999**" : `= **${v.toFixed(4)}**`
+df = n - 1
+tstat = (xbar - mu0) / (s / Math.sqrt(n))
+F = v => jstat.studentt.cdf(v, df)
+pval = alt === "μ ≠ μ₀" ? (tstat === 0 ? 1 : 2 * F(-Math.abs(tstat))) : alt === "μ < μ₀" ? F(tstat) : 1 - F(tstat)
+shade = alt === "μ ≠ μ₀" ? v => Math.abs(v) >= Math.abs(tstat) : alt === "μ < μ₀" ? v => v <= tstat : v => v >= tstat
+tcrit = jstat.studentt.inv(0.975, df)
+ci = [xbar - tcrit * s / Math.sqrt(n), xbar + tcrit * s / Math.sqrt(n)]
+grid = d3.range(-6, 6.001, 0.02)
+Plot.plot({
+  ...big, width: 560, height: 330,
+  x: {label: "t", domain: [-6, 6]}, y: {label: "Density"},
+  ariaLabel: `t curve with ${df} degrees of freedom. The observed t is ${tstat.toFixed(2)}; the p-value area is shaded.`,
+  marks: [
+    Plot.areaY(grid, {x: d => d, y: d => shade(d) ? jstat.studentt.pdf(d, df) : 0, fill: "#1a73e8", fillOpacity: 0.4}),
+    Plot.line(grid, {x: d => d, y: d => jstat.studentt.pdf(d, df), stroke: "#1a73e8", strokeWidth: 3}),
+    Plot.ruleX([Math.max(-6, Math.min(6, tstat))], {stroke: "#202124", strokeWidth: 2}),
+    Plot.ruleY([0])
+  ]
+})
+```
+:::
+::::
+
+::: {aria-live="polite"}
+```{ojs}
+md`x̄ = ${xbar.toFixed(3)}, s = ${s.toFixed(3)}, n = ${n}. t = **${tstat.toFixed(3)}** on ${df} df. p-value ${ptext(pval)}. 95% CI for μ: (${ci[0].toFixed(3)}, ${ci[1].toFixed(3)}).`
+```
+
+```{ojs}
+md`<small>In R: <code>t.test(x, mu = ${mu0}, alternative = "${({"μ ≠ μ₀": "two.sided", "μ < μ₀": "less", "μ > μ₀": "greater"})[alt]}")</code>. Made-up data: hours of sleep for 15 students.</small>`
+```
+:::

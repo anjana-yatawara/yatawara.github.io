@@ -1,0 +1,68 @@
+---
+title: "Permutation test"
+format:
+  revealjs:
+    controls-layout: bottom-right
+    code-copy: false
+    include-in-header:
+      text: |
+        <style>
+        .reveal form[class*="oi-"] { --label-width: 9em; --input-width: 20em; font-size: .7em; margin: .25em 0; }
+        .reveal form[class*="oi-"] :is(input, select, button) { font: inherit; accent-color: #1a73e8; }
+        .reveal form[class*="oi-"] :is([type=checkbox], [type=radio]) { width: 1em; height: 1em; }
+        .reveal form[class*="oi-"] button { padding: .1em .8em; border: 2px solid #1a73e8; border-radius: 2em; background: #fff; color: #174ea6; white-space: nowrap; cursor: pointer; }
+        .reveal .column form[class*="oi-"] { --label-width: 6.5em; --input-width: 10em; }
+        </style>
+        <script>
+        new MutationObserver(() => {
+          document.querySelectorAll('form[class*="oi-"] [type=range]').forEach(r => r.setAttribute("aria-label", r.form.textContent.trim()));
+          document.querySelectorAll('svg[class*="plot"]').forEach(s => { s.setAttribute("role", "img"); s.querySelectorAll("[aria-label]").forEach(g => g.removeAttribute("aria-label")); });
+          document.querySelectorAll(".slide-menu-button a:not([aria-label])").forEach(a => a.setAttribute("aria-label", "Slide menu"));
+        }).observe(document.documentElement, {childList: true, subtree: true});
+        document.querySelector('meta[name="viewport"]')?.setAttribute("content", "width=device-width, initial-scale=1");
+        addEventListener("visibilitychange", () => window.Reveal?.layout?.());
+        </script>
+execute:
+  echo: false
+---
+## Permutation test
+
+```{ojs}
+big = ({width: 950, marginLeft: 60, marginTop: 30, marginBottom: 55, style: {fontSize: "18px"}})
+viewof shift = Inputs.range([-8, 8], {value: 0, step: 0.5, label: "Shift group B by"})
+ptext = v => v < 0.0001 ? "< **0.0001**" : v > 1 - 1e-12 ? "= **1**" : v > 0.9999 ? "> **0.9999**" : `= **${v.toFixed(4)}**`
+a = [23, 31, 27, 35, 29, 33, 26, 30, 34, 28]
+b = [25, 22, 28, 24, 21, 27, 26, 23, 20, 25].map(v => v + shift)
+obs = d3.mean(a) - d3.mean(b)
+diffs = {
+  const all = [...a, ...b], N = all.length, k = a.length, total = d3.sum(all), out = [];
+  const pick = (start, left, sum) => {
+    if (left === 0) { out.push(sum / k - (total - sum) / (N - k)); return; }
+    for (let i = start; i <= N - left; i++) pick(i + 1, left - 1, sum + all[i]);
+  };
+  pick(0, k, 0);
+  return out;
+}
+hits = diffs.filter(d => Math.abs(d) >= Math.abs(obs) - 1e-9).length
+top = Math.max(1, d3.max(diffs, Math.abs))
+bins = d3.bin().domain([-top, top]).thresholds(d3.range(51).map(i => -top + 2 * top * i / 50))(diffs)
+```
+
+```{ojs}
+Plot.plot({
+  ...big, height: 300, marginLeft: 80,
+  x: {label: "Difference in means (A − B) after reshuffling", domain: [-top, top]}, y: {label: "Splits"},
+  ariaLabel: `Histogram of the difference in means over all ${diffs.length} splits. Observed difference ${obs.toFixed(2)}.`,
+  marks: [
+    Plot.rectY(bins, {x1: "x0", x2: "x1", y: d => d.length, fill: d => Math.min(Math.abs(d.x0), Math.abs(d.x1)) >= Math.abs(obs) - 1e-9 ? "#1a73e8" : "#d2e3fc", stroke: "#5f6368", strokeWidth: 0.5}),
+    Plot.ruleX([obs, -obs], {stroke: "#e8710a", strokeWidth: 3}),
+    Plot.ruleY([0])
+  ]
+})
+```
+
+::: {aria-live="polite"}
+```{ojs}
+md`Observed difference: **${obs.toFixed(2)}**. Of all ${diffs.length.toLocaleString("en-US")} ways to split these 20 values into two groups of 10, ${hits.toLocaleString("en-US")} give a difference at least this big (either sign). Exact p-value ${ptext(hits / diffs.length)}.`
+```
+:::

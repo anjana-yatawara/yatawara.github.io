@@ -1,0 +1,63 @@
+---
+title: "Fit the S-curve by eye"
+format:
+  revealjs:
+    controls-layout: bottom-right
+    code-copy: false
+    include-in-header:
+      text: |
+        <style>
+        .reveal form[class*="oi-"] { --label-width: 9em; --input-width: 20em; font-size: .7em; margin: .25em 0; }
+        .reveal form[class*="oi-"] :is(input, select, button) { font: inherit; accent-color: #1a73e8; }
+        .reveal form[class*="oi-"] :is([type=checkbox], [type=radio]) { width: 1em; height: 1em; }
+        .reveal form[class*="oi-"] button { padding: .1em .8em; border: 2px solid #1a73e8; border-radius: 2em; background: #fff; color: #174ea6; white-space: nowrap; cursor: pointer; }
+        .reveal .column form[class*="oi-"] { --label-width: 6.5em; --input-width: 10em; }
+        </style>
+        <script>
+        new MutationObserver(() => {
+          document.querySelectorAll('form[class*="oi-"] [type=range]').forEach(r => r.setAttribute("aria-label", r.form.textContent.trim()));
+          document.querySelectorAll('svg[class*="plot"]').forEach(s => { s.setAttribute("role", "img"); s.querySelectorAll("[aria-label]").forEach(g => g.removeAttribute("aria-label")); });
+          document.querySelectorAll(".slide-menu-button a:not([aria-label])").forEach(a => a.setAttribute("aria-label", "Slide menu"));
+        }).observe(document.documentElement, {childList: true, subtree: true});
+        document.querySelector('meta[name="viewport"]')?.setAttribute("content", "width=device-width, initial-scale=1");
+        addEventListener("visibilitychange", () => window.Reveal?.layout?.());
+        </script>
+execute:
+  echo: false
+---
+
+## Fit the S-curve by eye
+
+```{ojs}
+big = ({width: 950, marginLeft: 60, marginTop: 30, marginBottom: 55, style: {fontSize: "18px"}})
+groups = [[0, 8, 0], [1, 12, 1], [2, 18, 5], [3, 24, 8], [4, 28, 13], [5, 28, 19], [6, 24, 19], [7, 20, 17], [8, 16, 15], [9, 12, 12], [10, 10, 10]]
+  .map(([hours, n, passed]) => ({hours, n, passed}))
+viewof b0 = Inputs.range([-6, 2], {value: -1, step: 0.1, label: "β₀"})
+viewof b1 = Inputs.range([0, 1.5], {value: 0.3, step: 0.01, label: "β₁"})
+```
+
+```{ojs}
+sigmoid = z => 1 / (1 + Math.exp(-z))
+loglik = d3.sum(groups, g => {
+  const p = sigmoid(b0 + b1 * g.hours);
+  return g.passed * Math.log(p) + (g.n - g.passed) * Math.log(1 - p);
+})
+```
+
+```{ojs}
+Plot.plot({
+  ...big, height: 330,
+  x: {label: "Hours studied"}, y: {domain: [0, 1], label: "Proportion who passed"},
+  ariaLabel: `Proportion who passed at each number of hours, with the logistic curve for intercept ${b0} and slope ${b1}`,
+  marks: [
+    Plot.line(d3.range(0, 10.01, 0.05), {x: d => d, y: d => sigmoid(b0 + b1 * d), stroke: "#e8710a", strokeWidth: 4}),
+    Plot.dot(groups, {x: "hours", y: d => d.passed / d.n, r: 8, fill: "#1a73e8"})
+  ]
+})
+```
+
+::: {aria-live="polite"}
+```{ojs}
+md`Log-likelihood: **${loglik.toFixed(1)}**. The best possible is −92.3, at β₀ = −2.8 and β₁ = 0.7. Simulated data: 200 students.`
+```
+:::

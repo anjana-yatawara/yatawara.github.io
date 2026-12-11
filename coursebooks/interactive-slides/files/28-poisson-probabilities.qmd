@@ -1,0 +1,80 @@
+---
+title: "Poisson probabilities"
+format:
+  revealjs:
+    controls-layout: bottom-right
+    code-copy: false
+    include-in-header:
+      text: |
+        <style>
+        .reveal form[class*="oi-"] { --label-width: 9em; --input-width: 20em; font-size: .7em; margin: .25em 0; }
+        .reveal form[class*="oi-"] :is(input, select, button) { font: inherit; accent-color: #1a73e8; }
+        .reveal form[class*="oi-"] :is([type=checkbox], [type=radio]) { width: 1em; height: 1em; }
+        .reveal form[class*="oi-"] button { padding: .1em .8em; border: 2px solid #1a73e8; border-radius: 2em; background: #fff; color: #174ea6; white-space: nowrap; cursor: pointer; }
+        .reveal .column form[class*="oi-"] { --label-width: 6.5em; --input-width: 10em; }
+        </style>
+        <script>
+        new MutationObserver(() => {
+          document.querySelectorAll('form[class*="oi-"] [type=range]').forEach(r => r.setAttribute("aria-label", r.form.textContent.trim()));
+          document.querySelectorAll('svg[class*="plot"]').forEach(s => { s.setAttribute("role", "img"); s.querySelectorAll("[aria-label]").forEach(g => g.removeAttribute("aria-label")); });
+          document.querySelectorAll(".slide-menu-button a:not([aria-label])").forEach(a => a.setAttribute("aria-label", "Slide menu"));
+        }).observe(document.documentElement, {childList: true, subtree: true});
+        document.querySelector('meta[name="viewport"]')?.setAttribute("content", "width=device-width, initial-scale=1");
+        addEventListener("visibilitychange", () => window.Reveal?.layout?.());
+        </script>
+execute:
+  echo: false
+---
+## Poisson probabilities
+
+:::: {.columns}
+::: {.column width="44%"}
+```{ojs}
+big = ({width: 950, marginLeft: 60, marginTop: 30, marginBottom: 55, style: {fontSize: "18px"}})
+viewof lambda = Inputs.range([0.1, 20], {value: 4, step: 0.1, label: "Mean λ"})
+viewof ask = Inputs.radio(["P(X = a)", "P(X ≤ a)", "P(X ≥ a)", "P(a ≤ X ≤ b)"], {value: "P(X ≥ a)", label: "Find"})
+viewof a = Inputs.range([0, 40], {value: 7, step: 1, label: "a"})
+```
+
+```{ojs}
+viewof b = Inputs.range([0, 40], {value: 10, step: 1, label: "b", disabled: ask !== "P(a ≤ X ≤ b)"})
+```
+:::
+::: {.column width="56%"}
+```{ojs}
+logfact = { const t = [0]; for (let i = 1; i <= 1000; i++) t.push(t[i - 1] + Math.log(i)); return t; }
+dpois = (k, lambda) => k < 0 ? 0 : Math.exp(k * Math.log(lambda) - lambda - logfact[k])
+ptext = v => v < 0.0001 ? "< **0.0001**" : v > 1 - 1e-12 ? "= **1**" : v > 0.9999 ? "> **0.9999**" : `= **${v.toFixed(4)}**`
+lo = Math.min(a, b)
+hi = Math.max(a, b)
+lam = +lambda.toFixed(1)
+sumP = (from, to) => d3.sum(d3.range(Math.max(0, from), to + 1), k => dpois(k, lambda))
+far = Math.ceil(lambda + 40 * Math.sqrt(lambda) + 60)
+prob = ({"P(X = a)": dpois(a, lambda), "P(X ≤ a)": sumP(0, a), "P(X ≥ a)": sumP(a, Math.max(a, far)), "P(a ≤ X ≤ b)": sumP(lo, hi)})[ask]
+hit = ({"P(X = a)": k => k === a, "P(X ≤ a)": k => k <= a, "P(X ≥ a)": k => k >= a, "P(a ≤ X ≤ b)": k => k >= lo && k <= hi})[ask]
+kmax = Math.max(12, Math.ceil(lambda + 5 * Math.sqrt(lambda) + 2))
+bars = d3.range(kmax + 1).map(k => ({k, prob: dpois(k, lambda), hit: hit(k)}))
+label = ({"P(X = a)": `P(X = ${a})`, "P(X ≤ a)": `P(X ≤ ${a})`, "P(X ≥ a)": `P(X ≥ ${a})`, "P(a ≤ X ≤ b)": `P(${lo} ≤ X ≤ ${hi})`})[ask]
+rcode = ({"P(X = a)": `dpois(${a}, ${lam})`, "P(X ≤ a)": `ppois(${a}, ${lam})`, "P(X ≥ a)": `ppois(${a - 1}, ${lam}, lower.tail = FALSE)`, "P(a ≤ X ≤ b)": `ppois(${hi}, ${lam}) - ppois(${lo - 1}, ${lam})`})[ask]
+Plot.plot({
+  ...big, width: 560, height: 340,
+  x: {label: "Count"}, y: {label: "Probability"},
+  ariaLabel: `Poisson distribution with mean ${lam}. The bars counted in ${label} are filled.`,
+  marks: [
+    Plot.rectY(bars, {x1: d => d.k - 0.4, x2: d => d.k + 0.4, y: "prob", fill: d => d.hit ? "#1a73e8" : "white", stroke: d => d.hit ? "#1a73e8" : "#80868b"}),
+    Plot.ruleY([0])
+  ]
+})
+```
+:::
+::::
+
+::: {aria-live="polite"}
+```{ojs}
+md`${label} ${ptext(prob)}. Mean and variance are both λ = ${lam}.`
+```
+
+```{ojs}
+md`<small>In R: <code>${rcode}</code></small>`
+```
+:::

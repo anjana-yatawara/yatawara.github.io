@@ -1,0 +1,64 @@
+---
+title: "Margin of error"
+format:
+  revealjs:
+    controls-layout: bottom-right
+    code-copy: false
+    include-in-header:
+      text: |
+        <style>
+        .reveal form[class*="oi-"] { --label-width: 9em; --input-width: 20em; font-size: .7em; margin: .25em 0; }
+        .reveal form[class*="oi-"] :is(input, select, button) { font: inherit; accent-color: #1a73e8; }
+        .reveal form[class*="oi-"] :is([type=checkbox], [type=radio]) { width: 1em; height: 1em; }
+        .reveal form[class*="oi-"] button { padding: .1em .8em; border: 2px solid #1a73e8; border-radius: 2em; background: #fff; color: #174ea6; white-space: nowrap; cursor: pointer; }
+        .reveal .column form[class*="oi-"] { --label-width: 6.5em; --input-width: 10em; }
+        </style>
+        <script>
+        new MutationObserver(() => {
+          document.querySelectorAll('form[class*="oi-"] [type=range]').forEach(r => r.setAttribute("aria-label", r.form.textContent.trim()));
+          document.querySelectorAll('svg[class*="plot"]').forEach(s => { s.setAttribute("role", "img"); s.querySelectorAll("[aria-label]").forEach(g => g.removeAttribute("aria-label")); });
+          document.querySelectorAll(".slide-menu-button a:not([aria-label])").forEach(a => a.setAttribute("aria-label", "Slide menu"));
+        }).observe(document.documentElement, {childList: true, subtree: true});
+        document.querySelector('meta[name="viewport"]')?.setAttribute("content", "width=device-width, initial-scale=1");
+        addEventListener("visibilitychange", () => window.Reveal?.layout?.());
+        </script>
+execute:
+  echo: false
+---
+## Margin of error and sample size
+
+:::: {.columns}
+::: {.column width="44%"}
+```{ojs}
+big = ({width: 950, marginLeft: 60, marginTop: 30, marginBottom: 55, style: {fontSize: "18px"}})
+jstat = require("jstat@1.9.6")
+viewof n = Inputs.range([10, 3000], {value: 1000, step: 10, label: "Sample size n"})
+viewof phat = Inputs.range([0.05, 0.95], {value: 0.5, step: 0.01, label: "Sample p̂"})
+viewof conf = Inputs.range([80, 99.9], {value: 95, step: 0.1, label: "Confidence %"})
+```
+:::
+::: {.column width="56%"}
+```{ojs}
+zstar = jstat.normal.inv(1 - (1 - conf / 100) / 2, 0, 1)
+me = n => 100 * zstar * Math.sqrt(phat * (1 - phat) / n)
+Plot.plot({
+  ...big, width: 560, height: 330,
+  x: {label: "Sample size n", type: "log", domain: [10, 3000]}, y: {label: "Margin of error (points)", domain: [0, 40]},
+  ariaLabel: `Margin of error against sample size. At n = ${n} it is ${me(n).toFixed(1)} percentage points.`,
+  marks: [
+    Plot.line(d3.range(1, 3.4772, 0.005).map(e => 10 ** e), {x: d => d, y: me, stroke: "#1a73e8", strokeWidth: 3}),
+    Plot.dot([n], {x: d => d, y: me, r: 9, fill: "#e8710a"}),
+    Plot.ruleY([0])
+  ]
+})
+```
+:::
+::::
+
+::: {aria-live="polite"}
+```{ojs}
+md`Margin of error: ± **${me(n).toFixed(1)}** percentage points (critical value ${zstar.toFixed(3)}). With 4 times the sample, n = ${4 * n}: ± ${me(4 * n).toFixed(1)}.`
+```
+
+<small>Margin = critical value × √(p̂(1 − p̂)/n), shown in percentage points.</small>
+:::

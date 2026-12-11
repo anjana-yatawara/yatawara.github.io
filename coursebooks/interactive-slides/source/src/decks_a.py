@@ -4,7 +4,35 @@ title: "{title}"
 format: revealjs
 ---
 '''
-KIT = """    include-in-header:
+KIT = """    controls-layout: bottom-right
+    code-copy: false
+    include-in-header:
+      text: |
+        <style>
+        .reveal form[class*="oi-"] { --label-width: 9em; --input-width: 20em; font-size: .7em; margin: .25em 0; }
+        .reveal form[class*="oi-"] :is(input, select, button) { font: inherit; accent-color: #1a73e8; }
+        .reveal form[class*="oi-"] :is([type=checkbox], [type=radio]) { width: 1em; height: 1em; }
+        .reveal form[class*="oi-"] button { padding: .1em .8em; border: 2px solid #1a73e8; border-radius: 2em; background: #fff; color: #174ea6; white-space: nowrap; cursor: pointer; }
+        .reveal .column form[class*="oi-"] { --label-width: 6.5em; --input-width: 10em; }
+        </style>
+        <script>
+        new MutationObserver(() => {
+          document.querySelectorAll('form[class*="oi-"] [type=range]').forEach(r => r.setAttribute("aria-label", r.form.textContent.trim()));
+          document.querySelectorAll('svg[class*="plot"]').forEach(s => { s.setAttribute("role", "img"); s.querySelectorAll("[aria-label]").forEach(g => g.removeAttribute("aria-label")); });
+          document.querySelectorAll(".slide-menu-button a:not([aria-label])").forEach(a => a.setAttribute("aria-label", "Slide menu"));
+        }).observe(document.documentElement, {childList: true, subtree: true});
+        document.querySelector('meta[name="viewport"]')?.setAttribute("content", "width=device-width, initial-scale=1");
+        addEventListener("visibilitychange", () => window.Reveal?.layout?.());
+        </script>
+"""
+FIX = """    include-in-header:
+      text: |
+        <script>
+        document.querySelector('meta[name="viewport"]')?.setAttribute("content", "width=device-width, initial-scale=1");
+        new MutationObserver(() => document.querySelectorAll(".slide-menu-button a:not([aria-label])").forEach(a => a.setAttribute("aria-label", "Slide menu"))).observe(document.documentElement, {childList: true, subtree: true});
+        </script>
+"""
+PREV_KIT = """    include-in-header:
       text: |
         <style>
         .reveal form[class*="oi-"] { --label-width: 9em; --input-width: 22em; font-size: 0.7em; }
@@ -39,8 +67,8 @@ author: "Your Name"
 format: revealjs
 ---
 ''', poster=0, deck_title='Sampling distributions',
-  say='Save these lines as <code>slides.qmd</code>. Click Render. That is a slide deck.',
-  new=[('title, subtitle, author', 'The title slide.'), ('format: revealjs', 'Makes HTML slides instead of a document.')])
+  say='Save these lines in a file whose name ends in <code>.qmd</code>. Click Render. That is a slide deck.',
+  new=[('title, subtitle, author', 'The title slide.'), ('format:\n  revealjs:', 'Makes HTML slides instead of a document.'), ('Setup lines', 'Two lines that let phone users zoom in and give the menu button a name for screen readers. Quarto 1.11 does this by itself; the Quarto inside RStudio 2026.11 does not. Copy and Download include them.')])
 
 deck('02-text', 'Slides and text', r'''
 ## Today
@@ -110,9 +138,15 @@ round(coef(fit), 2)
 ```{r}
 knitr::kable(head(mtcars[, c("mpg", "wt", "hp")], 5))
 ```
+''', head='''---
+title: "Regression"
+format:
+  revealjs:
+    code-copy: false
+---
 ''', deck_title='Regression',
   say='R chunks run when you render. Slides show the result, and the code only if you ask.',
-  new=[('```{r}', 'An R chunk, the same as in R Markdown.'), ('#| echo: true', 'Show the code on the slide.'), ('#| fig-alt: "..."', 'A description of the plot for screen readers.'), ('base_size = 20', 'Text large enough to read from the back row.')])
+  new=[('```{r}', 'An R chunk, the same as in R Markdown.'), ('#| echo: true', 'Show the code on the slide.'), ('#| fig-alt: "..."', 'A description of the plot for screen readers.'), ('base_size = 20', 'Text large enough to read from the back row.'), ('code-copy: false', 'Removes the copy button Quarto adds to code on slides. On slides it is a tiny button that keyboard users land on without seeing it.')])
 
 deck('05-layout', 'Layout', r'''
 ## Two columns

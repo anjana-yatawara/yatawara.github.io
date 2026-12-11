@@ -1,0 +1,79 @@
+---
+title: "Regression to the mean"
+format:
+  revealjs:
+    controls-layout: bottom-right
+    code-copy: false
+    include-in-header:
+      text: |
+        <style>
+        .reveal form[class*="oi-"] { --label-width: 9em; --input-width: 20em; font-size: .7em; margin: .25em 0; }
+        .reveal form[class*="oi-"] :is(input, select, button) { font: inherit; accent-color: #1a73e8; }
+        .reveal form[class*="oi-"] :is([type=checkbox], [type=radio]) { width: 1em; height: 1em; }
+        .reveal form[class*="oi-"] button { padding: .1em .8em; border: 2px solid #1a73e8; border-radius: 2em; background: #fff; color: #174ea6; white-space: nowrap; cursor: pointer; }
+        .reveal .column form[class*="oi-"] { --label-width: 6.5em; --input-width: 10em; }
+        </style>
+        <script>
+        new MutationObserver(() => {
+          document.querySelectorAll('form[class*="oi-"] [type=range]').forEach(r => r.setAttribute("aria-label", r.form.textContent.trim()));
+          document.querySelectorAll('svg[class*="plot"]').forEach(s => { s.setAttribute("role", "img"); s.querySelectorAll("[aria-label]").forEach(g => g.removeAttribute("aria-label")); });
+          document.querySelectorAll(".slide-menu-button a:not([aria-label])").forEach(a => a.setAttribute("aria-label", "Slide menu"));
+        }).observe(document.documentElement, {childList: true, subtree: true});
+        document.querySelector('meta[name="viewport"]')?.setAttribute("content", "width=device-width, initial-scale=1");
+        addEventListener("visibilitychange", () => window.Reveal?.layout?.());
+        </script>
+execute:
+  echo: false
+---
+## Regression to the mean
+
+:::: {.columns}
+::: {.column width="44%"}
+```{ojs}
+big = ({width: 950, marginLeft: 60, marginTop: 30, marginBottom: 55, style: {fontSize: "18px"}})
+jstat = require("jstat@1.9.6")
+viewof rho = Inputs.range([-0.95, 0.95], {value: 0.6, step: 0.05, label: "Correlation ρ"})
+viewof x0 = Inputs.range([-2.5, 2.5], {value: 1.5, step: 0.1, label: "Slice at x"})
+cm = rho * x0
+cs = Math.sqrt(1 - rho * rho)
+ring = c => d3.range(0, 2 * Math.PI + 0.01, 0.05).map(t => [c * Math.cos(t), c * (rho * Math.cos(t) + cs * Math.sin(t))])
+```
+
+```{ojs}
+Plot.plot({
+  ...big, width: 420, height: 295,
+  x: {label: "x (in SDs)", domain: [-3.2, 3.2]}, y: {label: "y (in SDs)", domain: [-3.2, 3.2]},
+  ariaLabel: `Contours of a bivariate normal with correlation ${rho}. At x = ${x0} the average y is ${cm.toFixed(2)}.`,
+  marks: [
+    Plot.line([[-3.2, -3.2], [3.2, 3.2]], {stroke: "#9aa0a6", strokeDasharray: "2 4"}),
+    Plot.line([[-3.2, -3.2 * rho], [3.2, 3.2 * rho]], {stroke: "#e8710a", strokeWidth: 2}),
+    Plot.line(ring(1), {stroke: "#1a73e8", strokeWidth: 2}),
+    Plot.line(ring(2), {stroke: "#1a73e8", strokeWidth: 2, strokeOpacity: 0.5}),
+    Plot.ruleX([x0], {stroke: "#202124", strokeWidth: 2}),
+    Plot.dot([[x0, cm]], {r: 8, fill: "#e8710a"})
+  ]
+})
+```
+:::
+::: {.column width="56%"}
+```{ojs}
+Plot.plot({
+  ...big, width: 560, height: 400,
+  x: {label: "y given x", domain: [-4, 4]}, y: {label: "Density"},
+  ariaLabel: `Conditional distribution of y given x = ${x0}: mean ${cm.toFixed(2)}, SD ${cs.toFixed(2)}`,
+  marks: [
+    Plot.line(d3.range(-4, 4.01, 0.02), {x: d => d, y: d => jstat.normal.pdf(d, 0, 1), stroke: "#5f6368", strokeWidth: 2, strokeDasharray: "8 6"}),
+    Plot.areaY(d3.range(-4, 4.01, 0.02), {x: d => d, y: d => jstat.normal.pdf(d, cm, cs), fill: "#1a73e8", fillOpacity: 0.3, stroke: "#1a73e8", strokeWidth: 3})
+  ]
+})
+```
+:::
+::::
+
+::: {aria-live="polite"}
+```{ojs}
+md`At x = ${x0}, y averages ρx = **${cm.toFixed(2)}** with SD √(1 − ρ²) = **${cs.toFixed(2)}**. The average is closer to 0 than ${x0}: regression to the mean.`
+```
+
+<small>Dotted: y = x. Orange line: y = ρx. Dashed curve: all y, ignoring x.</small>
+:::

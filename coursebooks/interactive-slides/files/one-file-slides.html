@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The normal curve</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@5.2.1/dist/reveal.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@5.2.1/dist/theme/white.css">
+<style>
+  .reveal label { font-size: .7em; margin-right: .5em; }
+  .reveal input[type=range] { width: 45%; accent-color: #1a73e8; vertical-align: middle; }
+</style>
+</head>
+<body>
+<div class="reveal"><div class="slides">
+
+<section>
+  <h2>The normal curve</h2>
+  <p>STAT 101</p>
+</section>
+
+<section>
+  <h3>Change the spread</h3>
+  <label for="sd">Standard deviation σ</label>
+  <input id="sd" type="range" min="0.5" max="3" step="0.1" value="1">
+  <div id="plot"></div>
+  <p id="say" aria-live="polite"></p>
+</section>
+
+</div></div>
+<script src="https://cdn.jsdelivr.net/npm/reveal.js@5.2.1/dist/reveal.js"></script>
+<script type="module">
+import * as Plot from "https://cdn.jsdelivr.net/npm/@observablehq/plot@0.6.17/+esm";
+Reveal.initialize({hash: true});
+const slider = document.getElementById("sd");
+function draw() {
+  const s = Number(slider.value);
+  const xs = Array.from({length: 321}, (_, i) => -8 + i * 0.05);
+  const density = x => Math.exp(-x * x / (2 * s * s)) / (s * Math.sqrt(2 * Math.PI));
+  const chart = Plot.plot({
+    width: 900, height: 360, style: {fontSize: "18px"},
+    x: {label: "x"}, y: {label: "Density", domain: [0, 0.85]},
+    ariaLabel: `Normal curve with standard deviation ${s}`,
+    marks: [Plot.line(xs, {x: d => d, y: density, stroke: "#1a73e8", strokeWidth: 3}), Plot.ruleY([0])]
+  });
+  chart.setAttribute("role", "img");
+  document.getElementById("plot").replaceChildren(chart);
+  document.getElementById("say").textContent = `About 95% of values fall between ${(-1.96 * s).toFixed(1)} and ${(1.96 * s).toFixed(1)}.`;
+}
+slider.addEventListener("input", draw);
+draw();
+</script>
+</body>
+</html>

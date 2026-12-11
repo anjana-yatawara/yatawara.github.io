@@ -1,0 +1,27 @@
+---
+title: "Slides and text"
+format:
+  revealjs:
+    include-in-header:
+      text: |
+        <script>
+        document.querySelector('meta[name="viewport"]')?.setAttribute("content", "width=device-width, initial-scale=1");
+        new MutationObserver(() => document.querySelectorAll(".slide-menu-button a:not([aria-label])").forEach(a => a.setAttribute("aria-label", "Slide menu"))).observe(document.documentElement, {childList: true, subtree: true});
+        </script>
+---
+
+## Today
+
+- What a sampling distribution is
+- Why a mean varies less than one observation
+- The standard error
+
+## One idea per slide
+
+A statistic changes from sample to sample.
+
+Its distribution is the **sampling distribution**.
+
+::: {.notes}
+Speaker notes go here. Press S to open the speaker view.
+:::

@@ -1,0 +1,74 @@
+---
+title: "Bayesian updating"
+format:
+  revealjs:
+    controls-layout: bottom-right
+    code-copy: false
+    include-in-header:
+      text: |
+        <style>
+        .reveal form[class*="oi-"] { --label-width: 9em; --input-width: 20em; font-size: .7em; margin: .25em 0; }
+        .reveal form[class*="oi-"] :is(input, select, button) { font: inherit; accent-color: #1a73e8; }
+        .reveal form[class*="oi-"] :is([type=checkbox], [type=radio]) { width: 1em; height: 1em; }
+        .reveal form[class*="oi-"] button { padding: .1em .8em; border: 2px solid #1a73e8; border-radius: 2em; background: #fff; color: #174ea6; white-space: nowrap; cursor: pointer; }
+        .reveal .column form[class*="oi-"] { --label-width: 6.5em; --input-width: 10em; }
+        </style>
+        <script>
+        new MutationObserver(() => {
+          document.querySelectorAll('form[class*="oi-"] [type=range]').forEach(r => r.setAttribute("aria-label", r.form.textContent.trim()));
+          document.querySelectorAll('svg[class*="plot"]').forEach(s => { s.setAttribute("role", "img"); s.querySelectorAll("[aria-label]").forEach(g => g.removeAttribute("aria-label")); });
+          document.querySelectorAll(".slide-menu-button a:not([aria-label])").forEach(a => a.setAttribute("aria-label", "Slide menu"));
+        }).observe(document.documentElement, {childList: true, subtree: true});
+        document.querySelector('meta[name="viewport"]')?.setAttribute("content", "width=device-width, initial-scale=1");
+        addEventListener("visibilitychange", () => window.Reveal?.layout?.());
+        </script>
+execute:
+  echo: false
+---
+## Update a prior, one flip at a time
+
+```{ojs}
+big = ({width: 950, marginLeft: 60, marginTop: 30, marginBottom: 55, style: {fontSize: "18px"}})
+viewof flips = Inputs.button([["Heads", v => [...v, 1]], ["Tails", v => [...v, 0]], ["Start over", () => []]], {value: [], label: "Record a flip"})
+```
+
+:::: {.columns}
+::: {.column width="44%"}
+```{ojs}
+jstat = require("jstat@1.9.6")
+viewof a = Inputs.range([0.5, 20], {value: 1, step: 0.5, label: "Prior a"})
+viewof b = Inputs.range([0.5, 20], {value: 1, step: 0.5, label: "Prior b"})
+h = d3.sum(flips)
+t = flips.length - h
+pa = a + h
+pb = b + t
+ci = [jstat.beta.inv(0.025, pa, pb), jstat.beta.inv(0.975, pa, pb)]
+```
+:::
+::: {.column width="56%"}
+```{ojs}
+grid = d3.range(0.002, 0.999, 0.002)
+ytop = 1.15 * d3.max(grid, v => jstat.beta.pdf(v, pa, pb))
+Plot.plot({
+  ...big, width: 560, height: 340,
+  x: {label: "Chance of heads", domain: [0, 1]}, y: {label: "Density", domain: [0, ytop]},
+  ariaLabel: `Prior Beta(${a}, ${b}) dashed and posterior Beta(${pa}, ${pb}) solid after ${flips.length} flips`,
+  marks: [
+    Plot.areaY(grid, {x: d => d, y: v => v >= ci[0] && v <= ci[1] ? jstat.beta.pdf(v, pa, pb) : 0, fill: "#1a73e8", fillOpacity: 0.25}),
+    Plot.line(grid, {x: d => d, y: v => jstat.beta.pdf(v, a, b), stroke: "#5f6368", strokeWidth: 2, strokeDasharray: "8 6", clip: true}),
+    Plot.line(grid, {x: d => d, y: v => jstat.beta.pdf(v, pa, pb), stroke: "#1a73e8", strokeWidth: 3, clip: true})
+  ]
+})
+```
+:::
+::::
+
+::: {aria-live="polite"}
+```{ojs}
+md`${flips.length} flips: ${h} heads, ${t} tails${flips.length ? ` (last ones: ${flips.slice(-12).map(f => f ? "H" : "T").join(" ")})` : ""}. Posterior Beta(${pa}, ${pb}): mean **${(pa / (pa + pb)).toFixed(3)}**, 95% credible interval (**${ci[0].toFixed(3)}**, **${ci[1].toFixed(3)}**).`
+```
+
+```{ojs}
+md`<small>Dashed: prior. Shaded: middle 95% of the posterior. In R: <code>qbeta(c(0.025, 0.975), ${pa}, ${pb})</code></small>`
+```
+:::

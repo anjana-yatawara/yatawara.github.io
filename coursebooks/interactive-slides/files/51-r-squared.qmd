@@ -1,0 +1,65 @@
+---
+title: "R-squared"
+format:
+  revealjs:
+    controls-layout: bottom-right
+    code-copy: false
+    include-in-header:
+      text: |
+        <style>
+        .reveal form[class*="oi-"] { --label-width: 9em; --input-width: 20em; font-size: .7em; margin: .25em 0; }
+        .reveal form[class*="oi-"] :is(input, select, button) { font: inherit; accent-color: #1a73e8; }
+        .reveal form[class*="oi-"] :is([type=checkbox], [type=radio]) { width: 1em; height: 1em; }
+        .reveal form[class*="oi-"] button { padding: .1em .8em; border: 2px solid #1a73e8; border-radius: 2em; background: #fff; color: #174ea6; white-space: nowrap; cursor: pointer; }
+        .reveal .column form[class*="oi-"] { --label-width: 6.5em; --input-width: 10em; }
+        </style>
+        <script>
+        new MutationObserver(() => {
+          document.querySelectorAll('form[class*="oi-"] [type=range]').forEach(r => r.setAttribute("aria-label", r.form.textContent.trim()));
+          document.querySelectorAll('svg[class*="plot"]').forEach(s => { s.setAttribute("role", "img"); s.querySelectorAll("[aria-label]").forEach(g => g.removeAttribute("aria-label")); });
+          document.querySelectorAll(".slide-menu-button a:not([aria-label])").forEach(a => a.setAttribute("aria-label", "Slide menu"));
+        }).observe(document.documentElement, {childList: true, subtree: true});
+        document.querySelector('meta[name="viewport"]')?.setAttribute("content", "width=device-width, initial-scale=1");
+        addEventListener("visibilitychange", () => window.Reveal?.layout?.());
+        </script>
+execute:
+  echo: false
+---
+## What R² measures
+
+:::: {.columns}
+::: {.column width="44%"}
+```{ojs}
+big = ({width: 950, marginLeft: 60, marginTop: 30, marginBottom: 55, style: {fontSize: "18px"}})
+viewof noise = Inputs.range([0, 6], {value: 2, step: 0.1, label: "Noise"})
+ols = (x, y) => { const mx = d3.mean(x), my = d3.mean(y), sxx = d3.sum(x, v => (v - mx) ** 2), b1 = d3.sum(x, (v, i) => (v - mx) * (y[i] - my)) / sxx; return {b0: my - b1 * mx, b1, sxx, mx}; }
+x = d3.range(1, 21)
+e = [0.3, -0.8, 0.5, 1.1, -0.4, -1.2, 0.7, 0.2, -0.6, 0.9, -0.3, 0.4, -1.0, 0.6, 0.1, -0.7, 1.2, -0.2, 0.5, -0.9]
+y = x.map((v, i) => 3 + 0.8 * v + noise * e[i])
+fit = ols(x, y)
+my = d3.mean(y)
+sst = d3.sum(y, v => (v - my) ** 2)
+sse = d3.sum(x, (v, i) => (y[i] - fit.b0 - fit.b1 * v) ** 2)
+```
+:::
+::: {.column width="56%"}
+```{ojs}
+Plot.plot({
+  ...big, width: 560, height: 360,
+  x: {label: "x"}, y: {label: "y", domain: [-5, 30]},
+  ariaLabel: `Scatter plot with the least squares line and a dashed line at the mean of y`,
+  marks: [
+    Plot.ruleY([my], {stroke: "#5f6368", strokeDasharray: "6 4"}),
+    Plot.line([1, 20], {x: d => d, y: d => fit.b0 + fit.b1 * d, stroke: "#e8710a", strokeWidth: 3}),
+    Plot.dot(x, {x: d => d, y: (d, i) => y[i], r: 7, fill: "#1a73e8"})
+  ]
+})
+```
+:::
+::::
+
+::: {aria-live="polite"}
+```{ojs}
+md`Total spread around the mean (dashed): ${sst.toFixed(1)}. Left over around the line: ${sse.toFixed(1)}. R² = 1 − ${sse.toFixed(1)}/${sst.toFixed(1)} = **${(1 - sse / sst).toFixed(3)}**.`
+```
+:::

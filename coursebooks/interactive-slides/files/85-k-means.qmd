@@ -1,0 +1,74 @@
+---
+title: "k-means"
+format:
+  revealjs:
+    controls-layout: bottom-right
+    code-copy: false
+    include-in-header:
+      text: |
+        <style>
+        .reveal form[class*="oi-"] { --label-width: 9em; --input-width: 20em; font-size: .7em; margin: .25em 0; }
+        .reveal form[class*="oi-"] :is(input, select, button) { font: inherit; accent-color: #1a73e8; }
+        .reveal form[class*="oi-"] :is([type=checkbox], [type=radio]) { width: 1em; height: 1em; }
+        .reveal form[class*="oi-"] button { padding: .1em .8em; border: 2px solid #1a73e8; border-radius: 2em; background: #fff; color: #174ea6; white-space: nowrap; cursor: pointer; }
+        .reveal .column form[class*="oi-"] { --label-width: 6.5em; --input-width: 10em; }
+        </style>
+        <script>
+        new MutationObserver(() => {
+          document.querySelectorAll('form[class*="oi-"] [type=range]').forEach(r => r.setAttribute("aria-label", r.form.textContent.trim()));
+          document.querySelectorAll('svg[class*="plot"]').forEach(s => { s.setAttribute("role", "img"); s.querySelectorAll("[aria-label]").forEach(g => g.removeAttribute("aria-label")); });
+          document.querySelectorAll(".slide-menu-button a:not([aria-label])").forEach(a => a.setAttribute("aria-label", "Slide menu"));
+        }).observe(document.documentElement, {childList: true, subtree: true});
+        document.querySelector('meta[name="viewport"]')?.setAttribute("content", "width=device-width, initial-scale=1");
+        addEventListener("visibilitychange", () => window.Reveal?.layout?.());
+        </script>
+execute:
+  echo: false
+---
+## k-means, one step at a time
+
+:::: {.columns}
+::: {.column width="44%"}
+```{ojs}
+big = ({width: 950, marginLeft: 60, marginTop: 30, marginBottom: 55, style: {fontSize: "18px"}})
+viewof k = Inputs.range([2, 5], {value: 3, step: 1, label: "Clusters k"})
+viewof steps = Inputs.button([["Next step", v => v + 1], ["Start over", () => 0]], {value: 0})
+pts = [[8.2, 3.48], [3.82, 0.4], [6.56, 4.09], [5.19, 7.73], [4.72, 6.47], [4.52, 7.49], [4.92, 6.9], [3.42, 2.38], [1.09, 3.13], [2.22, 3.36], [3.62, 7.3], [1.73, 0.82], [6.34, 3.35], [4.54, 6.25], [3.76, 6.69], [0.86, 2.51], [2.08, 5.7], [1.99, 1.82], [8.19, 5.31], [1.33, 2.27], [6.26, 2.42], [3.17, 0.56], [6.83, 1.7], [4.17, 7.99], [1.48, 2.63], [7.28, 2.92], [4.02, 7.83], [6.8, 1.84], [6.58, 1.7], [8.9, 3.06]]
+run = {
+  let centers = pts.slice(0, k).map(p => [...p]), group = pts.map(() => 0), moved = true, done = 0;
+  for (let s = 0; s < steps && moved; s++) {
+    group = pts.map(p => d3.minIndex(centers, c => (p[0] - c[0]) ** 2 + (p[1] - c[1]) ** 2));
+    const next = centers.map((c, j) => { const m = pts.filter((p, i) => group[i] === j); return m.length ? [d3.mean(m, p => p[0]), d3.mean(m, p => p[1])] : c; });
+    moved = next.some((c, j) => c[0] !== centers[j][0] || c[1] !== centers[j][1]);
+    centers = next; done = s + 1;
+  }
+  const wss = steps === 0 ? NaN : d3.sum(pts, (p, i) => (p[0] - centers[group[i]][0]) ** 2 + (p[1] - centers[group[i]][1]) ** 2);
+  return {centers, group, done, moved, wss};
+}
+```
+:::
+::: {.column width="56%"}
+```{ojs}
+Plot.plot({
+  ...big, width: 560, height: 380,
+  x: {label: "x", domain: [0, 10]}, y: {label: "y", domain: [0, 9]},
+  color: {domain: d3.range(5), range: ["#1a73e8", "#e8710a", "#188038", "#a142f4", "#5f6368"]},
+  ariaLabel: `${pts.length} points in ${k} clusters after ${run.done} steps`,
+  marks: [
+    Plot.dot(pts, {x: d => d[0], y: d => d[1], r: 7, fill: (d, i) => steps ? run.group[i] : 4, symbol: (d, i) => steps ? run.group[i] : 0}),
+    Plot.dot(run.centers, {x: d => d[0], y: d => d[1], r: 14, symbol: "cross", fill: "#202124", stroke: "white", strokeWidth: 2})
+  ]
+})
+```
+:::
+::::
+
+::: {aria-live="polite"}
+```{ojs}
+md`${steps === 0 ? `Start: ${k} centers (black crosses) sit on the first ${k} points. Press Next step.` : `After ${run.done} ${run.done === 1 ? "step" : "steps"}: within-cluster sum of squares **${run.wss.toFixed(3)}**. ${run.moved ? "The centers are still moving." : "Nothing moved: the algorithm has converged."}`}`
+```
+
+```{ojs}
+md`<small>In R: <code>kmeans(x, centers = x[1:${k}, ], algorithm = "Lloyd")</code>. Made-up data.</small>`
+```
+:::

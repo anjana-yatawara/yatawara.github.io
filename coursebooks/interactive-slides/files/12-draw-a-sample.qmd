@@ -1,0 +1,60 @@
+---
+title: "Sampling variability"
+format:
+  revealjs:
+    controls-layout: bottom-right
+    code-copy: false
+    include-in-header:
+      text: |
+        <style>
+        .reveal form[class*="oi-"] { --label-width: 9em; --input-width: 20em; font-size: .7em; margin: .25em 0; }
+        .reveal form[class*="oi-"] :is(input, select, button) { font: inherit; accent-color: #1a73e8; }
+        .reveal form[class*="oi-"] :is([type=checkbox], [type=radio]) { width: 1em; height: 1em; }
+        .reveal form[class*="oi-"] button { padding: .1em .8em; border: 2px solid #1a73e8; border-radius: 2em; background: #fff; color: #174ea6; white-space: nowrap; cursor: pointer; }
+        .reveal .column form[class*="oi-"] { --label-width: 6.5em; --input-width: 10em; }
+        </style>
+        <script>
+        new MutationObserver(() => {
+          document.querySelectorAll('form[class*="oi-"] [type=range]').forEach(r => r.setAttribute("aria-label", r.form.textContent.trim()));
+          document.querySelectorAll('svg[class*="plot"]').forEach(s => { s.setAttribute("role", "img"); s.querySelectorAll("[aria-label]").forEach(g => g.removeAttribute("aria-label")); });
+          document.querySelectorAll(".slide-menu-button a:not([aria-label])").forEach(a => a.setAttribute("aria-label", "Slide menu"));
+        }).observe(document.documentElement, {childList: true, subtree: true});
+        document.querySelector('meta[name="viewport"]')?.setAttribute("content", "width=device-width, initial-scale=1");
+        addEventListener("visibilitychange", () => window.Reveal?.layout?.());
+        </script>
+execute:
+  echo: false
+---
+
+## One random sample
+
+```{ojs}
+big = ({width: 950, marginLeft: 60, marginTop: 30, marginBottom: 55, style: {fontSize: "18px"}})
+viewof n = Inputs.range([5, 60], {value: 20, step: 5, label: "Sample size n"})
+viewof draw = Inputs.button("Draw a new sample")
+```
+
+```{ojs}
+sample = {
+  draw;   // naming the button here makes this chunk run again on every click
+  return d3.range(n).map(d3.randomNormal(50, 10));
+}
+```
+
+```{ojs}
+Plot.plot({
+  ...big, height: 300,
+  x: {domain: [10, 90], label: "Score"},
+  ariaLabel: `Dot plot of a random sample of ${n} scores, with a line at the sample mean`,
+  marks: [
+    Plot.dot(sample, Plot.dodgeY({x: d => d, r: 7, fill: "#1a73e8"})),
+    Plot.ruleX([d3.mean(sample)], {stroke: "#e8710a", strokeWidth: 5})
+  ]
+})
+```
+
+::: {aria-live="polite"}
+```{ojs}
+md`Sample mean: **${d3.mean(sample).toFixed(1)}**. The population mean is 50.`
+```
+:::

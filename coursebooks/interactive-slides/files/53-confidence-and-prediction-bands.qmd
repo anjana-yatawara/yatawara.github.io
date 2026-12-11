@@ -1,0 +1,74 @@
+---
+title: "Two kinds of interval"
+format:
+  revealjs:
+    controls-layout: bottom-right
+    code-copy: false
+    include-in-header:
+      text: |
+        <style>
+        .reveal form[class*="oi-"] { --label-width: 9em; --input-width: 20em; font-size: .7em; margin: .25em 0; }
+        .reveal form[class*="oi-"] :is(input, select, button) { font: inherit; accent-color: #1a73e8; }
+        .reveal form[class*="oi-"] :is([type=checkbox], [type=radio]) { width: 1em; height: 1em; }
+        .reveal form[class*="oi-"] button { padding: .1em .8em; border: 2px solid #1a73e8; border-radius: 2em; background: #fff; color: #174ea6; white-space: nowrap; cursor: pointer; }
+        .reveal .column form[class*="oi-"] { --label-width: 6.5em; --input-width: 10em; }
+        </style>
+        <script>
+        new MutationObserver(() => {
+          document.querySelectorAll('form[class*="oi-"] [type=range]').forEach(r => r.setAttribute("aria-label", r.form.textContent.trim()));
+          document.querySelectorAll('svg[class*="plot"]').forEach(s => { s.setAttribute("role", "img"); s.querySelectorAll("[aria-label]").forEach(g => g.removeAttribute("aria-label")); });
+          document.querySelectorAll(".slide-menu-button a:not([aria-label])").forEach(a => a.setAttribute("aria-label", "Slide menu"));
+        }).observe(document.documentElement, {childList: true, subtree: true});
+        document.querySelector('meta[name="viewport"]')?.setAttribute("content", "width=device-width, initial-scale=1");
+        addEventListener("visibilitychange", () => window.Reveal?.layout?.());
+        </script>
+execute:
+  echo: false
+---
+## Confidence vs prediction bands
+
+:::: {.columns}
+::: {.column width="44%"}
+```{ojs}
+big = ({width: 950, marginLeft: 60, marginTop: 30, marginBottom: 55, style: {fontSize: "18px"}})
+jstat = require("jstat@1.9.6")
+viewof x0 = Inputs.range([0, 12], {value: 6, step: 0.1, label: "Hours studied"})
+ols = (x, y) => { const mx = d3.mean(x), my = d3.mean(y), sxx = d3.sum(x, v => (v - mx) ** 2), b1 = d3.sum(x, (v, i) => (v - mx) * (y[i] - my)) / sxx; return {b0: my - b1 * mx, b1, sxx, mx}; }
+x = [1, 2, 2.5, 3, 4, 4.5, 5, 6, 6.5, 7, 8, 8.5, 9, 10, 11]
+y = [52, 58, 55, 61, 63, 68, 66, 72, 70, 75, 79, 77, 83, 85, 88]
+n = x.length
+fit = ols(x, y)
+s = Math.sqrt(d3.sum(x, (v, i) => (y[i] - fit.b0 - fit.b1 * v) ** 2) / (n - 2))
+tc = jstat.studentt.inv(0.975, n - 2)
+band = (v, extra) => tc * s * Math.sqrt(extra + 1 / n + (v - fit.mx) ** 2 / fit.sxx)
+grid = d3.range(0, 12.01, 0.1).map(v => ({v, fit: fit.b0 + fit.b1 * v, ci: band(v, 0), pi: band(v, 1)}))
+at = ({fit: fit.b0 + fit.b1 * x0, ci: band(x0, 0), pi: band(x0, 1)})
+```
+:::
+::: {.column width="56%"}
+```{ojs}
+Plot.plot({
+  ...big, width: 560, height: 300,
+  x: {label: "Hours studied", domain: [0, 12]}, y: {label: "Exam score", domain: [35, 105]},
+  ariaLabel: `Regression line with a narrow confidence band and a wider prediction band. At ${x0} hours the prediction is ${at.fit.toFixed(1)}.`,
+  marks: [
+    Plot.areaY(grid, {x: "v", y1: d => d.fit - d.pi, y2: d => d.fit + d.pi, fill: "#e8f0fe"}),
+    Plot.areaY(grid, {x: "v", y1: d => d.fit - d.ci, y2: d => d.fit + d.ci, fill: "#8ab4f8"}),
+    Plot.line(grid, {x: "v", y: "fit", stroke: "#174ea6", strokeWidth: 3}),
+    Plot.dot(x, {x: d => d, y: (d, i) => y[i], r: 6, fill: "#202124"}),
+    Plot.ruleX([x0], {stroke: "#e8710a", strokeWidth: 3})
+  ]
+})
+```
+:::
+::::
+
+::: {aria-live="polite"}
+```{ojs}
+md`At ${x0} hours the line predicts ${at.fit.toFixed(2)}. Mean score, 95% CI: (**${(at.fit - at.ci).toFixed(2)}**, **${(at.fit + at.ci).toFixed(2)}**). One new student, 95% prediction interval: (**${(at.fit - at.pi).toFixed(2)}**, **${(at.fit + at.pi).toFixed(2)}**).`
+```
+
+```{ojs}
+md`<small>In R: <code>predict(fit, data.frame(x = ${x0}), interval = "confidence")</code>, or <code>"prediction"</code>. Made-up data.</small>`
+```
+:::

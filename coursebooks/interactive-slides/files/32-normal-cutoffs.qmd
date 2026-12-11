@@ -1,0 +1,80 @@
+---
+title: "Normal cutoffs"
+format:
+  revealjs:
+    controls-layout: bottom-right
+    code-copy: false
+    include-in-header:
+      text: |
+        <style>
+        .reveal form[class*="oi-"] { --label-width: 9em; --input-width: 20em; font-size: .7em; margin: .25em 0; }
+        .reveal form[class*="oi-"] :is(input, select, button) { font: inherit; accent-color: #1a73e8; }
+        .reveal form[class*="oi-"] :is([type=checkbox], [type=radio]) { width: 1em; height: 1em; }
+        .reveal form[class*="oi-"] button { padding: .1em .8em; border: 2px solid #1a73e8; border-radius: 2em; background: #fff; color: #174ea6; white-space: nowrap; cursor: pointer; }
+        .reveal .column form[class*="oi-"] { --label-width: 6.5em; --input-width: 10em; }
+        </style>
+        <script>
+        new MutationObserver(() => {
+          document.querySelectorAll('form[class*="oi-"] [type=range]').forEach(r => r.setAttribute("aria-label", r.form.textContent.trim()));
+          document.querySelectorAll('svg[class*="plot"]').forEach(s => { s.setAttribute("role", "img"); s.querySelectorAll("[aria-label]").forEach(g => g.removeAttribute("aria-label")); });
+          document.querySelectorAll(".slide-menu-button a:not([aria-label])").forEach(a => a.setAttribute("aria-label", "Slide menu"));
+        }).observe(document.documentElement, {childList: true, subtree: true});
+        document.querySelector('meta[name="viewport"]')?.setAttribute("content", "width=device-width, initial-scale=1");
+        addEventListener("visibilitychange", () => window.Reveal?.layout?.());
+        </script>
+execute:
+  echo: false
+---
+## Find a cutoff from a probability
+
+:::: {.columns}
+::: {.column width="44%"}
+```{ojs}
+big = ({width: 950, marginLeft: 60, marginTop: 30, marginBottom: 55, style: {fontSize: "18px"}})
+jstat = require("jstat@1.9.6")
+viewof mu = Inputs.range([-50, 150], {value: 0, step: 0.5, label: "Mean μ"})
+viewof sigma = Inputs.range([0.5, 30], {value: 1, step: 0.5, label: "SD σ"})
+viewof where = Inputs.radio(["Lower tail", "Upper tail", "Middle"], {value: "Middle", label: "Area in the"})
+viewof p = Inputs.range([0.001, 0.999], {value: 0.95, step: 0.001, label: "Area"})
+```
+:::
+::: {.column width="56%"}
+```{ojs}
+q = x => jstat.normal.inv(x, mu, sigma)
+pr = +p.toFixed(3)
+cuts = where === "Lower tail" ? [q(p)] : where === "Upper tail" ? [q(1 - p)] : [q((1 - p) / 2), q((1 + p) / 2)]
+shade = where === "Lower tail" ? x => x <= cuts[0] : where === "Upper tail" ? x => x >= cuts[0] : x => x >= cuts[0] && x <= cuts[1]
+f3 = v => v.toFixed(3)
+pct = `${+(100 * p).toFixed(1)}%`
+said = where === "Lower tail" ? `The lowest ${pct} lies below **${f3(cuts[0])}**`
+  : where === "Upper tail" ? `The highest ${pct} lies above **${f3(cuts[0])}**`
+  : `The middle ${pct} lies between **${f3(cuts[0])}** and **${f3(cuts[1])}**`
+rcode = where === "Lower tail" ? `qnorm(${pr}, ${mu}, ${sigma})`
+  : where === "Upper tail" ? `qnorm(${pr}, ${mu}, ${sigma}, lower.tail = FALSE)`
+  : `qnorm(c(${+((1 - pr) / 2).toFixed(4)}, ${+((1 + pr) / 2).toFixed(4)}), ${mu}, ${sigma})`
+zs = cuts.map(c => ((c - mu) / sigma).toFixed(3))
+grid = d3.range(801).map(i => mu - 4.5 * sigma + 9 * sigma * i / 800)
+Plot.plot({
+  ...big, width: 560, height: 330,
+  x: {label: "x"}, y: {label: "Density"},
+  ariaLabel: `Normal curve with mean ${mu} and SD ${sigma}. ${said.replaceAll("*", "")}.`,
+  marks: [
+    Plot.areaY(grid, {x: d => d, y: d => shade(d) ? jstat.normal.pdf(d, mu, sigma) : 0, fill: "#1a73e8", fillOpacity: 0.4}),
+    Plot.line(grid, {x: d => d, y: d => jstat.normal.pdf(d, mu, sigma), stroke: "#1a73e8", strokeWidth: 3}),
+    Plot.ruleX(cuts, {stroke: "#202124", strokeWidth: 2}),
+    Plot.ruleY([0])
+  ]
+})
+```
+:::
+::::
+
+::: {aria-live="polite"}
+```{ojs}
+md`${said}. In z-scores: ${zs.join(" and ")}.`
+```
+
+```{ojs}
+md`<small>In R: <code>${rcode}</code></small>`
+```
+:::

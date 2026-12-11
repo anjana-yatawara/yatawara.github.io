@@ -1,0 +1,61 @@
+---
+title: "The t distribution"
+lang: en
+format:
+  revealjs:
+    axe:
+      output: document
+    controls-layout: bottom-right
+    code-copy: false
+    include-in-header:
+      text: |
+        <style>
+        .reveal form[class*="oi-"] { --label-width: 9em; --input-width: 20em; font-size: .7em; margin: .25em 0; }
+        .reveal form[class*="oi-"] :is(input, select, button) { font: inherit; accent-color: #1a73e8; }
+        .reveal form[class*="oi-"] :is([type=checkbox], [type=radio]) { width: 1em; height: 1em; }
+        .reveal form[class*="oi-"] button { padding: .1em .8em; border: 2px solid #1a73e8; border-radius: 2em; background: #fff; color: #174ea6; white-space: nowrap; cursor: pointer; }
+        .reveal .column form[class*="oi-"] { --label-width: 6.5em; --input-width: 10em; }
+        </style>
+        <script>
+        new MutationObserver(() => {
+          document.querySelectorAll('form[class*="oi-"] [type=range]').forEach(r => r.setAttribute("aria-label", r.form.textContent.trim()));
+          document.querySelectorAll('svg[class*="plot"]').forEach(s => { s.setAttribute("role", "img"); s.querySelectorAll("[aria-label]").forEach(g => g.removeAttribute("aria-label")); });
+          document.querySelectorAll(".slide-menu-button a:not([aria-label])").forEach(a => a.setAttribute("aria-label", "Slide menu"));
+        }).observe(document.documentElement, {childList: true, subtree: true});
+        document.querySelector('meta[name="viewport"]')?.setAttribute("content", "width=device-width, initial-scale=1");
+        addEventListener("visibilitychange", () => window.Reveal?.layout?.());
+        </script>
+execute:
+  echo: false
+---
+
+## Say what the plot shows
+
+```{ojs}
+big = ({width: 950, marginLeft: 60, marginTop: 30, marginBottom: 55, style: {fontSize: "18px"}})
+jstat = require("jstat@1.9.6")
+viewof df = Inputs.range([1, 30], {value: 3, step: 1, label: "Degrees of freedom"})
+```
+
+```{ojs}
+grid = d3.range(-5, 5.01, 0.05)
+Plot.plot({
+  ...big, height: 340,
+  x: {label: "x"}, y: {label: "Density"},
+  ariaLabel: `t density with ${df} degrees of freedom, drawn over the standard normal density`,
+  ariaDescription: "The t curve is solid. The normal curve is dashed. With more degrees of freedom the two curves come together.",
+  marks: [
+    Plot.line(grid, {x: d => d, y: d => jstat.normal.pdf(d, 0, 1), stroke: "#5f6368", strokeWidth: 3, strokeDasharray: "8 6"}),
+    Plot.line(grid, {x: d => d, y: d => jstat.studentt.pdf(d, df), stroke: "#1a73e8", strokeWidth: 4}),
+    Plot.text([[2.6, 0.34]], {text: ["solid: t"], fontSize: 18, textAnchor: "start"}),
+    Plot.text([[2.6, 0.30]], {text: ["dashed: normal"], fontSize: 18, textAnchor: "start"}),
+    Plot.ruleY([0])
+  ]
+})
+```
+
+::: {aria-live="polite"}
+```{ojs}
+md`With ${df} degrees of freedom, P(T > 2) = **${(1 - jstat.studentt.cdf(2, df)).toFixed(3)}**. For the normal curve it is 0.023.`
+```
+:::

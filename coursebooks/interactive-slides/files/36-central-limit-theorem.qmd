@@ -1,0 +1,88 @@
+---
+title: "The central limit theorem"
+format:
+  revealjs:
+    controls-layout: bottom-right
+    code-copy: false
+    include-in-header:
+      text: |
+        <style>
+        .reveal form[class*="oi-"] { --label-width: 9em; --input-width: 20em; font-size: .7em; margin: .25em 0; }
+        .reveal form[class*="oi-"] :is(input, select, button) { font: inherit; accent-color: #1a73e8; }
+        .reveal form[class*="oi-"] :is([type=checkbox], [type=radio]) { width: 1em; height: 1em; }
+        .reveal form[class*="oi-"] button { padding: .1em .8em; border: 2px solid #1a73e8; border-radius: 2em; background: #fff; color: #174ea6; white-space: nowrap; cursor: pointer; }
+        .reveal .column form[class*="oi-"] { --label-width: 6.5em; --input-width: 10em; }
+        </style>
+        <script>
+        new MutationObserver(() => {
+          document.querySelectorAll('form[class*="oi-"] [type=range]').forEach(r => r.setAttribute("aria-label", r.form.textContent.trim()));
+          document.querySelectorAll('svg[class*="plot"]').forEach(s => { s.setAttribute("role", "img"); s.querySelectorAll("[aria-label]").forEach(g => g.removeAttribute("aria-label")); });
+          document.querySelectorAll(".slide-menu-button a:not([aria-label])").forEach(a => a.setAttribute("aria-label", "Slide menu"));
+        }).observe(document.documentElement, {childList: true, subtree: true});
+        document.querySelector('meta[name="viewport"]')?.setAttribute("content", "width=device-width, initial-scale=1");
+        addEventListener("visibilitychange", () => window.Reveal?.layout?.());
+        </script>
+execute:
+  echo: false
+---
+## Sample means from any population
+
+```{ojs}
+big = ({width: 950, marginLeft: 60, marginTop: 30, marginBottom: 55, style: {fontSize: "18px"}})
+jstat = require("jstat@1.9.6")
+viewof shape = Inputs.radio(["Bell-shaped", "Flat", "Skewed right", "Two humps"], {value: "Skewed right", label: "Population"})
+viewof n = Inputs.range([1, 100], {value: 5, step: 1, label: "Sample size n"})
+viewof seed = Inputs.button("New samples", {value: 1, reduce: v => v + 1})
+```
+
+```{ojs}
+pop = ({
+  "Bell-shaped": {mu: 50, sigma: 10, hi: 100, draw: r => d3.randomNormal.source(r)(50, 10), pdf: x => jstat.normal.pdf(x, 50, 10)},
+  "Flat": {mu: 50, sigma: 100 / Math.sqrt(12), hi: 100, draw: r => d3.randomUniform.source(r)(0, 100), pdf: x => x >= 0 && x <= 100 ? 0.01 : 0},
+  "Skewed right": {mu: 50, sigma: 50, hi: 250, draw: r => d3.randomExponential.source(r)(1 / 50), pdf: x => x < 0 ? 0 : Math.exp(-x / 50) / 50},
+  "Two humps": {mu: 50, sigma: Math.sqrt(425), hi: 100, draw: r => { const a = d3.randomNormal.source(r)(30, 5), b = d3.randomNormal.source(r)(70, 5); return () => r() < 0.5 ? a() : b(); }, pdf: x => 0.5 * jstat.normal.pdf(x, 30, 5) + 0.5 * jstat.normal.pdf(x, 70, 5)}
+})[shape]
+means = {
+  const r = d3.randomLcg(seed), draw = pop.draw(r);
+  return Array.from({length: 2000}, () => d3.mean(Array.from({length: n}, draw)));
+}
+se = pop.sigma / Math.sqrt(n)
+dom = [Math.max(0, pop.mu - 4.5 * se), Math.min(pop.hi, pop.mu + 4.5 * se)]
+bins = d3.bin().domain(dom).thresholds(d3.range(41).map(i => dom[0] + (dom[1] - dom[0]) * i / 40))(means)
+```
+
+:::: {.columns}
+::: {.column width="45%"}
+```{ojs}
+Plot.plot({
+  ...big, width: 470, height: 220,
+  x: {label: "One value", domain: [0, pop.hi]}, y: {label: "Population", ticks: []},
+  ariaLabel: `${shape} population with mean 50`,
+  marks: [
+    Plot.areaY(d3.range(0, pop.hi + 0.01, pop.hi / 400), {x: d => d, y: pop.pdf, fill: "#e8f0fe", stroke: "#5f6368", strokeWidth: 2, curve: "step"}),
+    Plot.ruleY([0])
+  ]
+})
+```
+:::
+::: {.column width="55%"}
+```{ojs}
+Plot.plot({
+  ...big, width: 560, height: 220,
+  x: {label: `Mean of ${n}`, domain: dom}, y: {label: "Sample means", ticks: []},
+  ariaLabel: `Histogram of 2000 simulated sample means for samples of ${n}, with a normal curve`,
+  marks: [
+    Plot.rectY(bins, {x1: "x0", x2: "x1", y: d => d.length / 2000 / (d.x1 - d.x0), fill: "#1a73e8", inset: 0.5}),
+    Plot.line(d3.range(dom[0], dom[1], (dom[1] - dom[0]) / 300), {x: d => d, y: d => jstat.normal.pdf(d, pop.mu, se), stroke: "#e8710a", strokeWidth: 3}),
+    Plot.ruleY([0])
+  ]
+})
+```
+:::
+::::
+
+::: {aria-live="polite"}
+```{ojs}
+md`2,000 simulated samples. Mean of the sample means: **${d3.mean(means).toFixed(2)}** (population: 50). Their SD: **${d3.deviation(means).toFixed(2)}** (σ/√n = ${se.toFixed(2)}).`
+```
+:::

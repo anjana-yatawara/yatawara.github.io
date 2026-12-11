@@ -1,0 +1,58 @@
+---
+title: "Estimating a maximum"
+format:
+  revealjs:
+    controls-layout: bottom-right
+    code-copy: false
+    include-in-header:
+      text: |
+        <style>
+        .reveal form[class*="oi-"] { --label-width: 9em; --input-width: 20em; font-size: .7em; margin: .25em 0; }
+        .reveal form[class*="oi-"] :is(input, select, button) { font: inherit; accent-color: #1a73e8; }
+        .reveal form[class*="oi-"] :is([type=checkbox], [type=radio]) { width: 1em; height: 1em; }
+        .reveal form[class*="oi-"] button { padding: .1em .8em; border: 2px solid #1a73e8; border-radius: 2em; background: #fff; color: #174ea6; white-space: nowrap; cursor: pointer; }
+        .reveal .column form[class*="oi-"] { --label-width: 6.5em; --input-width: 10em; }
+        </style>
+        <script>
+        new MutationObserver(() => {
+          document.querySelectorAll('form[class*="oi-"] [type=range]').forEach(r => r.setAttribute("aria-label", r.form.textContent.trim()));
+          document.querySelectorAll('svg[class*="plot"]').forEach(s => { s.setAttribute("role", "img"); s.querySelectorAll("[aria-label]").forEach(g => g.removeAttribute("aria-label")); });
+          document.querySelectorAll(".slide-menu-button a:not([aria-label])").forEach(a => a.setAttribute("aria-label", "Slide menu"));
+        }).observe(document.documentElement, {childList: true, subtree: true});
+        document.querySelector('meta[name="viewport"]')?.setAttribute("content", "width=device-width, initial-scale=1");
+        addEventListener("visibilitychange", () => window.Reveal?.layout?.());
+        </script>
+execute:
+  echo: false
+---
+## Estimating the top of a range
+
+```{ojs}
+big = ({width: 950, marginLeft: 60, marginTop: 30, marginBottom: 55, style: {fontSize: "18px"}})
+viewof n = Inputs.range([1, 50], {value: 5, step: 1, label: "Sample size n"})
+theta = 100
+fmax = m => m < 0 || m > theta ? 0 : n * m ** (n - 1) / theta ** n
+c = (n + 1) / n
+grid = d3.range(0, 2 * theta + 0.01, 0.25)
+```
+
+```{ojs}
+Plot.plot({
+  ...big, height: 300,
+  x: {label: "Estimate of the top (true value 100)", domain: [0, 200]}, y: {label: "Density", domain: [0, Math.min(0.6, 1.1 * fmax(theta))]},
+  ariaLabel: `Sampling distributions of the sample maximum and of (n + 1)/n times the maximum for n = ${n}`,
+  marks: [
+    Plot.areaY(grid, {x: d => d, y: fmax, fill: "#e8710a", fillOpacity: 0.3, stroke: "#e8710a", strokeWidth: 2, clip: true}),
+    Plot.line(grid, {x: d => d, y: d => fmax(d / c) / c, stroke: "#1a73e8", strokeWidth: 3, clip: true}),
+    Plot.ruleX([theta], {stroke: "#202124", strokeWidth: 2, strokeDasharray: "6 4"})
+  ]
+})
+```
+
+::: {aria-live="polite"}
+```{ojs}
+md`Sample maximum (orange): averages **${(n * theta / (n + 1)).toFixed(2)}**, always too low. (n + 1)/n × maximum (blue): averages **100.00**, SD ${(theta / Math.sqrt(n * (n + 2))).toFixed(2)}. Twice the sample mean is also unbiased, but its SD is ${(theta / Math.sqrt(3 * n)).toFixed(2)}.`
+```
+
+<small>Exact sampling distributions for a Uniform(0, 100) population.</small>
+:::
