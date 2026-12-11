@@ -5,8 +5,9 @@ from decks_all import D
 from decks_a import KIT, FIX
 from pages2 import SETUP, OTHER, ACCESS, SHARE, MAP
 from meta import STEPS, EXTRA_FILES, GROUPS
+import colab
 from pygments import highlight
-from pygments.lexers import YamlLexer, JavascriptLexer, SLexer, ScssLexer, HtmlLexer, BashLexer
+from pygments.lexers import YamlLexer, JavascriptLexer, SLexer, ScssLexer, HtmlLexer, BashLexer, PythonLexer
 from pygments.formatters import HtmlFormatter
 
 OUT = pathlib.Path('site'); BY = {d['slug']: d for d in D}
@@ -18,6 +19,7 @@ for i, (g, items) in enumerate((g, items) for g, items in GROUPS):
     for s, t, short in items: TITLE[s] = t; GROUP[s] = g; SHORT[s] = short
 for i, d in enumerate(TOOLS): NUM[d['slug']] = str(20 + i)
 for s in ('20-access', 'starter', 'hero'): TITLE.setdefault(s, BY[s]['title'])
+def NB(d): return F(d)[:-len('.qmd')] + '.ipynb'
 def F(d):
     s = d['slug']
     if s in STEPS: return STEPS[s][1]
@@ -34,7 +36,7 @@ def pyg(code, lexer):
 LEX = lambda cls: cls(stripnl=False, stripall=False, ensurenl=False)
 def hl(code, lang):
     if lang == 'qmd': return hl_qmd(code)
-    lx = {'r': SLexer, 'js': JavascriptLexer, 'scss': ScssLexer, 'html': HtmlLexer, 'yaml': YamlLexer, 'sh': BashLexer}.get(lang)
+    lx = {'r': SLexer, 'js': JavascriptLexer, 'scss': ScssLexer, 'html': HtmlLexer, 'yaml': YamlLexer, 'sh': BashLexer, 'py': PythonLexer}.get(lang)
     return pyg(code, LEX(lx)) if lx else esc(code)
 def hl_qmd(text):
     out = []; m = re.match(r'---\n(.*?\n)---\n', text, re.S); body = text
@@ -75,7 +77,7 @@ def preview(d):
 <button type="button" class="btn line small" data-full="{url}" data-title="Live slides: {esc(d['deck_title'])}">Full screen</button>
 <a class="btn line small" href="{url}" target="_blank" rel="noopener">Open in a new tab</a></div></div>"""
 
-START = [('index.html', 'Overview'), ('setup.html', 'Set up your computer'), ('other-ways.html', 'Other ways to make slides')]
+START = [('index.html', 'Overview'), ('setup.html', 'Set up your computer'), ('colab.html', 'Use the slides in Google Colab'), ('other-ways.html', 'Other ways to make slides')]
 BEFORE = [('map.html', 'Which slide for which course'), ('accessibility.html', 'Accessibility'), ('share.html', 'Present and share')]
 def li(h, t, n, current): return f'<li><a href="{h}"{" aria-current=\"page\"" if h == current else ""}>{f"<span class=\"n\">{n}</span>" if n else ""}<span>{esc(t)}</span></a></li>'
 def nav(current):
@@ -197,7 +199,7 @@ LaTeX: pdfLaTeX
 
 def build():
     if OUT.exists(): shutil.rmtree(OUT)
-    (OUT / 'assets/posters').mkdir(parents=True); (OUT / 'files').mkdir(); (OUT / 'decks').mkdir()
+    (OUT / 'assets/posters').mkdir(parents=True); (OUT / 'files').mkdir(); (OUT / 'decks').mkdir(); (OUT / 'colab').mkdir()
     shutil.copy('web/book.css', OUT / 'assets'); shutil.copy('web/book.js', OUT / 'assets')
     shutil.copytree('web/setup', OUT / 'assets/setup'); shutil.copy('web/files/one-file-slides.html', OUT / 'files')
     clean = BY['07-look']['files']['clean.scss']
@@ -216,6 +218,12 @@ def build():
     with zipfile.ZipFile(OUT / 'files/all-examples.zip', 'w', zipfile.ZIP_DEFLATED) as z:
         for d in LESSONS + TOOLS: z.writestr('interactive-slides-examples/' + F(d), d['qmd'])
         z.writestr('interactive-slides-examples/clean.scss', clean); z.writestr('interactive-slides-examples/README.txt', README_ALL)
+    # a Google Colab notebook for each ready-made slide
+    with zipfile.ZipFile(OUT / 'files/colab-notebooks.zip', 'w', zipfile.ZIP_DEFLATED) as z:
+        for d in TOOLS:
+            text = colab.dumps(colab.notebook(d, NUM[d['slug']], TITLE[d['slug']], F(d), NB(d), len(TOOLS)))
+            (OUT / 'colab' / NB(d)).write_text(text); z.writestr('colab-notebooks/' + NB(d), text)
+        z.writestr('colab-notebooks/README.txt', colab.ZIP_README.format(first=NUM[TOOLS[0]['slug']], last=NUM[TOOLS[-1]['slug']]))
 
     # the steps
     for i, d in enumerate(LESSONS):
@@ -237,7 +245,7 @@ def build():
 <h1>{esc(TITLE[d['slug']])}</h1>
 <p class="lead">{esc(d['say'])}</p>
 {preview(d)}
-<div class="codes">{cards(d)}</div>
+<div class="codes">{cards(d)}{colab.card(NB(d), esc)}</div>
 {built}
 {pager(d['slug'] + '.html', TSEQ)}"""
         page(d['slug'] + '.html', TITLE[d['slug']], d['say'], body)
@@ -246,7 +254,7 @@ def build():
     body = f"""<p class="where">Ready-made slides</p>
 <h1>Ready-made slides</h1>
 <p class="lead">{len(TOOLS)} interactive slides for statistics courses, numbered {NUM[TOOLS[0]['slug']]} to {NUM[TOOLS[-1]['slug']]}. Each one is a single file: copy it, render it, change the numbers.</p>
-<div class="finder"><label for="find">Find a slide</label><input id="find" type="search" placeholder="Try: t test, regression, Bayes" autocomplete="off"><a class="btn line" href="files/all-examples.zip" download>Download all examples (.zip)</a></div>
+<div class="finder"><label for="find">Find a slide</label><input id="find" type="search" placeholder="Try: t test, regression, Bayes" autocomplete="off"><a class="btn line" href="files/all-examples.zip" download>Download all examples (.zip)</a><a class="btn line" href="files/colab-notebooks.zip" download>Colab notebooks (.zip)</a></div>
 <p class="jump">{' '.join(f'<a href="#{gid(g)}">{esc(g)}</a>' for g, _ in GROUPS)}</p>
 {sections}
 <p class="empty" hidden>No slide matches. Try a shorter word.</p>
@@ -271,11 +279,11 @@ def build():
 <h2>The steps</h2>
 <div class="toc"><div><h3>Make slides</h3><p>Plain Quarto. No interaction yet.</p>{toc(LESSONS[:7])}</div><div><h3>Make them interactive</h3><p>One idea at a time, from a slider to a simulation.</p>{toc(LESSONS[7:])}</div></div>
 <h2>Ready-made slides</h2>
-<p class="lead">{len(TOOLS)} finished slides, from describing data to Markov chains. Every number they show was checked against R.</p>
+<p class="lead">{len(TOOLS)} finished slides, from describing data to Markov chains. Every number they show was checked against R. Each one also comes as a <a href="colab.html">Google Colab notebook</a>.</p>
 <ul class="grid">{''.join(tile(d) for d in picks)}</ul>
 <p style="margin-top:1.5rem"><a class="btn line" href="recipes.html">All {len(TOOLS)} ready-made slides</a></p>
 <h2>Before class</h2>
-<div class="toc"><div><ol><li><a href="map.html"><span>Which slide for which course</span></a></li><li><a href="accessibility.html"><span>Accessibility</span></a></li><li><a href="other-ways.html"><span>Other ways to make slides</span></a></li></ol></div><div><ol><li><a href="share.html"><span>Present and share</span></a></li><li><a href="files/starter-project.zip" download><span>Download the starter project</span></a></li><li><a href="files/all-examples.zip" download><span>Download all examples</span></a></li></ol></div></div>
+<div class="toc"><div><ol><li><a href="map.html"><span>Which slide for which course</span></a></li><li><a href="accessibility.html"><span>Accessibility</span></a></li><li><a href="other-ways.html"><span>Other ways to make slides</span></a></li></ol></div><div><ol><li><a href="share.html"><span>Present and share</span></a></li><li><a href="colab.html"><span>Use the slides in Google Colab</span></a></li><li><a href="files/starter-project.zip" download><span>Download the starter project</span></a></li><li><a href="files/all-examples.zip" download><span>Download all examples</span></a></li></ol></div></div>
 {pager('index.html')}"""
     page('index.html', 'Overview', 'A short, copyable guide to interactive HTML slides for statistics, made with Quarto and RStudio.', body)
 
@@ -285,7 +293,10 @@ def build():
                                      ('accessibility.html', 'Accessibility', 'The ADA Title II rule, WCAG 2.1 AA, and the habits that make interactive slides accessible.', ACCESS),
                                      ('share.html', 'Present and share', 'Present from RStudio, keys, the web, Canvas and printing.', SHARE)):
         page(path, title, desc, maker(codecard, preview, BY, esc, F) + pager(path))
+    ported = [(s, f"{NUM[s]}. {TITLE[s]}") for s in colab.PORTS]
+    page('colab.html', 'Use the slides in Google Colab', 'Every ready-made slide as a Google Colab notebook: show a slide in a cell, edit three slides in plain JavaScript, rebuild one in Python, and present.',
+         colab.PAGE(codecard, esc, BY['r-normal-calc'], len(TOOLS), ported) + pager('colab.html'))
     page('map.html', 'Which slide for which course', 'Find the interactive slides for each statistics course and topic.', MAP(codecard, preview, BY, esc, F, NUM, TITLE) + pager('map.html'))
     n = len(list(OUT.glob('*.html'))); size = sum(f.stat().st_size for f in OUT.rglob('*') if f.is_file()) / 1e6
-    print(f'{n} pages, {len(list((OUT / "decks").glob("*.html")))} decks, {size:.1f} MB')
+    print(f'{n} pages, {len(list((OUT / "decks").glob("*.html")))} decks, {len(list((OUT / "colab").glob("*.ipynb")))} notebooks, {size:.1f} MB')
 build()

@@ -187,7 +187,7 @@ shinyApp(ui, server)
 <h1>Other ways to make interactive slides</h1>
 <p class="lead">This book uses Quarto and RStudio. Here are other routes, from no install at all to Python, Shiny and PowerPoint.</p>
 <div class="scroll"><table class="t"><thead><tr><th scope="col">If you want…</th><th scope="col">Try</th></tr></thead><tbody>
-<tr><td>No installing at all</td><td><a href="#one-file">One HTML file</a>, <a href="#posit-cloud">Posit Cloud</a>, <a href="#applets">a ready-made applet</a></td></tr>
+<tr><td>No installing at all</td><td><a href="#one-file">One HTML file</a>, <a href="#colab">Google Colab</a>, <a href="#posit-cloud">Posit Cloud</a>, <a href="#applets">a ready-made applet</a></td></tr>
 <tr><td>Another editor</td><td><a href="#positron">Positron</a>, <a href="#vscode">VS Code</a>, <a href="#jupyter">Jupyter</a></td></tr>
 <tr><td>Python or Julia</td><td><a href="#python">Quarto with Python</a>, <a href="#marimo">marimo</a>, <a href="#rise">RISE</a></td></tr>
 <tr><td>Students run real R code</td><td><a href="#quarto-live">Quarto Live</a>, <a href="#shinylive">Shinylive</a>, <a href="#shiny">Shiny</a></td></tr>
@@ -199,6 +199,7 @@ shinyApp(ui, server)
 <h2>No installing</h2>
 {opt('one-file', 'One HTML file', 'Write the slides as one web page that loads reveal.js and Observable Plot from the web. Double-click the file to present. No R and no Quarto. It needs the internet when it opens. We tested this file by opening it straight from disk in Chrome: the slider works with the mouse and with the arrow keys.', 'a single slide or two; sending a file to a colleague', [('reveal.js', 'https://revealjs.com/'), ('Observable Plot', 'https://observablehq.com/plot/')],
  '<div class="one">' + codecard(ONE_FILE, 'html', 'one-file-slides.html', 'files/one-file-slides.html') + '</div>')}
+{opt('colab', 'Google Colab', 'Every ready-made slide in this book also comes as a Colab notebook, with the slide already in it. Two lines of Python put any slide in your own notebook, and three slides come as plain JavaScript that you can edit in a cell. Colab can show the notebook as slides.', 'courses taught from notebooks', [('Use the slides in Google Colab', 'colab.html')])}
 {opt('posit-cloud', 'Posit Cloud', 'RStudio in a web browser, with Quarto included. Make a free account, start a project, and follow the <a href="setup.html#project">set-up steps</a> from step 5. The free plan limits how many hours you can use each month. Download your files from the <b>Files</b> tab: tick them, then <b>More</b>, <b>Export…</b>', 'campus computers where you cannot install software', [('posit.cloud', 'https://posit.cloud/')])}
 {opt('ai', 'Ask an AI assistant', 'Describe the slide you want and let an assistant such as Claude write the first draft. Then render it in RStudio, move every control to its ends, and check each number against R before class. The prompt below asks for the same habits this book uses.', 'a first draft of a new topic', (),
  '<div class="one">' + codecard(PROMPT, 'text', 'Prompt for an AI assistant') + '</div>')}
@@ -326,6 +327,8 @@ def SHARE(codecard, preview, BY, esc, F):
 <h2>In Canvas or another course site</h2>
 <div class="prose"><p>Link to the slides, or place them on a page with this HTML. Canvas: edit a page, open the HTML editor, and paste. The <code>title</code> tells screen readers what the frame holds.</p></div>
 <div class="one">{codecard('<iframe src="https://your-site.edu/my-first-slides.html" title="Slides: sampling distributions"\n        width="100%" height="520" allow="fullscreen"></iframe>', 'html', 'HTML for a course page')}</div>
+<h2>In a Google Colab notebook</h2>
+<div class="prose"><p>Every ready-made slide also comes as a Colab notebook with the slide already in it. Colab can present the notebook as slides. See <a href="colab.html">Use the slides in Google Colab</a>.</p></div>
 <h2>One file to carry</h2>
 <div class="prose"><p>This line puts fonts, pictures and styles inside the <code>.html</code> file, so you can email it. Sliders still need it to be opened from RStudio or a website, and still need the internet.</p></div>
 <div class="one">{codecard('format:\n  revealjs:\n    embed-resources: true', 'yaml', 'In the header of your .qmd file')}</div>

@@ -201,3 +201,9 @@ footer p{margin:0 0 .3rem;max-width:70ch}
 }
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
 @media print{.top,.side,.pager,.menu,.run{display:none!important}.shell{display:block}pre.code{max-height:none}}
+
+/* Google Colab notebook card under the code, and the Colab page */
+.codes>.colabcard{margin-top:1rem}
+.colabcard p{margin:0;padding:.75rem 1rem .85rem;color:var(--ink-2);font-size:.9375rem}
+p.actions{display:flex;flex-wrap:wrap;gap:.75rem;margin:1.25rem 0 0}
+.codes+.prose{margin-top:1.25rem}

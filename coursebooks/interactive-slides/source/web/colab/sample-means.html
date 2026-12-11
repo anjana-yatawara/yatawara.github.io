@@ -1,0 +1,65 @@
+<meta charset="utf-8">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@observablehq/inputs@1.0.1/dist/index.css">
+<style>#sample-means form { font-size: 15px; --label-width: 150px; --input-width: 260px; } #sample-means svg { overflow: visible; }
+#sample-means button { font: inherit; font-size: 15px; color: #1a73e8; background: #fff; border: 1px solid #1a73e8; border-radius: 999px; padding: 4px 14px; cursor: pointer; }</style>
+<!-- Sample means from any population: a plain-JavaScript port of the "Sample means from any population" slide.
+     Paste into a Colab cell under %%html, or show it with display(HTML(...)). -->
+<div id="sample-means" style="font-family: system-ui, sans-serif; max-width: 680px"></div>
+<script type="module">
+import * as d3 from "https://cdn.jsdelivr.net/npm/d3@7.9.2/+esm";
+import * as Plot from "https://cdn.jsdelivr.net/npm/@observablehq/plot@0.6.19/+esm";
+import * as Inputs from "https://cdn.jsdelivr.net/npm/@observablehq/inputs@1.0.1/+esm";
+import jStat from "https://cdn.jsdelivr.net/npm/jstat@1.9.6/+esm";
+
+const app = document.getElementById("sample-means");
+const shape = Inputs.radio(["Bell-shaped", "Flat", "Skewed right", "Two humps"], {value: "Skewed right", label: "Population"});
+const n = Inputs.range([1, 100], {value: 5, step: 1, label: "Sample size n"});
+const again = Inputs.button("New samples", {value: 1, reduce: v => v + 1});
+const popChart = document.createElement("div"), meanChart = document.createElement("div"), said = document.createElement("p");
+said.setAttribute("aria-live", "polite");
+said.style.fontSize = "1.15em";
+app.append(shape, n, again, popChart, meanChart, said);
+
+// Every population has mean 50; draw(r) returns a random-number function seeded by r
+const POP = {
+  "Bell-shaped": {sigma: 10, hi: 100, draw: r => d3.randomNormal.source(r)(50, 10), pdf: x => jStat.normal.pdf(x, 50, 10)},
+  "Flat": {sigma: 100 / Math.sqrt(12), hi: 100, draw: r => d3.randomUniform.source(r)(0, 100), pdf: x => x >= 0 && x <= 100 ? 0.01 : 0},
+  "Skewed right": {sigma: 50, hi: 250, draw: r => d3.randomExponential.source(r)(1 / 50), pdf: x => x < 0 ? 0 : Math.exp(-x / 50) / 50},
+  "Two humps": {sigma: Math.sqrt(425), hi: 100, draw: r => { const a = d3.randomNormal.source(r)(30, 5), b = d3.randomNormal.source(r)(70, 5); return () => r() < 0.5 ? a() : b(); }, pdf: x => 0.5 * jStat.normal.pdf(x, 30, 5) + 0.5 * jStat.normal.pdf(x, 70, 5)}
+};
+
+function draw() {
+  const pop = POP[shape.value], size = n.value;
+  const r = d3.randomLcg(again.value), one = pop.draw(r);
+  const means = Array.from({length: 2000}, () => d3.mean(Array.from({length: size}, one)));
+  const se = pop.sigma / Math.sqrt(size);
+  const dom = [Math.max(0, 50 - 4.5 * se), Math.min(pop.hi, 50 + 4.5 * se)];
+  const width = (dom[1] - dom[0]) / 40;
+  const bins = d3.bin().domain(dom).thresholds(d3.range(41).map(i => dom[0] + width * i))(means);
+  const curve = d3.range(201).map(i => dom[0] + (dom[1] - dom[0]) * i / 200);
+  popChart.replaceChildren(Plot.plot({
+    style: {fontSize: "13px"}, width: 640, height: 160, marginLeft: 50,
+    x: {label: "One value", domain: [0, pop.hi]}, y: {label: "Population", ticks: []},
+    ariaLabel: `${shape.value} population with mean 50`,
+    marks: [
+      Plot.areaY(d3.range(0, pop.hi + 0.01, pop.hi / 400), {x: d => d, y: pop.pdf, fill: "#e8f0fe", stroke: "#5f6368", strokeWidth: 2, curve: "step"}),
+      Plot.ruleY([0])
+    ]
+  }));
+  meanChart.replaceChildren(Plot.plot({
+    style: {fontSize: "13px"}, width: 640, height: 220, marginLeft: 50,
+    x: {label: `Mean of ${size}`, domain: dom}, y: {label: "Sample means", ticks: []},
+    ariaLabel: `Histogram of 2000 simulated sample means for samples of ${size}, with a normal curve`,
+    marks: [
+      Plot.rectY(bins, {x1: "x0", x2: "x1", y: d => d.length, fill: "#1a73e8", fillOpacity: 0.55, inset: 0.5}),
+      Plot.line(curve, {x: d => d, y: d => 2000 * width * jStat.normal.pdf(d, 50, se), stroke: "#e8710a", strokeWidth: 2.5}),
+      Plot.ruleY([0])
+    ]
+  }));
+  said.textContent = `2,000 simulated samples. Mean of the sample means: ${d3.mean(means).toFixed(2)} (population: 50). Their SD: ${d3.deviation(means).toFixed(2)} (σ/√n = ${se.toFixed(2)}).`;
+  app.value = {means, se};
+}
+
+for (const input of [shape, n, again]) input.addEventListener("input", draw);
+draw();
+</script>
