@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Present and share | Interactive slides for statistics</title>
+<meta name="description" content="Keys, speaker view, a single file, and putting slides on the web.">
+<meta name="theme-color" content="#ffffff">
+<meta property="og:title" content="Present and share | Interactive slides for statistics">
+<meta property="og:description" content="Keys, speaker view, a single file, and putting slides on the web.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css?family=Google+Sans+Text:400,500,700|Google+Sans:400,500,700&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Google+Sans+Code:wght@400;500&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/book.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+<a class="who" href="https://www.yatawara.com/">Anjana Yatawara</a><span class="bar" aria-hidden="true"></span>
+<a class="book" href="index.html">Interactive slides for statistics</a><span class="grow"></span>
+<button type="button" class="menu" aria-expanded="false" aria-controls="contents">Contents</button>
+</header>
+<div class="shell">
+<nav class="side" id="contents" aria-label="Contents"><h2>Start</h2><ol><li><a href="index.html"><span>Overview</span></a></li><li><a href="setup.html"><span>Set up</span></a></li></ol><h2>Slides</h2><ol><li><a href="01-title.html"><span class="n">1</span><span>A title slide</span></a></li><li><a href="02-text.html"><span class="n">2</span><span>Slides and text</span></a></li><li><a href="03-math.html"><span class="n">3</span><span>Equations</span></a></li><li><a href="04-r.html"><span class="n">4</span><span>R output</span></a></li><li><a href="05-layout.html"><span class="n">5</span><span>Layout</span></a></li><li><a href="06-reveal.html"><span class="n">6</span><span>Reveal step by step</span></a></li><li><a href="07-look.html"><span class="n">7</span><span>Make it yours</span></a></li></ol><h2>Interaction</h2><ol><li><a href="08-slider.html"><span class="n">8</span><span>Your first slider</span></a></li><li><a href="09-curve.html"><span class="n">9</span><span>A slider moves a curve</span></a></li><li><a href="10-area.html"><span class="n">10</span><span>Shade an area</span></a></li><li><a href="11-choose.html"><span class="n">11</span><span>Choose with buttons</span></a></li><li><a href="12-draw.html"><span class="n">12</span><span>A button draws a sample</span></a></li><li><a href="13-build.html"><span class="n">13</span><span>Build a sampling distribution</span></a></li><li><a href="14-play.html"><span class="n">14</span><span>Play and pause</span></a></li><li><a href="15-link.html"><span class="n">15</span><span>Two views, one control</span></a></li><li><a href="16-rdata.html"><span class="n">16</span><span>Use your R data</span></a></li><li><a href="17-check.html"><span class="n">17</span><span>Guess, then check</span></a></li><li><a href="18-steps.html"><span class="n">18</span><span>Step through an algorithm</span></a></li><li><a href="19-ronly.html"><span class="n">19</span><span>A slider with R only</span></a></li></ol><h2>For statistics</h2><ol><li><a href="recipes.html"><span>Recipes</span></a></li><li><a href="map.html"><span>What each course needs</span></a></li></ol><h2>Before class</h2><ol><li><a href="accessibility.html"><span>Accessibility</span></a></li><li><a href="share.html" aria-current="page"><span>Present and share</span></a></li></ol></nav>
+<main id="main">
+<p class="where">Before class</p>
+<h1>Present and share</h1>
+<p class="lead">Your slides are a web page. Present them in a browser. Share them with a link.</p>
+<h2>Keys while you present</h2>
+<div class="scroll"><table class="t" style="max-width:36rem"><thead><tr><th scope="col">Key</th><th scope="col">What it does</th></tr></thead><tbody><tr><td><kbd>→ or Space</kbd></td><td>Next</td></tr><tr><td><kbd>←</kbd></td><td>Back</td></tr><tr><td><kbd>F</kbd></td><td>Full screen</td></tr><tr><td><kbd>S</kbd></td><td>Speaker view, with your notes and a timer</td></tr><tr><td><kbd>O</kbd></td><td>Overview of all slides</td></tr><tr><td><kbd>G</kbd></td><td>Go to a slide by number</td></tr><tr><td><kbd>B</kbd></td><td>Blank the screen</td></tr><tr><td><kbd>M</kbd></td><td>Menu</td></tr><tr><td><kbd>?</kbd></td><td>All the keys</td></tr></tbody></table></div>
+<h2>One file to carry</h2>
+<div class="prose"><p>Add one line. Fonts, pictures and styles go inside <code>slides.html</code>, so you can email it or put it on a USB drive.</p></div>
+<div class="one"><section class="card codecard" aria-label="In the header of slides.qmd">
+<div class="cardhead"><span class="file">In the header of slides.qmd</span><button type="button" class="btn line small" data-copy="code-48">Copy</button></div>
+<pre class="code" tabindex="0" role="region" aria-label="Code: In the header of slides.qmd"><code id="code-48"><span class="tk-k">format</span>:
+  <span class="tk-k">revealjs</span>:
+    <span class="tk-k">embed-resources</span>: <span class="l l-Scalar l-Scalar-Plain">true</span>
+</code></pre></section></div>
+<p class="note">Sliders made with <code>ojs</code> chunks load small libraries from the web when the deck opens, even from a single file. Have an internet connection when you present. The <a href="19-ronly.html">R-only slider</a> works without one.</p>
+<h2>Put it on the web</h2>
+<div class="prose"><p>One command publishes the deck and gives you a link. Quarto Pub is free. GitHub Pages works from a repository.</p></div>
+<div class="one"><section class="card codecard" aria-label="Terminal">
+<div class="cardhead"><span class="file">Terminal</span><button type="button" class="btn line small" data-copy="code-49">Copy</button></div>
+<pre class="code" tabindex="0" role="region" aria-label="Code: Terminal"><code id="code-49">quarto publish quarto-pub slides.qmd
+</code></pre></section><section class="card codecard" aria-label="Terminal, inside a GitHub repository">
+<div class="cardhead"><span class="file">Terminal, inside a GitHub repository</span><button type="button" class="btn line small" data-copy="code-50">Copy</button></div>
+<pre class="code" tabindex="0" role="region" aria-label="Code: Terminal, inside a GitHub repository"><code id="code-50">quarto publish gh-pages slides.qmd
+</code></pre></section></div>
+<h2>Inside your course site</h2>
+<div class="prose"><p>Link to the deck, or place it in a page. The <code>title</code> tells screen readers what the frame is.</p></div>
+<div class="one"><section class="card codecard" aria-label="HTML for a course page">
+<div class="cardhead"><span class="file">HTML for a course page</span><button type="button" class="btn line small" data-copy="code-51">Copy</button></div>
+<pre class="code" tabindex="0" role="region" aria-label="Code: HTML for a course page"><code id="code-51">&lt;<span class="tk-k">iframe</span> src=<span class="tk-s">"https://your-site.edu/slides.html"</span> title=<span class="tk-s">"Slides: sampling distributions"</span>
+        width=<span class="tk-s">"100%"</span> height=<span class="tk-s">"520"</span> allow=<span class="tk-s">"fullscreen"</span>&gt;&lt;/<span class="tk-k">iframe</span>&gt;
+</code></pre></section></div>
+<h2>A copy to print</h2>
+<div class="prose"><ul><li>Press <kbd>E</kbd> in the browser, then print and choose Save as PDF.</li><li>Sliders become pictures of their current state.</li></ul></div>
+<nav class="pager" aria-label="Previous and next page"><a class="prev" href="accessibility.html"><small>Previous</small><b>Accessibility</b></a></nav>
+</main>
+</div>
+<footer>
+<p>Made by <a href="https://www.yatawara.com/">Anjana Yatawara</a>, California State University, Bakersfield.</p>
+<p>Every example on this site was rendered with Quarto 1.11 and R 4.3, opened in a browser, and tested.</p>
+</footer>
+<div id="live" class="sr" aria-live="polite"></div>
+<script src="assets/book.js"></script>
+</body>
+</html>

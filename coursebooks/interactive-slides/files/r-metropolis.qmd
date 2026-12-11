@@ -1,0 +1,79 @@
+---
+title: "The Metropolis algorithm"
+format:
+  revealjs:
+    include-in-header:
+      text: |
+        <style>
+        .reveal form[class*="oi-"] { --label-width: 9em; --input-width: 22em; font-size: 0.7em; }
+        .reveal form[class*="oi-"] button { white-space: nowrap; }
+        </style>
+        <script>
+        new MutationObserver(() => {
+          document.querySelectorAll('form[class*="oi-"] input[type=range]').forEach(r => r.setAttribute("aria-label", r.form.textContent.trim()));
+          document.querySelectorAll('svg[class*="plot"]').forEach(s => s.setAttribute("role", "img"));
+          document.querySelectorAll('svg[class*="plot"] [aria-label]').forEach(g => g.removeAttribute("aria-label"));
+        }).observe(document.documentElement, {childList: true, subtree: true});
+        </script>
+execute:
+  echo: false
+---
+
+## The Metropolis algorithm
+
+```{ojs}
+big = ({width: 950, marginLeft: 60, marginTop: 30, marginBottom: 55, style: {fontSize: "18px"}})
+viewof step = Inputs.range([0.1, 10], {value: 1, step: 0.1, label: "Proposal SD"})
+viewof iters = Inputs.button(
+  [["Add 1", v => v + 1], ["Add 500", v => v + 500], ["Start again", () => 0]],
+  {value: 0, label: "Iterations"}
+)
+```
+
+```{ojs}
+chain = {
+  const rng = d3.randomLcg(6), jump = d3.randomNormal.source(rng)(0, step);
+  const target = x => Math.exp(-x * x / 2);   // standard normal, up to a constant
+  const xs = [-4];
+  let accepted = 0;
+  for (let i = 0; i < iters; i++) {
+    const candidate = xs[i] + jump();
+    if (rng() < target(candidate) / target(xs[i])) { xs.push(candidate); accepted++; }
+    else xs.push(xs[i]);
+  }
+  return {xs, rate: iters ? accepted / iters : 0};
+}
+```
+
+:::: {.columns}
+::: {.column width="58%"}
+```{ojs}
+Plot.plot({
+  ...big, width: 540, height: 300,
+  x: {label: "Iteration"}, y: {domain: [-5, 5], label: "x"},
+  ariaLabel: `Trace plot of ${iters} Metropolis iterations`,
+  marks: [Plot.line(chain.xs, {x: (d, i) => i, y: d => d, stroke: "#1a73e8", strokeWidth: 1.5})]
+})
+```
+:::
+::: {.column width="42%"}
+```{ojs}
+Plot.plot({
+  ...big, width: 390, height: 300,
+  x: {domain: [-5, 5], label: "x"}, y: {domain: [0, 0.6], label: "Density"},
+  ariaLabel: "Histogram of the sampled values with the standard normal density",
+  marks: [
+    Plot.rectY(chain.xs, Plot.binX({y: (bin, {x1, x2}) => bin.length / chain.xs.length / (x2 - x1)}, {x: d => d, thresholds: d3.range(-5, 5.01, 0.5), fill: "#d2e3fc"})),
+    Plot.line(d3.range(-5, 5.01, 0.05), {x: d => d, y: d => Math.exp(-d * d / 2) / Math.sqrt(2 * Math.PI), stroke: "#1a73e8", strokeWidth: 3, clip: true}),
+    Plot.ruleY([0])
+  ]
+})
+```
+:::
+::::
+
+::: {aria-live="polite"}
+```{ojs}
+md`Iterations: ${iters}. Accepted: **${(100 * chain.rate).toFixed(0)}%**. The chain starts at −4.`
+```
+:::

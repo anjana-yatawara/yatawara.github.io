@@ -1,0 +1,54 @@
+---
+title: "Random walks"
+format:
+  revealjs:
+    include-in-header:
+      text: |
+        <style>
+        .reveal form[class*="oi-"] { --label-width: 9em; --input-width: 22em; font-size: 0.7em; }
+        .reveal form[class*="oi-"] button { white-space: nowrap; }
+        </style>
+        <script>
+        new MutationObserver(() => {
+          document.querySelectorAll('form[class*="oi-"] input[type=range]').forEach(r => r.setAttribute("aria-label", r.form.textContent.trim()));
+          document.querySelectorAll('svg[class*="plot"]').forEach(s => s.setAttribute("role", "img"));
+          document.querySelectorAll('svg[class*="plot"] [aria-label]').forEach(g => g.removeAttribute("aria-label"));
+        }).observe(document.documentElement, {childList: true, subtree: true});
+        </script>
+execute:
+  echo: false
+---
+
+## Eight random walks
+
+```{ojs}
+big = ({width: 950, marginLeft: 60, marginTop: 30, marginBottom: 55, style: {fontSize: "18px"}})
+viewof steps = Inputs.range([10, 1000], {value: 200, step: 10, label: "Steps"})
+viewof again = Inputs.button("New walks")
+```
+
+```{ojs}
+walks = {
+  const coin = d3.randomBernoulli.source(d3.randomLcg(again + 1))(0.5);
+  return d3.range(8).flatMap(walk => {
+    let pos = 0;
+    return [{walk, t: 0, pos: 0}, ...d3.range(1, steps + 1).map(t => ({walk, t, pos: (pos += coin() ? 1 : -1)}))];
+  });
+}
+```
+
+```{ojs}
+Plot.plot({
+  ...big, height: 360,
+  x: {label: "Step t"}, y: {label: "Position"},
+  ariaLabel: `Eight random walks of ${steps} steps, with curves at plus and minus two times the square root of t`,
+  marks: [
+    Plot.line(d3.range(0, steps + 1), {x: d => d, y: d => 2 * Math.sqrt(d), stroke: "#5f6368", strokeWidth: 2, strokeDasharray: "8 6"}),
+    Plot.line(d3.range(0, steps + 1), {x: d => d, y: d => -2 * Math.sqrt(d), stroke: "#5f6368", strokeWidth: 2, strokeDasharray: "8 6"}),
+    Plot.line(walks, {x: "t", y: "pos", z: "walk", stroke: "#1a73e8", strokeWidth: 1.5}),
+    Plot.ruleY([0])
+  ]
+})
+```
+
+The dashed curves are ±2√t. Most walks stay between them.

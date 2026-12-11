@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Histogram bins | Interactive slides for statistics</title>
+<meta name="description" content="The same data look different with different bins.">
+<meta name="theme-color" content="#ffffff">
+<meta property="og:title" content="Histogram bins | Interactive slides for statistics">
+<meta property="og:description" content="The same data look different with different bins.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css?family=Google+Sans+Text:400,500,700|Google+Sans:400,500,700&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Google+Sans+Code:wght@400;500&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/book.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+<a class="who" href="https://www.yatawara.com/">Anjana Yatawara</a><span class="bar" aria-hidden="true"></span>
+<a class="book" href="index.html">Interactive slides for statistics</a><span class="grow"></span>
+<button type="button" class="menu" aria-expanded="false" aria-controls="contents">Contents</button>
+</header>
+<div class="shell">
+<nav class="side" id="contents" aria-label="Contents"><h2>Start</h2><ol><li><a href="index.html"><span>Overview</span></a></li><li><a href="setup.html"><span>Set up</span></a></li></ol><h2>Slides</h2><ol><li><a href="01-title.html"><span class="n">1</span><span>A title slide</span></a></li><li><a href="02-text.html"><span class="n">2</span><span>Slides and text</span></a></li><li><a href="03-math.html"><span class="n">3</span><span>Equations</span></a></li><li><a href="04-r.html"><span class="n">4</span><span>R output</span></a></li><li><a href="05-layout.html"><span class="n">5</span><span>Layout</span></a></li><li><a href="06-reveal.html"><span class="n">6</span><span>Reveal step by step</span></a></li><li><a href="07-look.html"><span class="n">7</span><span>Make it yours</span></a></li></ol><h2>Interaction</h2><ol><li><a href="08-slider.html"><span class="n">8</span><span>Your first slider</span></a></li><li><a href="09-curve.html"><span class="n">9</span><span>A slider moves a curve</span></a></li><li><a href="10-area.html"><span class="n">10</span><span>Shade an area</span></a></li><li><a href="11-choose.html"><span class="n">11</span><span>Choose with buttons</span></a></li><li><a href="12-draw.html"><span class="n">12</span><span>A button draws a sample</span></a></li><li><a href="13-build.html"><span class="n">13</span><span>Build a sampling distribution</span></a></li><li><a href="14-play.html"><span class="n">14</span><span>Play and pause</span></a></li><li><a href="15-link.html"><span class="n">15</span><span>Two views, one control</span></a></li><li><a href="16-rdata.html"><span class="n">16</span><span>Use your R data</span></a></li><li><a href="17-check.html"><span class="n">17</span><span>Guess, then check</span></a></li><li><a href="18-steps.html"><span class="n">18</span><span>Step through an algorithm</span></a></li><li><a href="19-ronly.html"><span class="n">19</span><span>A slider with R only</span></a></li></ol><h2>For statistics</h2><ol><li><a href="recipes.html" aria-current="page"><span>Recipes</span></a></li><li><a href="map.html"><span>What each course needs</span></a></li></ol><h2>Before class</h2><ol><li><a href="accessibility.html"><span>Accessibility</span></a></li><li><a href="share.html"><span>Present and share</span></a></li></ol></nav>
+<main id="main">
+<p class="where"><a href="recipes.html">Recipes</a>, introductory courses</p>
+<h1>Histogram bins</h1>
+<p class="lead">The same data look different with different bins.</p>
+<p class="built"><span>Built from</span><a href="08-slider.html">Slider</a><a href="13-build.html">Seeded simulation</a></p>
+<div class="pair"><div class="codecol"><section class="card codecard" aria-label="slides.qmd">
+<div class="cardhead"><span class="file">slides.qmd</span><button type="button" class="btn line small" data-fold aria-expanded="false">Show setup lines</button><button type="button" class="btn line small" data-copy="code-21">Copy</button><a class="btn line small" href="files/r-histogram.qmd" download="slides.qmd">Download</a></div>
+<pre class="code" tabindex="0" role="region" aria-label="Code: slides.qmd"><code id="code-21"><span class="tk-f">---</span>
+<span class="tk-k">title</span>: <span class="tk-s">"How</span> <span class="tk-s">many</span> <span class="tk-s">bins?"</span>
+<span class="tk-k">format</span>:
+  <span class="tk-k">revealjs</span>:
+<span class="foldmark"></span><span class="fold">    <span class="tk-k">include-in-header</span>:
+      <span class="tk-k">text</span>: <span class="p p-Indicator">|</span>
+        &lt;style&gt;
+        .reveal form[class*="oi-"] { --label-width: 9em; --input-width: 22em; font-size: 0.7em; }
+        .reveal form[class*="oi-"] button { white-space: nowrap; }
+        &lt;/style&gt;
+        &lt;script&gt;
+        new MutationObserver(() =&gt; {
+          document.querySelectorAll('form[class*="oi-"] input[type=range]').forEach(r =&gt; r.setAttribute("aria-label", r.form.textContent.trim()));
+          document.querySelectorAll('svg[class*="plot"]').forEach(s =&gt; s.setAttribute("role", "img"));
+          document.querySelectorAll('svg[class*="plot"] [aria-label]').forEach(g =&gt; g.removeAttribute("aria-label"));
+        }).observe(document.documentElement, {childList: true, subtree: true});
+        &lt;/script&gt;
+</span><span class="tk-k">execute</span>:
+  <span class="tk-k">echo</span>: <span class="l l-Scalar l-Scalar-Plain">false</span>
+<span class="tk-f">---</span>
+
+<span class="tk-h">## How many bins?</span>
+
+<span class="tk-f">```{ojs}</span>
+big = ({width: <span class="tk-n">950</span>, marginLeft: <span class="tk-n">60</span>, marginTop: <span class="tk-n">30</span>, marginBottom: <span class="tk-n">55</span>, style: {fontSize: <span class="tk-s">"18px"</span>}})
+data = d3.range(<span class="tk-n">300</span>).map(d3.randomGamma.source(d3.randomLcg(<span class="tk-n">7</span>))(<span class="tk-n">2</span>, <span class="tk-n">10</span>))
+viewof bins = Inputs.range([<span class="tk-n">4</span>, <span class="tk-n">60</span>], {value: <span class="tk-n">10</span>, step: <span class="tk-n">1</span>, label: <span class="tk-s">"Number of bins"</span>})
+<span class="tk-f">```</span>
+
+<span class="tk-f">```{ojs}</span>
+Plot.plot({
+  ...big, height: <span class="tk-n">400</span>,
+  x: {domain: [<span class="tk-n">0</span>, <span class="tk-n">100</span>], label: <span class="tk-s">"Waiting time (minutes)"</span>}, y: {label: <span class="tk-s">"Count"</span>},
+  ariaLabel: <span class="tk-s">`Histogram of 300 waiting times with </span><span class="tk-s">${</span>bins<span class="tk-s">}</span><span class="tk-s"> bins`</span>,
+  marks: [
+    Plot.rectY(data, Plot.binX({y: <span class="tk-s">"count"</span>}, {x: d =&gt; d, thresholds: d3.range(<span class="tk-n">0</span>, <span class="tk-n">100.01</span>, <span class="tk-n">100</span> / bins), fill: <span class="tk-s">"#1a73e8"</span>})),
+    Plot.ruleY([<span class="tk-n">0</span>])
+  ]
+})
+<span class="tk-f">```</span>
+
+<span class="tk-f">```{ojs}</span>
+md<span class="tk-s">`Simulated data: 300 waiting times. Each bin is </span><span class="tk-s">${</span>(<span class="tk-n">100</span> / bins).toFixed(<span class="tk-n">1</span>)<span class="tk-s">}</span><span class="tk-s"> minutes wide.`</span>
+<span class="tk-f">```</span>
+</code></pre></section></div><div class="previewcol"><div class="sticky"><section class="card" aria-label="Result">
+<div class="stage"><img src="assets/posters/r-histogram.webp" width="1200" height="800" alt="Picture of the slides this code makes: How many bins?.">
+<button type="button" class="btn fill run" data-run="decks/r-histogram.html#/1" data-title="Live slides: How many bins?">Run it live</button></div>
+<div class="cardfoot"><span>Click a slide, then use the arrow keys.</span><a href="decks/r-histogram.html" target="_blank" rel="noopener">Open in a new tab</a></div></section></div></div></div>
+<nav class="pager" aria-label="Previous and next page"><a class="next" href="r-mean-median.html"><small>Next</small><b>Mean and median</b></a></nav>
+</main>
+</div>
+<footer>
+<p>Made by <a href="https://www.yatawara.com/">Anjana Yatawara</a>, California State University, Bakersfield.</p>
+<p>Every example on this site was rendered with Quarto 1.11 and R 4.3, opened in a browser, and tested.</p>
+</footer>
+<div id="live" class="sr" aria-live="polite"></div>
+<script src="assets/book.js"></script>
+</body>
+</html>

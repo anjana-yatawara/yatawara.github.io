@@ -1,0 +1,60 @@
+---
+title: "What does 95% confident mean?"
+format:
+  revealjs:
+    include-in-header:
+      text: |
+        <style>
+        .reveal form[class*="oi-"] { --label-width: 9em; --input-width: 22em; font-size: 0.7em; }
+        .reveal form[class*="oi-"] button { white-space: nowrap; }
+        </style>
+        <script>
+        new MutationObserver(() => {
+          document.querySelectorAll('form[class*="oi-"] input[type=range]').forEach(r => r.setAttribute("aria-label", r.form.textContent.trim()));
+          document.querySelectorAll('svg[class*="plot"]').forEach(s => s.setAttribute("role", "img"));
+          document.querySelectorAll('svg[class*="plot"] [aria-label]').forEach(g => g.removeAttribute("aria-label"));
+        }).observe(document.documentElement, {childList: true, subtree: true});
+        </script>
+execute:
+  echo: false
+---
+
+## 100 samples, 100 intervals
+
+```{ojs}
+big = ({width: 950, marginLeft: 60, marginTop: 30, marginBottom: 55, style: {fontSize: "18px"}})
+jstat = require("jstat@1.9.6")
+viewof level = Inputs.range([80, 99], {value: 95, step: 1, label: "Confidence level (%)"})
+viewof n = Inputs.range([5, 100], {value: 25, step: 5, label: "Sample size n"})
+viewof again = Inputs.button("100 new samples")
+```
+
+```{ojs}
+cis = {
+  const draw = d3.randomNormal.source(d3.randomLcg(again + 1))(50, 10);
+  const half = jstat.normal.inv(1 - (1 - level / 100) / 2, 0, 1) * 10 / Math.sqrt(n);
+  return d3.range(100).map(i => {
+    const mean = d3.mean(d3.range(n), draw);
+    return {i, lo: mean - half, hi: mean + half, hit: Math.abs(mean - 50) <= half};
+  });
+}
+hits = cis.filter(d => d.hit).length
+```
+
+```{ojs}
+Plot.plot({
+  ...big, height: 320,
+  x: {domain: [32, 68], label: "Score"}, y: {axis: null},
+  ariaLabel: `One hundred confidence intervals. ${hits} contain the true mean of 50.`,
+  marks: [
+    Plot.ruleY(cis, {y: "i", x1: "lo", x2: "hi", stroke: d => d.hit ? "#1a73e8" : "#e8710a", strokeWidth: d => d.hit ? 2 : 5}),
+    Plot.ruleX([50], {stroke: "#202124", strokeWidth: 2})
+  ]
+})
+```
+
+::: {aria-live="polite"}
+```{ojs}
+md`**${hits} of 100** intervals contain μ = 50. The ones that miss are thick and orange.`
+```
+:::

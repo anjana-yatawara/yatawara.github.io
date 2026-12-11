@@ -1,0 +1,52 @@
+---
+title: "Least squares"
+format:
+  revealjs:
+    include-in-header:
+      text: |
+        <style>
+        .reveal form[class*="oi-"] { --label-width: 9em; --input-width: 22em; font-size: 0.7em; }
+        .reveal form[class*="oi-"] button { white-space: nowrap; }
+        </style>
+        <script>
+        new MutationObserver(() => {
+          document.querySelectorAll('form[class*="oi-"] input[type=range]').forEach(r => r.setAttribute("aria-label", r.form.textContent.trim()));
+          document.querySelectorAll('svg[class*="plot"]').forEach(s => s.setAttribute("role", "img"));
+          document.querySelectorAll('svg[class*="plot"] [aria-label]').forEach(g => g.removeAttribute("aria-label"));
+        }).observe(document.documentElement, {childList: true, subtree: true});
+        </script>
+execute:
+  echo: false
+---
+
+## Fit a line by eye
+
+```{r}
+ojs_define(cars = mtcars[, c("wt", "mpg")])
+```
+
+```{ojs}
+big = ({width: 950, marginLeft: 60, marginTop: 30, marginBottom: 55, style: {fontSize: "18px"}})
+data = transpose(cars)
+viewof b0 = Inputs.range([20, 50], {value: 30, step: 0.5, label: "Intercept"})
+viewof b1 = Inputs.range([-10, 0], {value: -3, step: 0.1, label: "Slope"})
+```
+
+```{ojs}
+Plot.plot({
+  ...big, height: 340,
+  x: {label: "Weight (1000 lb)"}, y: {label: "Miles per gallon", domain: [5, 40]},
+  ariaLabel: `Scatterplot of weight and miles per gallon with the line ${b0} + ${b1} x and its residuals`,
+  marks: [
+    Plot.link(data, {x1: "wt", x2: "wt", y1: "mpg", y2: d => b0 + b1 * d.wt, stroke: "#5f6368"}),
+    Plot.dot(data, {x: "wt", y: "mpg", r: 6, fill: "#1a73e8"}),
+    Plot.line([1.4, 5.6], {x: d => d, y: d => b0 + b1 * d, stroke: "#e8710a", strokeWidth: 4})
+  ]
+})
+```
+
+::: {aria-live="polite"}
+```{ojs}
+md`Sum of squared errors: **${d3.sum(data, d => (d.mpg - b0 - b1 * d.wt) ** 2).toFixed(1)}**. Least squares reaches 278.3.`
+```
+:::

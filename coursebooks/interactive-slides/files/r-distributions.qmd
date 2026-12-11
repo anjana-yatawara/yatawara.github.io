@@ -1,0 +1,60 @@
+---
+title: "A family of distributions"
+format:
+  revealjs:
+    include-in-header:
+      text: |
+        <style>
+        .reveal form[class*="oi-"] { --label-width: 9em; --input-width: 22em; font-size: 0.7em; }
+        .reveal form[class*="oi-"] button { white-space: nowrap; }
+        </style>
+        <script>
+        new MutationObserver(() => {
+          document.querySelectorAll('form[class*="oi-"] input[type=range]').forEach(r => r.setAttribute("aria-label", r.form.textContent.trim()));
+          document.querySelectorAll('svg[class*="plot"]').forEach(s => s.setAttribute("role", "img"));
+          document.querySelectorAll('svg[class*="plot"] [aria-label]').forEach(g => g.removeAttribute("aria-label"));
+        }).observe(document.documentElement, {childList: true, subtree: true});
+        </script>
+execute:
+  echo: false
+---
+
+## Explore a family
+
+```{ojs}
+big = ({width: 950, marginLeft: 60, marginTop: 30, marginBottom: 55, style: {fontSize: "18px"}})
+jstat = require("jstat@1.9.6")
+viewof family = Inputs.select(["Normal", "Gamma", "Beta", "Chi-square", "t"], {label: "Family"})
+spec = ({
+  "Normal":     {a: ["Mean", -3, 3, 0], b: ["SD", 0.3, 3, 1], dom: [-8, 8], pdf: (x, a, b) => jstat.normal.pdf(x, a, b), mean: (a, b) => a, variance: (a, b) => b * b},
+  "Gamma":      {a: ["Shape", 0.5, 10, 2], b: ["Scale", 0.2, 3, 1], dom: [0, 20], pdf: (x, a, b) => jstat.gamma.pdf(x, a, b), mean: (a, b) => a * b, variance: (a, b) => a * b * b},
+  "Beta":       {a: ["a", 0.5, 10, 2], b: ["b", 0.5, 10, 5], dom: [0, 1], pdf: (x, a, b) => jstat.beta.pdf(x, a, b), mean: (a, b) => a / (a + b), variance: (a, b) => a * b / ((a + b) ** 2 * (a + b + 1))},
+  "Chi-square": {a: ["Degrees of freedom", 1, 30, 4], b: ["Not used", 0, 1, 0], dom: [0, 60], pdf: (x, a) => jstat.chisquare.pdf(x, a), mean: a => a, variance: a => 2 * a},
+  "t":          {a: ["Degrees of freedom", 1, 30, 3], b: ["Not used", 0, 1, 0], dom: [-6, 6], pdf: (x, a) => jstat.studentt.pdf(x, a), mean: a => a > 1 ? 0 : NaN, variance: a => a > 2 ? a / (a - 2) : NaN}
+})[family]
+```
+
+```{ojs}
+viewof a = Inputs.range([spec.a[1], spec.a[2]], {value: spec.a[3], step: 0.1, label: spec.a[0]})
+viewof b = Inputs.range([spec.b[1], spec.b[2]], {value: spec.b[3], step: 0.1, label: spec.b[0], disabled: spec.b[0] === "Not used"})
+```
+
+```{ojs}
+grid = d3.range(400).map(i => spec.dom[0] + (spec.dom[1] - spec.dom[0]) * (i + 0.5) / 400)
+show = v => Number.isFinite(v) ? v.toFixed(2) : "not finite"
+Plot.plot({
+  ...big, height: 300,
+  x: {label: "x"}, y: {label: "Density"},
+  ariaLabel: `Density of the ${family} distribution`,
+  marks: [
+    Plot.line(grid, {x: d => d, y: d => spec.pdf(d, a, b), stroke: "#1a73e8", strokeWidth: 3}),
+    Plot.ruleY([0])
+  ]
+})
+```
+
+::: {aria-live="polite"}
+```{ojs}
+md`Mean: **${show(spec.mean(a, b))}**. Variance: **${show(spec.variance(a, b))}**.`
+```
+:::

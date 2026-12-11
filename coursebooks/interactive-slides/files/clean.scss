@@ -1,0 +1,17 @@
+/*-- scss:defaults --*/
+$font-family-sans-serif: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+$body-color: #202124;
+$link-color: #1558b0;
+$presentation-heading-font-weight: 600;
+$presentation-font-size-root: 36px;
+
+/*-- scss:rules --*/
+.reveal h1, .reveal h2 { letter-spacing: -0.02em; }
+.reveal .key {
+  margin-top: 1.2em;
+  padding-top: 0.5em;
+  border-top: 2px solid #dadce0;
+  color: #1558b0;
+  font-weight: 600;
+}
+.reveal .num { color: #1558b0; font-weight: 700; }

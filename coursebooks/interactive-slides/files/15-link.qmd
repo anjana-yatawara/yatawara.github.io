@@ -1,0 +1,67 @@
+---
+title: "Two views of one distribution"
+format:
+  revealjs:
+    include-in-header:
+      text: |
+        <style>
+        .reveal form[class*="oi-"] { --label-width: 9em; --input-width: 22em; font-size: 0.7em; }
+        .reveal form[class*="oi-"] button { white-space: nowrap; }
+        </style>
+        <script>
+        new MutationObserver(() => {
+          document.querySelectorAll('form[class*="oi-"] input[type=range]').forEach(r => r.setAttribute("aria-label", r.form.textContent.trim()));
+          document.querySelectorAll('svg[class*="plot"]').forEach(s => s.setAttribute("role", "img"));
+          document.querySelectorAll('svg[class*="plot"] [aria-label]').forEach(g => g.removeAttribute("aria-label"));
+        }).observe(document.documentElement, {childList: true, subtree: true});
+        </script>
+execute:
+  echo: false
+---
+
+## Density and cumulative probability
+
+```{ojs}
+big = ({width: 950, marginLeft: 60, marginTop: 30, marginBottom: 55, style: {fontSize: "18px"}})
+jstat = require("jstat@1.9.6")
+viewof x = Inputs.range([-3.5, 3.5], {value: 1, step: 0.05, label: "x"})
+grid = d3.range(-4, 4.01, 0.02)
+```
+
+:::: {.columns}
+::: {.column width="50%"}
+```{ojs}
+Plot.plot({
+  ...big, width: 470, height: 330,
+  x: {label: "x"}, y: {label: "Density f(x)"},
+  ariaLabel: `Normal density with the area to the left of ${x} shaded`,
+  marks: [
+    Plot.areaY(grid.filter(d => d <= x), {x: d => d, y: d => jstat.normal.pdf(d, 0, 1), fill: "#1a73e8", fillOpacity: 0.35}),
+    Plot.line(grid, {x: d => d, y: d => jstat.normal.pdf(d, 0, 1), stroke: "#1a73e8", strokeWidth: 3}),
+    Plot.ruleY([0])
+  ]
+})
+```
+:::
+::: {.column width="50%"}
+```{ojs}
+Plot.plot({
+  ...big, width: 470, height: 330,
+  x: {label: "x"}, y: {label: "Probability F(x)", domain: [0, 1]},
+  ariaLabel: `Normal cumulative distribution function with a point at ${x}`,
+  marks: [
+    Plot.line(grid, {x: d => d, y: d => jstat.normal.cdf(d, 0, 1), stroke: "#1a73e8", strokeWidth: 3}),
+    Plot.ruleX([x], {y2: jstat.normal.cdf(x, 0, 1), stroke: "#5f6368"}),
+    Plot.dot([x], {x: d => d, y: d => jstat.normal.cdf(d, 0, 1), r: 8, fill: "#e8710a"}),
+    Plot.ruleY([0])
+  ]
+})
+```
+:::
+::::
+
+::: {aria-live="polite"}
+```{ojs}
+md`The shaded area on the left is the height on the right: **${jstat.normal.cdf(x, 0, 1).toFixed(3)}**`
+```
+:::

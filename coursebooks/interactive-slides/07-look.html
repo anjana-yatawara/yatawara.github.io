@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Make it yours | Interactive slides for statistics</title>
+<meta name="description" content="A theme is one small file. Put clean.scss next to slides.qmd.">
+<meta name="theme-color" content="#ffffff">
+<meta property="og:title" content="Make it yours | Interactive slides for statistics">
+<meta property="og:description" content="A theme is one small file. Put clean.scss next to slides.qmd.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css?family=Google+Sans+Text:400,500,700|Google+Sans:400,500,700&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Google+Sans+Code:wght@400;500&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/book.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+<a class="who" href="https://www.yatawara.com/">Anjana Yatawara</a><span class="bar" aria-hidden="true"></span>
+<a class="book" href="index.html">Interactive slides for statistics</a><span class="grow"></span>
+<button type="button" class="menu" aria-expanded="false" aria-controls="contents">Contents</button>
+</header>
+<div class="shell">
+<nav class="side" id="contents" aria-label="Contents"><h2>Start</h2><ol><li><a href="index.html"><span>Overview</span></a></li><li><a href="setup.html"><span>Set up</span></a></li></ol><h2>Slides</h2><ol><li><a href="01-title.html"><span class="n">1</span><span>A title slide</span></a></li><li><a href="02-text.html"><span class="n">2</span><span>Slides and text</span></a></li><li><a href="03-math.html"><span class="n">3</span><span>Equations</span></a></li><li><a href="04-r.html"><span class="n">4</span><span>R output</span></a></li><li><a href="05-layout.html"><span class="n">5</span><span>Layout</span></a></li><li><a href="06-reveal.html"><span class="n">6</span><span>Reveal step by step</span></a></li><li><a href="07-look.html" aria-current="page"><span class="n">7</span><span>Make it yours</span></a></li></ol><h2>Interaction</h2><ol><li><a href="08-slider.html"><span class="n">8</span><span>Your first slider</span></a></li><li><a href="09-curve.html"><span class="n">9</span><span>A slider moves a curve</span></a></li><li><a href="10-area.html"><span class="n">10</span><span>Shade an area</span></a></li><li><a href="11-choose.html"><span class="n">11</span><span>Choose with buttons</span></a></li><li><a href="12-draw.html"><span class="n">12</span><span>A button draws a sample</span></a></li><li><a href="13-build.html"><span class="n">13</span><span>Build a sampling distribution</span></a></li><li><a href="14-play.html"><span class="n">14</span><span>Play and pause</span></a></li><li><a href="15-link.html"><span class="n">15</span><span>Two views, one control</span></a></li><li><a href="16-rdata.html"><span class="n">16</span><span>Use your R data</span></a></li><li><a href="17-check.html"><span class="n">17</span><span>Guess, then check</span></a></li><li><a href="18-steps.html"><span class="n">18</span><span>Step through an algorithm</span></a></li><li><a href="19-ronly.html"><span class="n">19</span><span>A slider with R only</span></a></li></ol><h2>For statistics</h2><ol><li><a href="recipes.html"><span>Recipes</span></a></li><li><a href="map.html"><span>What each course needs</span></a></li></ol><h2>Before class</h2><ol><li><a href="accessibility.html"><span>Accessibility</span></a></li><li><a href="share.html"><span>Present and share</span></a></li></ol></nav>
+<main id="main">
+<p class="where">Step 7 of 19</p>
+<h1>Make it yours</h1>
+<p class="lead">A theme is one small file. Put <code>clean.scss</code> next to <code>slides.qmd</code>.</p>
+<div class="pair"><div class="codecol"><section class="card codecard" aria-label="slides.qmd">
+<div class="cardhead"><span class="file">slides.qmd</span><button type="button" class="btn line small" data-copy="code-7">Copy</button><a class="btn line small" href="files/07-look.qmd" download="slides.qmd">Download</a></div>
+<pre class="code" tabindex="0" role="region" aria-label="Code: slides.qmd"><code id="code-7"><span class="tk-f">---</span>
+<span class="tk-k">title</span>: <span class="tk-s">"Sampling</span> <span class="tk-s">distributions"</span>
+<span class="tk-k">subtitle</span>: <span class="tk-s">"STAT</span> <span class="tk-s">101"</span>
+<span class="tk-k">format</span>:
+  <span class="tk-k">revealjs</span>:
+    <span class="tk-k">theme</span>: <span class="p p-Indicator">[</span>default<span class="p p-Indicator">,</span> clean.scss<span class="p p-Indicator">]</span>
+    <span class="tk-k">slide-number</span>: <span class="l l-Scalar l-Scalar-Plain">true</span>
+    <span class="tk-k">footer</span>: <span class="tk-s">"STAT</span> <span class="tk-s">101"</span>
+<span class="tk-f">---</span>
+
+<span class="tk-h">## A clean look</span>
+
+- One typeface
+- One accent color
+- Plenty of space
+
+<span class="tk-k">::: {.key}</span>
+One idea per slide.
+<span class="tk-k">:::</span>
+
+<span class="tk-h">## Numbers stand out</span>
+
+The standard error is [2.0]{.num} when n = 25.
+</code></pre></section><section class="card codecard" aria-label="clean.scss">
+<div class="cardhead"><span class="file">clean.scss</span><button type="button" class="btn line small" data-copy="code-8">Copy</button><a class="btn line small" href="files/clean.scss" download="clean.scss">Download</a></div>
+<pre class="code" tabindex="0" role="region" aria-label="Code: clean.scss"><code id="code-8"><span class="tk-c">/*-- scss:defaults --*/</span>
+$font-family-sans-serif: system-ui, -apple-system, <span class="tk-s">"Segoe UI"</span>, Roboto, <span class="tk-s">"Helvetica Neue"</span>, Arial, sans-serif;
+$body-color: <span class="tk-n">#202124</span>;
+$link-color: <span class="tk-n">#1558b0</span>;
+$presentation-heading-font-weight: <span class="tk-n">600</span>;
+$presentation-font-size-root: <span class="tk-n">36</span><span class="tk-k">px</span>;
+
+<span class="tk-c">/*-- scss:rules --*/</span>
+.reveal <span class="tk-k">h1</span>, .reveal <span class="tk-k">h2</span> { <span class="tk-k">letter-spacing</span>: <span class="tk-k">-0</span>.02em; }
+.reveal .key {
+  <span class="tk-k">margin-top</span>: <span class="tk-k">1</span>.2em;
+  <span class="tk-k">padding-top</span>: <span class="tk-k">0</span>.5em;
+  <span class="tk-k">border-top</span>: <span class="tk-k">2px</span> <span class="tk-k">solid</span> #dadce0;
+  <span class="tk-k">color</span>: #1558b0;
+  <span class="tk-k">font-weight</span>: <span class="tk-k">600</span>;
+}
+.reveal .num { <span class="tk-k">color</span>: #1558b0; <span class="tk-k">font-weight</span>: <span class="tk-k">700</span>; }
+</code></pre></section></div><div class="previewcol"><div class="sticky"><section class="card" aria-label="Result">
+<div class="stage"><img src="assets/posters/07-look.webp" width="1200" height="800" alt="Picture of the slides this code makes: Sampling distributions.">
+<button type="button" class="btn fill run" data-run="decks/07-look.html#/1" data-title="Live slides: Sampling distributions">Run it live</button></div>
+<div class="cardfoot"><span>Click a slide, then use the arrow keys.</span><a href="decks/07-look.html" target="_blank" rel="noopener">Open in a new tab</a></div></section></div></div></div>
+<h2>New in this step</h2><dl class="new"><dt><code>theme: [default, clean.scss]</code></dt><dd>Start from the default theme, then apply your file.</dd><dt><code>scss:defaults</code></dt><dd>Fonts, sizes and colors.</dd><dt><code>scss:rules</code></dt><dd>Your own classes, such as <code>.key</code> for a key line.</dd><dt><code>slide-number, footer</code></dt><dd>Small things on every slide.</dd></dl>
+<nav class="pager" aria-label="Previous and next page"><a class="prev" href="06-reveal.html"><small>Previous</small><b>Reveal step by step</b></a><a class="next" href="08-slider.html"><small>Next</small><b>Your first slider</b></a></nav>
+</main>
+</div>
+<footer>
+<p>Made by <a href="https://www.yatawara.com/">Anjana Yatawara</a>, California State University, Bakersfield.</p>
+<p>Every example on this site was rendered with Quarto 1.11 and R 4.3, opened in a browser, and tested.</p>
+</footer>
+<div id="live" class="sr" aria-live="polite"></div>
+<script src="assets/book.js"></script>
+</body>
+</html>

@@ -1,0 +1,44 @@
+---
+title: "How many bins?"
+format:
+  revealjs:
+    include-in-header:
+      text: |
+        <style>
+        .reveal form[class*="oi-"] { --label-width: 9em; --input-width: 22em; font-size: 0.7em; }
+        .reveal form[class*="oi-"] button { white-space: nowrap; }
+        </style>
+        <script>
+        new MutationObserver(() => {
+          document.querySelectorAll('form[class*="oi-"] input[type=range]').forEach(r => r.setAttribute("aria-label", r.form.textContent.trim()));
+          document.querySelectorAll('svg[class*="plot"]').forEach(s => s.setAttribute("role", "img"));
+          document.querySelectorAll('svg[class*="plot"] [aria-label]').forEach(g => g.removeAttribute("aria-label"));
+        }).observe(document.documentElement, {childList: true, subtree: true});
+        </script>
+execute:
+  echo: false
+---
+
+## How many bins?
+
+```{ojs}
+big = ({width: 950, marginLeft: 60, marginTop: 30, marginBottom: 55, style: {fontSize: "18px"}})
+data = d3.range(300).map(d3.randomGamma.source(d3.randomLcg(7))(2, 10))
+viewof bins = Inputs.range([4, 60], {value: 10, step: 1, label: "Number of bins"})
+```
+
+```{ojs}
+Plot.plot({
+  ...big, height: 400,
+  x: {domain: [0, 100], label: "Waiting time (minutes)"}, y: {label: "Count"},
+  ariaLabel: `Histogram of 300 waiting times with ${bins} bins`,
+  marks: [
+    Plot.rectY(data, Plot.binX({y: "count"}, {x: d => d, thresholds: d3.range(0, 100.01, 100 / bins), fill: "#1a73e8"})),
+    Plot.ruleY([0])
+  ]
+})
+```
+
+```{ojs}
+md`Simulated data: 300 waiting times. Each bin is ${(100 / bins).toFixed(1)} minutes wide.`
+```

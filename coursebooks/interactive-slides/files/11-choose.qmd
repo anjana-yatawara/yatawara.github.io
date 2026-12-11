@@ -1,0 +1,49 @@
+---
+title: "Shapes of distributions"
+format:
+  revealjs:
+    include-in-header:
+      text: |
+        <style>
+        .reveal form[class*="oi-"] { --label-width: 9em; --input-width: 22em; font-size: 0.7em; }
+        .reveal form[class*="oi-"] button { white-space: nowrap; }
+        </style>
+        <script>
+        new MutationObserver(() => {
+          document.querySelectorAll('form[class*="oi-"] input[type=range]').forEach(r => r.setAttribute("aria-label", r.form.textContent.trim()));
+          document.querySelectorAll('svg[class*="plot"]').forEach(s => s.setAttribute("role", "img"));
+          document.querySelectorAll('svg[class*="plot"] [aria-label]').forEach(g => g.removeAttribute("aria-label"));
+        }).observe(document.documentElement, {childList: true, subtree: true});
+        </script>
+execute:
+  echo: false
+---
+
+## Pick a distribution
+
+```{ojs}
+big = ({width: 950, marginLeft: 60, marginTop: 30, marginBottom: 55, style: {fontSize: "18px"}})
+jstat = require("jstat@1.9.6")
+viewof family = Inputs.radio(["Normal", "t with 3 df", "Uniform", "Exponential"], {value: "Normal", label: "Distribution"})
+```
+
+```{ojs}
+pdf = ({
+  "Normal": x => jstat.normal.pdf(x, 0, 1),
+  "t with 3 df": x => jstat.studentt.pdf(x, 3),
+  "Uniform": x => jstat.uniform.pdf(x, -2, 2),
+  "Exponential": x => jstat.exponential.pdf(x, 1)
+})[family]
+```
+
+```{ojs}
+Plot.plot({
+  ...big, height: 400,
+  x: {label: "x"}, y: {label: "Density", domain: [0, 1.05]},
+  ariaLabel: `Density curve of the ${family} distribution`,
+  marks: [
+    Plot.line(d3.range(-5, 5.01, 0.01), {x: d => d, y: pdf, stroke: "#1a73e8", strokeWidth: 3}),
+    Plot.ruleY([0])
+  ]
+})
+```

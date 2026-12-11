@@ -1,0 +1,23 @@
+---
+title: "Sampling distributions"
+subtitle: "STAT 101"
+format:
+  revealjs:
+    theme: [default, clean.scss]
+    slide-number: true
+    footer: "STAT 101"
+---
+
+## A clean look
+
+- One typeface
+- One accent color
+- Plenty of space
+
+::: {.key}
+One idea per slide.
+:::
+
+## Numbers stand out
+
+The standard error is [2.0]{.num} when n = 25.
