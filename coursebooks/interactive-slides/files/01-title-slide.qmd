@@ -1,0 +1,13 @@
+---
+title: "Sampling distributions"
+subtitle: "STAT 101, week 6"
+author: "Your Name"
+format:
+  revealjs:
+    include-in-header:
+      text: |
+        <script>
+        document.querySelector('meta[name="viewport"]')?.setAttribute("content", "width=device-width, initial-scale=1");
+        new MutationObserver(() => document.querySelectorAll(".slide-menu-button a:not([aria-label])").forEach(a => a.setAttribute("aria-label", "Slide menu"))).observe(document.documentElement, {childList: true, subtree: true});
+        </script>
+---

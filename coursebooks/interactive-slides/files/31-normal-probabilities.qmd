@@ -1,0 +1,82 @@
+---
+title: "Normal probabilities"
+format:
+  revealjs:
+    controls-layout: bottom-right
+    code-copy: false
+    include-in-header:
+      text: |
+        <style>
+        .reveal form[class*="oi-"] { --label-width: 9em; --input-width: 20em; font-size: .7em; margin: .25em 0; }
+        .reveal form[class*="oi-"] :is(input, select, button) { font: inherit; accent-color: #1a73e8; }
+        .reveal form[class*="oi-"] :is([type=checkbox], [type=radio]) { width: 1em; height: 1em; }
+        .reveal form[class*="oi-"] button { padding: .1em .8em; border: 2px solid #1a73e8; border-radius: 2em; background: #fff; color: #174ea6; white-space: nowrap; cursor: pointer; }
+        .reveal .column form[class*="oi-"] { --label-width: 6.5em; --input-width: 10em; }
+        </style>
+        <script>
+        new MutationObserver(() => {
+          document.querySelectorAll('form[class*="oi-"] [type=range]').forEach(r => r.setAttribute("aria-label", r.form.textContent.trim()));
+          document.querySelectorAll('svg[class*="plot"]').forEach(s => { s.setAttribute("role", "img"); s.querySelectorAll("[aria-label]").forEach(g => g.removeAttribute("aria-label")); });
+          document.querySelectorAll(".slide-menu-button a:not([aria-label])").forEach(a => a.setAttribute("aria-label", "Slide menu"));
+        }).observe(document.documentElement, {childList: true, subtree: true});
+        document.querySelector('meta[name="viewport"]')?.setAttribute("content", "width=device-width, initial-scale=1");
+        addEventListener("visibilitychange", () => window.Reveal?.layout?.());
+        </script>
+execute:
+  echo: false
+---
+## Normal probabilities
+
+:::: {.columns}
+::: {.column width="44%"}
+```{ojs}
+big = ({width: 950, marginLeft: 60, marginTop: 30, marginBottom: 55, style: {fontSize: "18px"}})
+jstat = require("jstat@1.9.6")
+viewof mu = Inputs.range([-50, 150], {value: 0, step: 0.5, label: "Mean μ"})
+viewof sigma = Inputs.range([0.5, 30], {value: 1, step: 0.5, label: "SD σ"})
+viewof ask = Inputs.radio(["Below a", "Above a", "Between", "Outside"], {value: "Below a", label: "Find"})
+```
+
+```{ojs}
+viewof a = Inputs.range([mu - 4 * sigma, mu + 4 * sigma], {value: mu - sigma, step: 0.01, label: "a"})
+viewof b = Inputs.range([mu - 4 * sigma, mu + 4 * sigma], {value: mu + sigma, step: 0.01, label: "b", disabled: ask === "Below a" || ask === "Above a"})
+```
+:::
+::: {.column width="56%"}
+```{ojs}
+ptext = v => v < 0.0001 ? "< **0.0001**" : v > 1 - 1e-12 ? "= **1**" : v > 0.9999 ? "> **0.9999**" : `= **${v.toFixed(4)}**`
+lo = Math.min(a, b)
+hi = Math.max(a, b)
+F = x => jstat.normal.cdf(x, mu, sigma)
+prob = ({"Below a": F(a), "Above a": 1 - F(a), "Between": F(hi) - F(lo), "Outside": F(lo) + 1 - F(hi)})[ask]
+shade = ({"Below a": x => x <= a, "Above a": x => x >= a, "Between": x => x >= lo && x <= hi, "Outside": x => x <= lo || x >= hi})[ask]
+r2 = v => +v.toFixed(2)
+label = ({"Below a": `P(X < ${r2(a)})`, "Above a": `P(X > ${r2(a)})`, "Between": `P(${r2(lo)} < X < ${r2(hi)})`, "Outside": `P(X < ${r2(lo)} or X > ${r2(hi)})`})[ask]
+rcode = ({"Below a": `pnorm(${r2(a)}, ${mu}, ${sigma})`, "Above a": `pnorm(${r2(a)}, ${mu}, ${sigma}, lower.tail = FALSE)`, "Between": `pnorm(${r2(hi)}, ${mu}, ${sigma}) - pnorm(${r2(lo)}, ${mu}, ${sigma})`, "Outside": `1 - (pnorm(${r2(hi)}, ${mu}, ${sigma}) - pnorm(${r2(lo)}, ${mu}, ${sigma}))`})[ask]
+z = v => ((v - mu) / sigma).toFixed(2)
+two = ask === "Between" || ask === "Outside"
+grid = d3.range(801).map(i => mu - 4.5 * sigma + 9 * sigma * i / 800)
+Plot.plot({
+  ...big, width: 560, height: 330,
+  x: {label: "x"}, y: {label: "Density"},
+  ariaLabel: `Normal curve with mean ${mu} and SD ${sigma}. The area for ${label} is shaded.`,
+  marks: [
+    Plot.areaY(grid, {x: d => d, y: d => shade(d) ? jstat.normal.pdf(d, mu, sigma) : 0, fill: "#1a73e8", fillOpacity: 0.4}),
+    Plot.line(grid, {x: d => d, y: d => jstat.normal.pdf(d, mu, sigma), stroke: "#1a73e8", strokeWidth: 3}),
+    Plot.ruleX(two ? [lo, hi] : [a], {stroke: "#202124", strokeWidth: 2}),
+    Plot.ruleY([0])
+  ]
+})
+```
+:::
+::::
+
+::: {aria-live="polite"}
+```{ojs}
+md`${label} ${ptext(prob)}. In z-scores: ${two ? `z = ${z(lo)} and ${z(hi)}` : `z = ${z(a)}`}.`
+```
+
+```{ojs}
+md`<small>In R: <code>${rcode}</code></small>`
+```
+:::

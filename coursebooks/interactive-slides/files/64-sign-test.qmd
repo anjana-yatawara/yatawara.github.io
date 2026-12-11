@@ -1,0 +1,63 @@
+---
+title: "Sign test"
+format:
+  revealjs:
+    controls-layout: bottom-right
+    code-copy: false
+    include-in-header:
+      text: |
+        <style>
+        .reveal form[class*="oi-"] { --label-width: 9em; --input-width: 20em; font-size: .7em; margin: .25em 0; }
+        .reveal form[class*="oi-"] :is(input, select, button) { font: inherit; accent-color: #1a73e8; }
+        .reveal form[class*="oi-"] :is([type=checkbox], [type=radio]) { width: 1em; height: 1em; }
+        .reveal form[class*="oi-"] button { padding: .1em .8em; border: 2px solid #1a73e8; border-radius: 2em; background: #fff; color: #174ea6; white-space: nowrap; cursor: pointer; }
+        .reveal .column form[class*="oi-"] { --label-width: 6.5em; --input-width: 10em; }
+        </style>
+        <script>
+        new MutationObserver(() => {
+          document.querySelectorAll('form[class*="oi-"] [type=range]').forEach(r => r.setAttribute("aria-label", r.form.textContent.trim()));
+          document.querySelectorAll('svg[class*="plot"]').forEach(s => { s.setAttribute("role", "img"); s.querySelectorAll("[aria-label]").forEach(g => g.removeAttribute("aria-label")); });
+          document.querySelectorAll(".slide-menu-button a:not([aria-label])").forEach(a => a.setAttribute("aria-label", "Slide menu"));
+        }).observe(document.documentElement, {childList: true, subtree: true});
+        document.querySelector('meta[name="viewport"]')?.setAttribute("content", "width=device-width, initial-scale=1");
+        addEventListener("visibilitychange", () => window.Reveal?.layout?.());
+        </script>
+execute:
+  echo: false
+---
+## Sign test: count the pluses
+
+```{ojs}
+big = ({width: 950, marginLeft: 60, marginTop: 30, marginBottom: 55, style: {fontSize: "18px"}})
+viewof shift = Inputs.range([-3, 3], {value: 0, step: 0.1, label: "Shift every difference"})
+logfact = { const t = [0]; for (let i = 1; i <= 1000; i++) t.push(t[i - 1] + Math.log(i)); return t; }
+ptext = v => v < 0.0001 ? "< **0.0001**" : v > 1 - 1e-12 ? "= **1**" : v > 0.9999 ? "> **0.9999**" : `= **${v.toFixed(4)}**`
+base = [1.2, -0.4, 2.1, 0.8, 1.5, -0.9, 0.6, 1.9, 0.3, -0.2, 1.1, 0.7]
+d = base.map(v => Math.round((v + shift) * 1e9) / 1e9)
+k = d.filter(v => v > 0).length
+m = d.filter(v => v !== 0).length
+dens = d3.range(m + 1).map(i => Math.exp(logfact[m] - logfact[i] - logfact[m - i] - m * Math.LN2))
+pval = m === 0 ? 1 : Math.min(1, d3.sum(dens.filter(v => v <= dens[k] * (1 + 1e-7))))
+```
+
+```{ojs}
+Plot.plot({
+  ...big, height: 260,
+  x: {label: "Difference (after − before)", domain: [-4, 6]}, y: {axis: null},
+  ariaLabel: `${d.length} paired differences: ${k} positive, ${m - k} negative, ${d.length - m} zero`,
+  marks: [
+    Plot.ruleX([0], {stroke: "#202124", strokeWidth: 2}),
+    Plot.dot(d, Plot.dodgeY({x: v => v, r: 12, fill: v => v > 0 ? "#1a73e8" : v < 0 ? "#e8710a" : "#9aa0a6", symbol: v => v > 0 ? "plus" : v < 0 ? "times" : "circle"}))
+  ]
+})
+```
+
+::: {aria-live="polite"}
+```{ojs}
+md`${m} nonzero differences, **${k}** positive (blue +). If nothing changed, each is positive with chance 1/2. Two-sided p-value ${ptext(pval)}.`
+```
+
+```{ojs}
+md`<small>In R: <code>binom.test(${k}, ${m})</code>. Zeros are dropped. Made-up data.</small>`
+```
+:::

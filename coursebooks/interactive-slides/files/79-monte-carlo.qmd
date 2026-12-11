@@ -1,0 +1,79 @@
+---
+title: "Estimating π with random points"
+format:
+  revealjs:
+    controls-layout: bottom-right
+    code-copy: false
+    include-in-header:
+      text: |
+        <style>
+        .reveal form[class*="oi-"] { --label-width: 9em; --input-width: 20em; font-size: .7em; margin: .25em 0; }
+        .reveal form[class*="oi-"] :is(input, select, button) { font: inherit; accent-color: #1a73e8; }
+        .reveal form[class*="oi-"] :is([type=checkbox], [type=radio]) { width: 1em; height: 1em; }
+        .reveal form[class*="oi-"] button { padding: .1em .8em; border: 2px solid #1a73e8; border-radius: 2em; background: #fff; color: #174ea6; white-space: nowrap; cursor: pointer; }
+        .reveal .column form[class*="oi-"] { --label-width: 6.5em; --input-width: 10em; }
+        </style>
+        <script>
+        new MutationObserver(() => {
+          document.querySelectorAll('form[class*="oi-"] [type=range]').forEach(r => r.setAttribute("aria-label", r.form.textContent.trim()));
+          document.querySelectorAll('svg[class*="plot"]').forEach(s => { s.setAttribute("role", "img"); s.querySelectorAll("[aria-label]").forEach(g => g.removeAttribute("aria-label")); });
+          document.querySelectorAll(".slide-menu-button a:not([aria-label])").forEach(a => a.setAttribute("aria-label", "Slide menu"));
+        }).observe(document.documentElement, {childList: true, subtree: true});
+        document.querySelector('meta[name="viewport"]')?.setAttribute("content", "width=device-width, initial-scale=1");
+        addEventListener("visibilitychange", () => window.Reveal?.layout?.());
+        </script>
+execute:
+  echo: false
+---
+
+## Estimate π with random points
+
+```{ojs}
+big = ({width: 950, marginLeft: 60, marginTop: 30, marginBottom: 55, style: {fontSize: "18px"}})
+viewof reps = Inputs.button(
+  [["Add 10", v => v + 10], ["Add 1000", v => v + 1000], ["Start again", () => 0]],
+  {value: 0, label: "Points"}
+)
+```
+
+:::: {.columns}
+::: {.column width="52%"}
+```{ojs}
+pts = {
+  const u = d3.randomUniform.source(d3.randomLcg(8))(-1, 1);
+  return d3.range(Math.min(reps, 20000)).map(() => {
+    const x = u(), y = u();
+    return {x, y, inside: x * x + y * y <= 1};
+  });
+}
+inside = pts.filter(d => d.inside).length
+Plot.plot({
+  ...big, width: 440, height: 440, marginBottom: 30,
+  x: {domain: [-1, 1], label: null}, y: {domain: [-1, 1], label: null},
+  ariaLabel: `${pts.length} random points in a square. ${inside} fall inside the circle.`,
+  marks: [
+    Plot.dot(pts, {x: "x", y: "y", r: 2.5, symbol: d => d.inside ? "circle" : "times", fill: d => d.inside ? "#1a73e8" : "none", stroke: d => d.inside ? "none" : "#e8710a"}),
+    Plot.line(d3.range(0, 6.3, 0.02), {x: t => Math.cos(t), y: t => Math.sin(t), stroke: "#202124", strokeWidth: 2}),
+    Plot.frame()
+  ]
+})
+```
+:::
+::: {.column width="48%"}
+The circle covers π/4 of the square.
+
+::: {aria-live="polite"}
+```{ojs}
+md`Points: ${pts.length}`
+```
+
+```{ojs}
+md`Inside the circle: ${inside}`
+```
+
+```{ojs}
+md`Estimate of π: **${pts.length ? (4 * inside / pts.length).toFixed(4) : "none yet"}**`
+```
+:::
+:::
+::::

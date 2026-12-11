@@ -1,0 +1,74 @@
+---
+title: "Principal components"
+format:
+  revealjs:
+    controls-layout: bottom-right
+    code-copy: false
+    include-in-header:
+      text: |
+        <style>
+        .reveal form[class*="oi-"] { --label-width: 9em; --input-width: 20em; font-size: .7em; margin: .25em 0; }
+        .reveal form[class*="oi-"] :is(input, select, button) { font: inherit; accent-color: #1a73e8; }
+        .reveal form[class*="oi-"] :is([type=checkbox], [type=radio]) { width: 1em; height: 1em; }
+        .reveal form[class*="oi-"] button { padding: .1em .8em; border: 2px solid #1a73e8; border-radius: 2em; background: #fff; color: #174ea6; white-space: nowrap; cursor: pointer; }
+        .reveal .column form[class*="oi-"] { --label-width: 6.5em; --input-width: 10em; }
+        </style>
+        <script>
+        new MutationObserver(() => {
+          document.querySelectorAll('form[class*="oi-"] [type=range]').forEach(r => r.setAttribute("aria-label", r.form.textContent.trim()));
+          document.querySelectorAll('svg[class*="plot"]').forEach(s => { s.setAttribute("role", "img"); s.querySelectorAll("[aria-label]").forEach(g => g.removeAttribute("aria-label")); });
+          document.querySelectorAll(".slide-menu-button a:not([aria-label])").forEach(a => a.setAttribute("aria-label", "Slide menu"));
+        }).observe(document.documentElement, {childList: true, subtree: true});
+        document.querySelector('meta[name="viewport"]')?.setAttribute("content", "width=device-width, initial-scale=1");
+        addEventListener("visibilitychange", () => window.Reveal?.layout?.());
+        </script>
+execute:
+  echo: false
+---
+## The direction of most spread
+
+:::: {.columns}
+::: {.column width="44%"}
+```{ojs}
+big = ({width: 950, marginLeft: 60, marginTop: 30, marginBottom: 55, style: {fontSize: "18px"}})
+viewof angle = Inputs.range([0, 179], {value: 70, step: 1, label: "Line angle (°)"})
+pts = [[5.07, 4.99], [7.45, 5.11], [4.4, 3.27], [6.14, 4.64], [6.49, 3.6], [8.13, 5.81], [6.36, 4.72], [4.24, 3.87], [6.65, 4.85], [4.69, 4.3], [3.26, 1.9], [5.79, 4.0], [1.16, 1.13], [4.06, 2.6], [2.02, 2.23], [6.79, 4.91], [3.51, 3.38], [6.43, 4.65], [6.09, 5.38], [4.59, 3.18], [5.7, 4.59], [7.2, 4.42], [3.68, 2.62], [1.53, 2.01], [6.06, 4.12], [7.77, 6.24], [6.25, 5.03], [6.91, 4.21], [6.23, 5.16], [1.46, 2.12], [4.5, 4.25], [4.12, 3.46], [5.69, 3.8], [6.2, 4.64], [5.98, 4.23], [7.17, 5.73], [4.64, 4.23], [7.52, 6.77], [1.85, 2.73], [5.93, 4.49]]
+mx = d3.mean(pts, d => d[0])
+my = d3.mean(pts, d => d[1])
+sxx = d3.variance(pts, d => d[0])
+syy = d3.variance(pts, d => d[1])
+sxy = d3.sum(pts, d => (d[0] - mx) * (d[1] - my)) / (pts.length - 1)
+along = deg => { const t = deg * Math.PI / 180, c = Math.cos(t), s = Math.sin(t); return c * c * sxx + 2 * c * s * sxy + s * s * syy; }
+l1 = (sxx + syy) / 2 + Math.sqrt(((sxx - syy) / 2) ** 2 + sxy ** 2)
+l2 = (sxx + syy) / 2 - Math.sqrt(((sxx - syy) / 2) ** 2 + sxy ** 2)
+best = ((Math.atan2(2 * sxy, sxx - syy) / 2) * 180 / Math.PI + 180) % 180
+```
+:::
+::: {.column width="56%"}
+```{ojs}
+t = angle * Math.PI / 180
+proj = pts.map(([x, y]) => { const k = (x - mx) * Math.cos(t) + (y - my) * Math.sin(t); return {x, y, px: mx + k * Math.cos(t), py: my + k * Math.sin(t)}; })
+Plot.plot({
+  ...big, width: 560, height: 380,
+  x: {label: "x", domain: [0, 10]}, y: {label: "y", domain: [-0.5, 8.5]},
+  ariaLabel: `Scatter plot with a line at ${angle} degrees. Variance along the line ${along(angle).toFixed(2)}.`,
+  marks: [
+    Plot.link(proj, {x1: "x", y1: "y", x2: "px", y2: "py", stroke: "#9aa0a6"}),
+    Plot.line([[mx - 6 * Math.cos(t), my - 6 * Math.sin(t)], [mx + 6 * Math.cos(t), my + 6 * Math.sin(t)]], {stroke: "#e8710a", strokeWidth: 3, clip: true}),
+    Plot.dot(pts, {x: d => d[0], y: d => d[1], r: 6, fill: "#1a73e8"}),
+    Plot.dot(proj, {x: "px", y: "py", r: 3, fill: "#e8710a"})
+  ]
+})
+```
+:::
+::::
+
+::: {aria-live="polite"}
+```{ojs}
+md`Spread (variance) along the line: **${along(angle).toFixed(3)}**. Most spread: **${l1.toFixed(3)}** at ${best.toFixed(1)}°, the first principal component. Across it: ${l2.toFixed(3)}.`
+```
+
+```{ojs}
+md`<small>In R: <code>prcomp(cbind(x, y))$sdev^2</code> gives ${l1.toFixed(3)} and ${l2.toFixed(3)}. Made-up data.</small>`
+```
+:::

@@ -1,0 +1,78 @@
+---
+title: "Residual plots"
+format:
+  revealjs:
+    controls-layout: bottom-right
+    code-copy: false
+    include-in-header:
+      text: |
+        <style>
+        .reveal form[class*="oi-"] { --label-width: 9em; --input-width: 20em; font-size: .7em; margin: .25em 0; }
+        .reveal form[class*="oi-"] :is(input, select, button) { font: inherit; accent-color: #1a73e8; }
+        .reveal form[class*="oi-"] :is([type=checkbox], [type=radio]) { width: 1em; height: 1em; }
+        .reveal form[class*="oi-"] button { padding: .1em .8em; border: 2px solid #1a73e8; border-radius: 2em; background: #fff; color: #174ea6; white-space: nowrap; cursor: pointer; }
+        .reveal .column form[class*="oi-"] { --label-width: 6.5em; --input-width: 10em; }
+        </style>
+        <script>
+        new MutationObserver(() => {
+          document.querySelectorAll('form[class*="oi-"] [type=range]').forEach(r => r.setAttribute("aria-label", r.form.textContent.trim()));
+          document.querySelectorAll('svg[class*="plot"]').forEach(s => { s.setAttribute("role", "img"); s.querySelectorAll("[aria-label]").forEach(g => g.removeAttribute("aria-label")); });
+          document.querySelectorAll(".slide-menu-button a:not([aria-label])").forEach(a => a.setAttribute("aria-label", "Slide menu"));
+        }).observe(document.documentElement, {childList: true, subtree: true});
+        document.querySelector('meta[name="viewport"]')?.setAttribute("content", "width=device-width, initial-scale=1");
+        addEventListener("visibilitychange", () => window.Reveal?.layout?.());
+        </script>
+execute:
+  echo: false
+---
+## Residual plots
+
+```{ojs}
+big = ({width: 950, marginLeft: 60, marginTop: 30, marginBottom: 55, style: {fontSize: "18px"}})
+viewof bend = Inputs.range([0, 2], {value: 1, step: 0.05, label: "Curve in the data"})
+ols = (x, y) => { const mx = d3.mean(x), my = d3.mean(y), sxx = d3.sum(x, v => (v - mx) ** 2), b1 = d3.sum(x, (v, i) => (v - mx) * (y[i] - my)) / sxx; return {b0: my - b1 * mx, b1, sxx, mx}; }
+pm = v => (v < 0 ? "− " : "+ ") + Math.abs(v).toFixed(3)
+x = d3.range(1, 21)
+e = [0.3, -0.8, 0.5, 1.1, -0.4, -1.2, 0.7, 0.2, -0.6, 0.9, -0.3, 0.4, -1.0, 0.6, 0.1, -0.7, 1.2, -0.2, 0.5, -0.9]
+y = x.map((v, i) => 2 + 0.5 * v + bend * (v - 10.5) ** 2 / 10 + e[i])
+fit = ols(x, y)
+pts = x.map((v, i) => ({x: v, y: y[i], fitted: fit.b0 + fit.b1 * v, res: y[i] - fit.b0 - fit.b1 * v}))
+r2 = 1 - d3.sum(pts, d => d.res ** 2) / d3.sum(y, v => (v - d3.mean(y)) ** 2)
+```
+
+:::: {.columns}
+::: {.column width="50%"}
+```{ojs}
+Plot.plot({
+  ...big, width: 500, height: 320,
+  x: {label: "x"}, y: {label: "y"},
+  ariaLabel: `Scatter plot of 20 points with the least squares line`,
+  marks: [
+    Plot.line([1, 20], {x: d => d, y: d => fit.b0 + fit.b1 * d, stroke: "#e8710a", strokeWidth: 3}),
+    Plot.dot(pts, {x: "x", y: "y", r: 7, fill: "#1a73e8"})
+  ]
+})
+```
+:::
+::: {.column width="50%"}
+```{ojs}
+Plot.plot({
+  ...big, width: 500, height: 320,
+  x: {label: "Fitted value"}, y: {label: "Residual"},
+  ariaLabel: `Residuals against fitted values`,
+  marks: [
+    Plot.ruleY([0], {stroke: "#5f6368", strokeDasharray: "6 4"}),
+    Plot.dot(pts, {x: "fitted", y: "res", r: 7, fill: "#1a73e8"})
+  ]
+})
+```
+:::
+::::
+
+::: {aria-live="polite"}
+```{ojs}
+md`Line: ŷ = ${fit.b0.toFixed(3)} ${pm(fit.b1)}x. R² = **${r2.toFixed(3)}**.`
+```
+
+<small>A U-shape on the right means a straight line misses a curve. In R: <code>plot(lm(y ~ x), which = 1)</code></small>
+:::

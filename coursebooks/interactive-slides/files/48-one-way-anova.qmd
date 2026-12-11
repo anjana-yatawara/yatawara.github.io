@@ -1,0 +1,77 @@
+---
+title: "One-way ANOVA"
+format:
+  revealjs:
+    controls-layout: bottom-right
+    code-copy: false
+    include-in-header:
+      text: |
+        <style>
+        .reveal form[class*="oi-"] { --label-width: 9em; --input-width: 20em; font-size: .7em; margin: .25em 0; }
+        .reveal form[class*="oi-"] :is(input, select, button) { font: inherit; accent-color: #1a73e8; }
+        .reveal form[class*="oi-"] :is([type=checkbox], [type=radio]) { width: 1em; height: 1em; }
+        .reveal form[class*="oi-"] button { padding: .1em .8em; border: 2px solid #1a73e8; border-radius: 2em; background: #fff; color: #174ea6; white-space: nowrap; cursor: pointer; }
+        .reveal .column form[class*="oi-"] { --label-width: 6.5em; --input-width: 10em; }
+        </style>
+        <script>
+        new MutationObserver(() => {
+          document.querySelectorAll('form[class*="oi-"] [type=range]').forEach(r => r.setAttribute("aria-label", r.form.textContent.trim()));
+          document.querySelectorAll('svg[class*="plot"]').forEach(s => { s.setAttribute("role", "img"); s.querySelectorAll("[aria-label]").forEach(g => g.removeAttribute("aria-label")); });
+          document.querySelectorAll(".slide-menu-button a:not([aria-label])").forEach(a => a.setAttribute("aria-label", "Slide menu"));
+        }).observe(document.documentElement, {childList: true, subtree: true});
+        document.querySelector('meta[name="viewport"]')?.setAttribute("content", "width=device-width, initial-scale=1");
+        addEventListener("visibilitychange", () => window.Reveal?.layout?.());
+        </script>
+execute:
+  echo: false
+---
+## One-way ANOVA
+
+:::: {.columns}
+::: {.column width="44%"}
+```{ojs}
+big = ({width: 950, marginLeft: 60, marginTop: 30, marginBottom: 55, style: {fontSize: "18px"}})
+jstat = require("jstat@1.9.6")
+viewof gap = Inputs.range([0, 5], {value: 1, step: 0.1, label: "Gap between means"})
+viewof noise = Inputs.range([0.5, 5], {value: 2, step: 0.1, label: "Noise inside groups"})
+```
+
+```{ojs}
+ptext = v => v < 0.0001 ? "< **0.0001**" : v > 1 - 1e-12 ? "= **1**" : v > 0.9999 ? "> **0.9999**" : `= **${v.toFixed(4)}**`
+raw = [[-1.2, 0.4, 1.5, -0.3, 0.8, -1.9, 0.2, 0.5], [0.9, -0.6, -1.4, 1.1, 0.3, -0.2, 1.7, -1.8], [-0.5, 1.3, -1.1, 0.6, -0.9, 1.6, -0.4, 0.2]]
+std = r => r.map(v => (v - d3.mean(r)) / d3.deviation(r))
+groups = ["A", "B", "C"]
+pts = raw.flatMap((r, g) => std(r).map(e => ({g: groups[g], y: 10 + (g - 1) * gap + noise * e})))
+k = 3
+N = pts.length
+grand = d3.mean(pts, d => d.y)
+gm = d3.rollup(pts, v => d3.mean(v, d => d.y), d => d.g)
+ssb = d3.sum(pts, d => (gm.get(d.g) - grand) ** 2)
+ssw = d3.sum(pts, d => (d.y - gm.get(d.g)) ** 2)
+fstat = (ssb / (k - 1)) / (ssw / (N - k))
+pval = 1 - jstat.centralF.cdf(fstat, k - 1, N - k)
+```
+:::
+::: {.column width="56%"}
+```{ojs}
+Plot.plot({
+  ...big, width: 560, height: 320,
+  x: {label: null, domain: [-0.6, 2.6], ticks: [0, 1, 2], tickFormat: i => groups[i]}, y: {label: "Value", domain: [-6, 26]},
+  ariaLabel: `Three groups of 8 values with means ${groups.map(g => gm.get(g).toFixed(1)).join(", ")}`,
+  marks: [
+    Plot.dot(pts, {x: (d, i) => groups.indexOf(d.g) + ((i % 8) - 3.5) * 0.06, y: "y", r: 7, fill: "#1a73e8", fillOpacity: 0.75}),
+    Plot.ruleY(groups, {x1: (g, i) => i - 0.35, x2: (g, i) => i + 0.35, y: g => gm.get(g), stroke: "#e8710a", strokeWidth: 4}),
+    Plot.ruleY([grand], {stroke: "#5f6368", strokeDasharray: "6 4"})
+  ]
+})
+```
+:::
+::::
+
+::: {aria-live="polite"}
+```{ojs}
+md`F = (between-group variation) / (within-group variation) = **${fstat.toFixed(3)}** on ${k - 1} and ${N - k} df. p-value ${ptext(pval)}.`
+```
+
+<small>In R: `summary(aov(y ~ group))`. Orange ticks: group means. Dashed: overall mean.</small>
+:::

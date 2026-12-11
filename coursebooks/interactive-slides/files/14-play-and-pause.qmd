@@ -1,0 +1,70 @@
+---
+title: "The law of large numbers"
+format:
+  revealjs:
+    controls-layout: bottom-right
+    code-copy: false
+    include-in-header:
+      text: |
+        <style>
+        .reveal form[class*="oi-"] { --label-width: 9em; --input-width: 20em; font-size: .7em; margin: .25em 0; }
+        .reveal form[class*="oi-"] :is(input, select, button) { font: inherit; accent-color: #1a73e8; }
+        .reveal form[class*="oi-"] :is([type=checkbox], [type=radio]) { width: 1em; height: 1em; }
+        .reveal form[class*="oi-"] button { padding: .1em .8em; border: 2px solid #1a73e8; border-radius: 2em; background: #fff; color: #174ea6; white-space: nowrap; cursor: pointer; }
+        .reveal .column form[class*="oi-"] { --label-width: 6.5em; --input-width: 10em; }
+        </style>
+        <script>
+        new MutationObserver(() => {
+          document.querySelectorAll('form[class*="oi-"] [type=range]').forEach(r => r.setAttribute("aria-label", r.form.textContent.trim()));
+          document.querySelectorAll('svg[class*="plot"]').forEach(s => { s.setAttribute("role", "img"); s.querySelectorAll("[aria-label]").forEach(g => g.removeAttribute("aria-label")); });
+          document.querySelectorAll(".slide-menu-button a:not([aria-label])").forEach(a => a.setAttribute("aria-label", "Slide menu"));
+        }).observe(document.documentElement, {childList: true, subtree: true});
+        document.querySelector('meta[name="viewport"]')?.setAttribute("content", "width=device-width, initial-scale=1");
+        addEventListener("visibilitychange", () => window.Reveal?.layout?.());
+        </script>
+execute:
+  echo: false
+---
+
+## The law of large numbers
+
+```{ojs}
+big = ({width: 950, marginLeft: 60, marginTop: 30, marginBottom: 55, style: {fontSize: "18px"}})
+viewof play = Inputs.button([["Play", () => true], ["Pause", () => false]], {value: false, label: "Coin flips"})
+viewof again = Inputs.button("Start again")
+mutable flips = []
+```
+
+```{ojs}
+reset = { again; mutable flips = []; }
+ticker = {
+  while (play && mutable flips.length < 1000) {
+    await Promises.delay(40);
+    mutable flips = [...mutable flips, Math.random() < 0.5 ? 1 : 0];
+    yield;
+  }
+}
+```
+
+```{ojs}
+running = {
+  let heads = 0;
+  return flips.map((f, i) => ({flip: i + 1, prop: (heads += f) / (i + 1)}));
+}
+Plot.plot({
+  ...big, height: 360,
+  x: {domain: [0, Math.max(100, flips.length)], label: "Number of flips"},
+  y: {domain: [0, 1], label: "Proportion of heads"},
+  ariaLabel: `Running proportion of heads after ${flips.length} coin flips`,
+  marks: [
+    Plot.ruleY([0.5], {stroke: "#5f6368", strokeDasharray: "6 6"}),
+    Plot.line(running, {x: "flip", y: "prop", stroke: "#1a73e8", strokeWidth: 3})
+  ]
+})
+```
+
+::: {aria-live="polite"}
+```{ojs}
+md`Flips: ${flips.length}. Proportion of heads: **${flips.length ? d3.mean(flips).toFixed(3) : "none yet"}**`
+```
+:::

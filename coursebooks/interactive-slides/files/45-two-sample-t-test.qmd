@@ -1,0 +1,63 @@
+---
+title: "Two-sample t test"
+format:
+  revealjs:
+    controls-layout: bottom-right
+    code-copy: false
+    include-in-header:
+      text: |
+        <style>
+        .reveal form[class*="oi-"] { --label-width: 9em; --input-width: 20em; font-size: .7em; margin: .25em 0; }
+        .reveal form[class*="oi-"] :is(input, select, button) { font: inherit; accent-color: #1a73e8; }
+        .reveal form[class*="oi-"] :is([type=checkbox], [type=radio]) { width: 1em; height: 1em; }
+        .reveal form[class*="oi-"] button { padding: .1em .8em; border: 2px solid #1a73e8; border-radius: 2em; background: #fff; color: #174ea6; white-space: nowrap; cursor: pointer; }
+        .reveal .column form[class*="oi-"] { --label-width: 6.5em; --input-width: 10em; }
+        </style>
+        <script>
+        new MutationObserver(() => {
+          document.querySelectorAll('form[class*="oi-"] [type=range]').forEach(r => r.setAttribute("aria-label", r.form.textContent.trim()));
+          document.querySelectorAll('svg[class*="plot"]').forEach(s => { s.setAttribute("role", "img"); s.querySelectorAll("[aria-label]").forEach(g => g.removeAttribute("aria-label")); });
+          document.querySelectorAll(".slide-menu-button a:not([aria-label])").forEach(a => a.setAttribute("aria-label", "Slide menu"));
+        }).observe(document.documentElement, {childList: true, subtree: true});
+        document.querySelector('meta[name="viewport"]')?.setAttribute("content", "width=device-width, initial-scale=1");
+        addEventListener("visibilitychange", () => window.Reveal?.layout?.());
+        </script>
+execute:
+  echo: false
+---
+## Two-sample t test (Welch)
+
+```{ojs}
+big = ({width: 950, marginLeft: 60, marginTop: 30, marginBottom: 55, style: {fontSize: "18px"}})
+jstat = require("jstat@1.9.6")
+viewof shift = Inputs.range([-60, 60], {value: 0, step: 1, label: "Shift group B by"})
+a = [512, 480, 455, 530, 498, 470, 541, 465, 503, 489, 520, 476]
+b = [468, 452, 497, 431, 475, 444, 488, 459, 421, 480].map(v => v + shift)
+ptext = v => v < 0.0001 ? "< **0.0001**" : v > 1 - 1e-12 ? "= **1**" : v > 0.9999 ? "> **0.9999**" : `= **${v.toFixed(4)}**`
+va = d3.variance(a) / a.length
+vb = d3.variance(b) / b.length
+tstat = (d3.mean(a) - d3.mean(b)) / Math.sqrt(va + vb)
+df = (va + vb) ** 2 / (va ** 2 / (a.length - 1) + vb ** 2 / (b.length - 1))
+pval = tstat === 0 ? 1 : 2 * jstat.studentt.cdf(-Math.abs(tstat), df)
+pts = [...a.map(v => ({group: "A", v})), ...b.map(v => ({group: "B", v}))]
+```
+
+```{ojs}
+Plot.plot({
+  ...big, height: 260, marginLeft: 60,
+  x: {label: "Reaction time (ms)", domain: [360, 600]}, y: {label: null, domain: ["A", "B"]},
+  ariaLabel: `Dot plots of group A, mean ${d3.mean(a).toFixed(1)}, and group B, mean ${d3.mean(b).toFixed(1)}`,
+  marks: [
+    Plot.dot(pts, {x: "v", y: "group", r: 8, fill: d => d.group === "A" ? "#1a73e8" : "#e8710a", fillOpacity: 0.8}),
+    Plot.tickX([{group: "A", v: d3.mean(a)}, {group: "B", v: d3.mean(b)}], {x: "v", y: "group", stroke: "#202124", strokeWidth: 4})
+  ]
+})
+```
+
+::: {aria-live="polite"}
+```{ojs}
+md`Means: A ${d3.mean(a).toFixed(1)}, B ${d3.mean(b).toFixed(1)}. Welch t = **${tstat.toFixed(3)}** on ${df.toFixed(2)} df. p-value ${ptext(pval)}.`
+```
+
+<small>In R: `t.test(a, b)` (R uses Welch by default). Made-up data. The black tick marks each mean.</small>
+:::

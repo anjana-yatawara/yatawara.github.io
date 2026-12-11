@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>k-means clustering | Interactive slides for statistics</title>
+<meta name="description" content="Press Next step. Points join the nearest center, then each center moves to the middle of its points.">
+<meta name="theme-color" content="#ffffff">
+<meta property="og:title" content="k-means clustering | Interactive slides for statistics">
+<meta property="og:description" content="Press Next step. Points join the nearest center, then each center moves to the middle of its points.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css?family=Google+Sans+Text:400,500,700|Google+Sans:400,500,700&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Google+Sans+Code:wght@400;500&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/book.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+<a class="who" href="https://www.yatawara.com/">Anjana Yatawara</a><span class="bar" aria-hidden="true"></span>
+<a class="book" href="index.html">Interactive slides for statistics</a><span class="grow"></span>
+<button type="button" class="menu" aria-expanded="false" aria-controls="contents">Contents</button>
+</header>
+<div class="shell">
+<nav class="side" id="contents" aria-label="Contents"><h2>Start</h2><ol><li><a href="index.html"><span>Overview</span></a></li><li><a href="setup.html"><span>Set up your computer</span></a></li><li><a href="other-ways.html"><span>Other ways to make slides</span></a></li></ol><h2>Make slides</h2><ol><li><a href="01-title.html"><span class="n">1</span><span>Make a title slide</span></a></li><li><a href="02-text.html"><span class="n">2</span><span>Add slides and bullet points</span></a></li><li><a href="03-math.html"><span class="n">3</span><span>Write equations</span></a></li><li><a href="04-r.html"><span class="n">4</span><span>Show R code and its output</span></a></li><li><a href="05-layout.html"><span class="n">5</span><span>Put things side by side</span></a></li><li><a href="06-reveal.html"><span class="n">6</span><span>Show points one at a time</span></a></li><li><a href="07-look.html"><span class="n">7</span><span>Change colors and fonts</span></a></li></ol><h2>Make them interactive</h2><ol><li><a href="08-slider.html"><span class="n">8</span><span>Add a slider</span></a></li><li><a href="09-curve.html"><span class="n">9</span><span>Let a slider move a curve</span></a></li><li><a href="10-area.html"><span class="n">10</span><span>Shade an area under a curve</span></a></li><li><a href="11-choose.html"><span class="n">11</span><span>Let students pick an option</span></a></li><li><a href="12-draw.html"><span class="n">12</span><span>Draw a random sample with a button</span></a></li><li><a href="13-build.html"><span class="n">13</span><span>Build a simulation one click at a time</span></a></li><li><a href="14-play.html"><span class="n">14</span><span>Add Play and Pause buttons</span></a></li><li><a href="15-link.html"><span class="n">15</span><span>One slider, two plots</span></a></li><li><a href="16-rdata.html"><span class="n">16</span><span>Use your own data from R</span></a></li><li><a href="17-check.html"><span class="n">17</span><span>Ask a question, then show the answer</span></a></li><li><a href="18-steps.html"><span class="n">18</span><span>Step through an algorithm</span></a></li><li><a href="19-ronly.html"><span class="n">19</span><span>A slider made with R only</span></a></li></ol><h2>Ready-made slides</h2><ol><li><a href="recipes.html"><span>All ready-made slides</span></a></li></ol><details><summary>Describe data <span class="range">20–23</span></summary><ol><li><a href="r-histogram.html"><span class="n">20</span><span>Histogram bins change the picture</span></a></li><li><a href="r-mean-median.html"><span class="n">21</span><span>Mean versus median</span></a></li><li><a href="r-boxplot.html"><span class="n">22</span><span>Boxplots and outliers</span></a></li><li><a href="r-sd.html"><span class="n">23</span><span>Standard deviation</span></a></li></ol></details><details><summary>Probability <span class="range">24–30</span></summary><ol><li><a href="r-expected-value.html"><span class="n">24</span><span>Expected value</span></a></li><li><a href="r-bayes.html"><span class="n">25</span><span>What a positive test means</span></a></li><li><a href="r-binomial-calc.html"><span class="n">26</span><span>Binomial probabilities</span></a></li><li><a href="r-binomial.html"><span class="n">27</span><span>Binomial shape and the normal curve</span></a></li><li><a href="r-poisson-calc.html"><span class="n">28</span><span>Poisson probabilities</span></a></li><li><a href="r-poisson-approx.html"><span class="n">29</span><span>Poisson approximation to the binomial</span></a></li><li><a href="r-dice.html"><span class="n">30</span><span>Sums of dice</span></a></li></ol></details><details><summary>Normal, t, chi-square and F <span class="range">31–35</span></summary><ol><li><a href="r-normal-calc.html"><span class="n">31</span><span>Normal probabilities (z)</span></a></li><li><a href="r-normal-inverse.html"><span class="n">32</span><span>Normal cutoffs from a probability</span></a></li><li><a href="r-t-calc.html"><span class="n">33</span><span>t probabilities and critical values</span></a></li><li><a href="r-chisq-f.html"><span class="n">34</span><span>Chi-square and F tail areas</span></a></li><li><a href="r-distributions.html"><span class="n">35</span><span>Explore families of distributions</span></a></li></ol></details><details><summary>Sampling <span class="range">36–37</span></summary><ol><li><a href="r-clt.html"><span class="n">36</span><span>Sample means from any population</span></a></li><li><a href="r-sample-proportions.html"><span class="n">37</span><span>How sample proportions vary</span></a></li></ol></details><details><summary>Confidence intervals <span class="range">38–41</span></summary><ol><li><a href="r-confidence-intervals.html"><span class="n">38</span><span>What 95% confidence means</span></a></li><li><a href="r-margin-of-error.html"><span class="n">39</span><span>Margin of error and sample size</span></a></li><li><a href="r-z-vs-t.html"><span class="n">40</span><span>Why small samples need t</span></a></li><li><a href="r-bootstrap.html"><span class="n">41</span><span>The bootstrap</span></a></li></ol></details><details><summary>Hypothesis tests <span class="range">42–48</span></summary><ol><li><a href="r-p-value.html"><span class="n">42</span><span>The p-value as an area</span></a></li><li><a href="r-power.html"><span class="n">43</span><span>Power of a test</span></a></li><li><a href="r-one-sample-t.html"><span class="n">44</span><span>One-sample t test</span></a></li><li><a href="r-two-sample-t.html"><span class="n">45</span><span>Two-sample t test</span></a></li><li><a href="r-many-tests.html"><span class="n">46</span><span>Many tests and false alarms</span></a></li><li><a href="r-chisq-2x2.html"><span class="n">47</span><span>Chi-square test for a 2 × 2 table</span></a></li><li><a href="r-anova.html"><span class="n">48</span><span>One-way ANOVA</span></a></li></ol></details><details><summary>Regression <span class="range">49–58</span></summary><ol><li><a href="r-correlation.html"><span class="n">49</span><span>What a correlation looks like</span></a></li><li><a href="r-residuals.html"><span class="n">50</span><span>Residual plots</span></a></li><li><a href="r-r-squared.html"><span class="n">51</span><span>What R² measures</span></a></li><li><a href="r-influence.html"><span class="n">52</span><span>One point can move the line</span></a></li><li><a href="r-bands.html"><span class="n">53</span><span>Confidence and prediction bands</span></a></li><li><a href="r-log-transform.html"><span class="n">54</span><span>A log transform straightens a curve</span></a></li><li><a href="r-simpson.html"><span class="n">55</span><span>Simpson&#x27;s paradox</span></a></li><li><a href="r-interaction.html"><span class="n">56</span><span>Interaction: different slopes</span></a></li><li><a href="r-collinearity.html"><span class="n">57</span><span>Correlated predictors</span></a></li><li><a href="r-overfitting.html"><span class="n">58</span><span>Overfitting</span></a></li></ol></details><details><summary>Classification <span class="range">59–62</span></summary><ol><li><a href="r-logistic.html"><span class="n">59</span><span>Logistic regression by eye</span></a></li><li><a href="r-threshold.html"><span class="n">60</span><span>Thresholds and two kinds of mistakes</span></a></li><li><a href="r-roc.html"><span class="n">61</span><span>ROC curve and AUC</span></a></li><li><a href="r-knn.html"><span class="n">62</span><span>k-nearest neighbors</span></a></li></ol></details><details><summary>Nonparametric methods <span class="range">63–68</span></summary><ol><li><a href="r-permutation.html"><span class="n">63</span><span>Permutation test</span></a></li><li><a href="r-sign-test.html"><span class="n">64</span><span>Sign test</span></a></li><li><a href="r-rank-sum.html"><span class="n">65</span><span>Wilcoxon rank-sum test</span></a></li><li><a href="r-spearman.html"><span class="n">66</span><span>Spearman versus Pearson</span></a></li><li><a href="r-ks.html"><span class="n">67</span><span>Empirical CDF and the KS distance</span></a></li><li><a href="r-kernel-density.html"><span class="n">68</span><span>Kernel density bandwidth</span></a></li></ol></details><details><summary>Design of experiments <span class="range">69–72</span></summary><ol><li><a href="r-random-assignment.html"><span class="n">69</span><span>Random assignment</span></a></li><li><a href="r-pairing.html"><span class="n">70</span><span>Paired designs</span></a></li><li><a href="r-factorial.html"><span class="n">71</span><span>Two factors: a 2 × 2 design</span></a></li><li><a href="r-sample-size.html"><span class="n">72</span><span>Sample size for two groups</span></a></li></ol></details><details><summary>Bayesian thinking <span class="range">73–74</span></summary><ol><li><a href="r-bayes-update.html"><span class="n">73</span><span>From prior to posterior</span></a></li><li><a href="r-coin-flips.html"><span class="n">74</span><span>Update with real coin flips</span></a></li></ol></details><details><summary>Estimation theory <span class="range">75–78</span></summary><ol><li><a href="r-likelihood.html"><span class="n">75</span><span>The likelihood function</span></a></li><li><a href="r-bias.html"><span class="n">76</span><span>Why divide by n − 1</span></a></li><li><a href="r-max-uniform.html"><span class="n">77</span><span>Estimating a maximum</span></a></li><li><a href="r-bivariate-normal.html"><span class="n">78</span><span>Regression to the mean</span></a></li></ol></details><details><summary>Simulation and random processes <span class="range">79–82</span></summary><ol><li><a href="r-monte-carlo.html"><span class="n">79</span><span>Monte Carlo estimate of π</span></a></li><li><a href="r-random-walk.html"><span class="n">80</span><span>Random walks</span></a></li><li><a href="r-markov-chain.html"><span class="n">81</span><span>A two-state Markov chain</span></a></li><li><a href="r-metropolis.html"><span class="n">82</span><span>The Metropolis algorithm</span></a></li></ol></details><details open><summary>Time series and multivariate <span class="range">83–85</span></summary><ol><li><a href="r-ar1.html"><span class="n">83</span><span>Autocorrelation in a time series</span></a></li><li><a href="r-pca.html"><span class="n">84</span><span>Principal components</span></a></li><li><a href="r-kmeans.html" aria-current="page"><span class="n">85</span><span>k-means clustering</span></a></li></ol></details><h2>Before class</h2><ol><li><a href="map.html"><span>Which slide for which course</span></a></li><li><a href="accessibility.html"><span>Accessibility</span></a></li><li><a href="share.html"><span>Present and share</span></a></li></ol></nav>
+<main id="main">
+<p class="where"><a href="recipes.html">Ready-made slide 85</a> in Time series and multivariate</p>
+<h1>k-means clustering</h1>
+<p class="lead">Press Next step. Points join the nearest center, then each center moves to the middle of its points.</p>
+<div class="card preview" role="group" aria-label="Live slides">
+<div class="stage"><img src="assets/posters/r-kmeans.webp" width="1200" height="800" alt="Picture of the slide this code makes: k-means.">
+<button type="button" class="btn fill run" data-run="decks/r-kmeans.html#/1" data-title="Live slides: k-means">Run it live</button></div>
+<div class="cardfoot"><span>Click the slide, then use the arrow keys.</span><span class="grow"></span>
+<button type="button" class="btn line small" data-full="decks/r-kmeans.html#/1" data-title="Live slides: k-means">Full screen</button>
+<a class="btn line small" href="decks/r-kmeans.html#/1" target="_blank" rel="noopener">Open in a new tab</a></div></div>
+<div class="codes"><div class="card codecard" role="group" aria-label="85-k-means.qmd">
+<div class="cardhead"><span class="file">85-k-means.qmd</span><button type="button" class="btn line small" data-fold aria-expanded="false">Show setup lines</button><button type="button" class="btn line small" data-copy="code-86">Copy</button><a class="btn line small" href="files/85-k-means.qmd" download="85-k-means.qmd">Download</a></div>
+<pre class="code" tabindex="0" role="region" aria-label="Code: 85-k-means.qmd"><code id="code-86"><span class="tk-f">---</span>
+<span class="tk-k">title</span>: <span class="tk-s">"k-means"</span>
+<span class="tk-k">format</span>:
+  <span class="tk-k">revealjs</span>:
+<span class="foldmark"></span><span class="fold">    <span class="tk-k">controls-layout</span>: <span class="l l-Scalar l-Scalar-Plain">bottom-right</span>
+    <span class="tk-k">code-copy</span>: <span class="l l-Scalar l-Scalar-Plain">false</span>
+    <span class="tk-k">include-in-header</span>:
+      <span class="tk-k">text</span>: <span class="p p-Indicator">|</span>
+        &lt;style&gt;
+        .reveal form[class*="oi-"] { --label-width: 9em; --input-width: 20em; font-size: .7em; margin: .25em 0; }
+        .reveal form[class*="oi-"] :is(input, select, button) { font: inherit; accent-color: #1a73e8; }
+        .reveal form[class*="oi-"] :is([type=checkbox], [type=radio]) { width: 1em; height: 1em; }
+        .reveal form[class*="oi-"] button { padding: .1em .8em; border: 2px solid #1a73e8; border-radius: 2em; background: #fff; color: #174ea6; white-space: nowrap; cursor: pointer; }
+        .reveal .column form[class*="oi-"] { --label-width: 6.5em; --input-width: 10em; }
+        &lt;/style&gt;
+        &lt;script&gt;
+        new MutationObserver(() =&gt; {
+          document.querySelectorAll('form[class*="oi-"] [type=range]').forEach(r =&gt; r.setAttribute("aria-label", r.form.textContent.trim()));
+          document.querySelectorAll('svg[class*="plot"]').forEach(s =&gt; { s.setAttribute("role", "img"); s.querySelectorAll("[aria-label]").forEach(g =&gt; g.removeAttribute("aria-label")); });
+          document.querySelectorAll(".slide-menu-button a:not([aria-label])").forEach(a =&gt; a.setAttribute("aria-label", "Slide menu"));
+        }).observe(document.documentElement, {childList: true, subtree: true});
+        document.querySelector('meta[name="viewport"]')?.setAttribute("content", "width=device-width, initial-scale=1");
+        addEventListener("visibilitychange", () =&gt; window.Reveal?.layout?.());
+        &lt;/script&gt;
+</span><span class="tk-k">execute</span>:
+  <span class="tk-k">echo</span>: <span class="l l-Scalar l-Scalar-Plain">false</span>
+<span class="tk-f">---</span>
+<span class="tk-h">## k-means, one step at a time</span>
+
+<span class="tk-k">:::: {.columns}</span>
+<span class="tk-k">::: {.column width=&quot;44%&quot;}</span>
+<span class="tk-f">```{ojs}</span>
+big = ({width: <span class="tk-n">950</span>, marginLeft: <span class="tk-n">60</span>, marginTop: <span class="tk-n">30</span>, marginBottom: <span class="tk-n">55</span>, style: {fontSize: <span class="tk-s">"18px"</span>}})
+viewof k = Inputs.range([<span class="tk-n">2</span>, <span class="tk-n">5</span>], {value: <span class="tk-n">3</span>, step: <span class="tk-n">1</span>, label: <span class="tk-s">"Clusters k"</span>})
+viewof steps = Inputs.button([[<span class="tk-s">"Next step"</span>, v =&gt; v + <span class="tk-n">1</span>], [<span class="tk-s">"Start over"</span>, () =&gt; <span class="tk-n">0</span>]], {value: <span class="tk-n">0</span>})
+pts = [[<span class="tk-n">8.2</span>, <span class="tk-n">3.48</span>], [<span class="tk-n">3.82</span>, <span class="tk-n">0.4</span>], [<span class="tk-n">6.56</span>, <span class="tk-n">4.09</span>], [<span class="tk-n">5.19</span>, <span class="tk-n">7.73</span>], [<span class="tk-n">4.72</span>, <span class="tk-n">6.47</span>], [<span class="tk-n">4.52</span>, <span class="tk-n">7.49</span>], [<span class="tk-n">4.92</span>, <span class="tk-n">6.9</span>], [<span class="tk-n">3.42</span>, <span class="tk-n">2.38</span>], [<span class="tk-n">1.09</span>, <span class="tk-n">3.13</span>], [<span class="tk-n">2.22</span>, <span class="tk-n">3.36</span>], [<span class="tk-n">3.62</span>, <span class="tk-n">7.3</span>], [<span class="tk-n">1.73</span>, <span class="tk-n">0.82</span>], [<span class="tk-n">6.34</span>, <span class="tk-n">3.35</span>], [<span class="tk-n">4.54</span>, <span class="tk-n">6.25</span>], [<span class="tk-n">3.76</span>, <span class="tk-n">6.69</span>], [<span class="tk-n">0.86</span>, <span class="tk-n">2.51</span>], [<span class="tk-n">2.08</span>, <span class="tk-n">5.7</span>], [<span class="tk-n">1.99</span>, <span class="tk-n">1.82</span>], [<span class="tk-n">8.19</span>, <span class="tk-n">5.31</span>], [<span class="tk-n">1.33</span>, <span class="tk-n">2.27</span>], [<span class="tk-n">6.26</span>, <span class="tk-n">2.42</span>], [<span class="tk-n">3.17</span>, <span class="tk-n">0.56</span>], [<span class="tk-n">6.83</span>, <span class="tk-n">1.7</span>], [<span class="tk-n">4.17</span>, <span class="tk-n">7.99</span>], [<span class="tk-n">1.48</span>, <span class="tk-n">2.63</span>], [<span class="tk-n">7.28</span>, <span class="tk-n">2.92</span>], [<span class="tk-n">4.02</span>, <span class="tk-n">7.83</span>], [<span class="tk-n">6.8</span>, <span class="tk-n">1.84</span>], [<span class="tk-n">6.58</span>, <span class="tk-n">1.7</span>], [<span class="tk-n">8.9</span>, <span class="tk-n">3.06</span>]]
+run = {
+  <span class="tk-k">let</span> centers = pts.slice(<span class="tk-n">0</span>, k).map(p =&gt; [...p]), group = pts.map(() =&gt; <span class="tk-n">0</span>), moved = <span class="tk-k">true</span>, done = <span class="tk-n">0</span>;
+  <span class="tk-k">for</span> (<span class="tk-k">let</span> s = <span class="tk-n">0</span>; s &lt; steps &amp;&amp; moved; s++) {
+    group = pts.map(p =&gt; d3.minIndex(centers, c =&gt; (p[<span class="tk-n">0</span>] - c[<span class="tk-n">0</span>]) ** <span class="tk-n">2</span> + (p[<span class="tk-n">1</span>] - c[<span class="tk-n">1</span>]) ** <span class="tk-n">2</span>));
+    <span class="tk-k">const</span> next = centers.map((c, j) =&gt; { <span class="tk-k">const</span> m = pts.filter((p, i) =&gt; group[i] === j); <span class="tk-k">return</span> m.length ? [d3.mean(m, p =&gt; p[<span class="tk-n">0</span>]), d3.mean(m, p =&gt; p[<span class="tk-n">1</span>])] : c; });
+    moved = next.some((c, j) =&gt; c[<span class="tk-n">0</span>] !== centers[j][<span class="tk-n">0</span>] || c[<span class="tk-n">1</span>] !== centers[j][<span class="tk-n">1</span>]);
+    centers = next; done = s + <span class="tk-n">1</span>;
+  }
+  <span class="tk-k">const</span> wss = steps === <span class="tk-n">0</span> ? <span class="tk-k">NaN</span> : d3.sum(pts, (p, i) =&gt; (p[<span class="tk-n">0</span>] - centers[group[i]][<span class="tk-n">0</span>]) ** <span class="tk-n">2</span> + (p[<span class="tk-n">1</span>] - centers[group[i]][<span class="tk-n">1</span>]) ** <span class="tk-n">2</span>);
+  <span class="tk-k">return</span> {centers, group, done, moved, wss};
+}
+<span class="tk-f">```</span>
+<span class="tk-k">:::</span>
+<span class="tk-k">::: {.column width=&quot;56%&quot;}</span>
+<span class="tk-f">```{ojs}</span>
+Plot.plot({
+  ...big, width: <span class="tk-n">560</span>, height: <span class="tk-n">380</span>,
+  x: {label: <span class="tk-s">"x"</span>, domain: [<span class="tk-n">0</span>, <span class="tk-n">10</span>]}, y: {label: <span class="tk-s">"y"</span>, domain: [<span class="tk-n">0</span>, <span class="tk-n">9</span>]},
+  color: {domain: d3.range(<span class="tk-n">5</span>), range: [<span class="tk-s">"#1a73e8"</span>, <span class="tk-s">"#e8710a"</span>, <span class="tk-s">"#188038"</span>, <span class="tk-s">"#a142f4"</span>, <span class="tk-s">"#5f6368"</span>]},
+  ariaLabel: <span class="tk-s">`</span><span class="tk-s">${</span>pts.length<span class="tk-s">}</span><span class="tk-s"> points in </span><span class="tk-s">${</span>k<span class="tk-s">}</span><span class="tk-s"> clusters after </span><span class="tk-s">${</span>run.done<span class="tk-s">}</span><span class="tk-s"> steps`</span>,
+  marks: [
+    Plot.dot(pts, {x: d =&gt; d[<span class="tk-n">0</span>], y: d =&gt; d[<span class="tk-n">1</span>], r: <span class="tk-n">7</span>, fill: (d, i) =&gt; steps ? run.group[i] : <span class="tk-n">4</span>, symbol: (d, i) =&gt; steps ? run.group[i] : <span class="tk-n">0</span>}),
+    Plot.dot(run.centers, {x: d =&gt; d[<span class="tk-n">0</span>], y: d =&gt; d[<span class="tk-n">1</span>], r: <span class="tk-n">14</span>, symbol: <span class="tk-s">"cross"</span>, fill: <span class="tk-s">"#202124"</span>, stroke: <span class="tk-s">"white"</span>, strokeWidth: <span class="tk-n">2</span>})
+  ]
+})
+<span class="tk-f">```</span>
+<span class="tk-k">:::</span>
+<span class="tk-k">::::</span>
+
+<span class="tk-k">::: {aria-live=&quot;polite&quot;}</span>
+<span class="tk-f">```{ojs}</span>
+md<span class="tk-s">`</span><span class="tk-s">${</span>steps === <span class="tk-n">0</span> ? <span class="tk-s">`Start: </span><span class="tk-s">${</span>k<span class="tk-s">}</span><span class="tk-s"> centers (black crosses) sit on the first </span><span class="tk-s">${</span>k<span class="tk-s">}</span><span class="tk-s"> points. Press Next step.`</span> : <span class="tk-s">`After </span><span class="tk-s">${</span>run.done<span class="tk-s">}</span><span class="tk-s"> </span><span class="tk-s">${</span>run.done === <span class="tk-n">1</span> ? <span class="tk-s">"step"</span> : <span class="tk-s">"steps"</span><span class="tk-s">}</span><span class="tk-s">: within-cluster sum of squares **</span><span class="tk-s">${</span>run.wss.toFixed(<span class="tk-n">3</span>)<span class="tk-s">}</span><span class="tk-s">**. </span><span class="tk-s">${</span>run.moved ? <span class="tk-s">"The centers are still moving."</span> : <span class="tk-s">"Nothing moved: the algorithm has converged."</span><span class="tk-s">}</span><span class="tk-s">`</span><span class="tk-s">}</span><span class="tk-s">`</span>
+<span class="tk-f">```</span>
+
+<span class="tk-f">```{ojs}</span>
+md<span class="tk-s">`&lt;small&gt;In R: &lt;code&gt;kmeans(x, centers = x[1:</span><span class="tk-s">${</span>k<span class="tk-s">}</span><span class="tk-s">, ], algorithm = "Lloyd")&lt;/code&gt;. Made-up data.&lt;/small&gt;`</span>
+<span class="tk-f">```</span>
+<span class="tk-k">:::</span>
+</code></pre></div></div>
+<p class="built"><span>Built with</span><a href="08-slider.html">8. Add a slider</a><a href="15-link.html">15. One slider, two plots</a></p>
+<nav class="pager" aria-label="Previous and next page"><a class="prev" href="r-pca.html"><small>Previous</small><b>84. Principal components</b></a></nav>
+</main>
+</div>
+<footer>
+<p>Made by <a href="https://www.yatawara.com/">Anjana Yatawara</a>, California State University, Bakersfield.</p>
+<p>Every example was rendered with Quarto 1.11.9 and with Quarto 1.10.19, the version inside RStudio 2026.11, and tested in Chrome. The numbers the slides show were checked against R 4.6.2.</p>
+</footer>
+<div id="live" class="sr" aria-live="polite"></div>
+<script src="assets/book.js"></script>
+</body>
+</html>

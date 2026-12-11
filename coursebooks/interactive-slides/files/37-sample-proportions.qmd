@@ -1,0 +1,60 @@
+---
+title: "Sample proportions"
+format:
+  revealjs:
+    controls-layout: bottom-right
+    code-copy: false
+    include-in-header:
+      text: |
+        <style>
+        .reveal form[class*="oi-"] { --label-width: 9em; --input-width: 20em; font-size: .7em; margin: .25em 0; }
+        .reveal form[class*="oi-"] :is(input, select, button) { font: inherit; accent-color: #1a73e8; }
+        .reveal form[class*="oi-"] :is([type=checkbox], [type=radio]) { width: 1em; height: 1em; }
+        .reveal form[class*="oi-"] button { padding: .1em .8em; border: 2px solid #1a73e8; border-radius: 2em; background: #fff; color: #174ea6; white-space: nowrap; cursor: pointer; }
+        .reveal .column form[class*="oi-"] { --label-width: 6.5em; --input-width: 10em; }
+        </style>
+        <script>
+        new MutationObserver(() => {
+          document.querySelectorAll('form[class*="oi-"] [type=range]').forEach(r => r.setAttribute("aria-label", r.form.textContent.trim()));
+          document.querySelectorAll('svg[class*="plot"]').forEach(s => { s.setAttribute("role", "img"); s.querySelectorAll("[aria-label]").forEach(g => g.removeAttribute("aria-label")); });
+          document.querySelectorAll(".slide-menu-button a:not([aria-label])").forEach(a => a.setAttribute("aria-label", "Slide menu"));
+        }).observe(document.documentElement, {childList: true, subtree: true});
+        document.querySelector('meta[name="viewport"]')?.setAttribute("content", "width=device-width, initial-scale=1");
+        addEventListener("visibilitychange", () => window.Reveal?.layout?.());
+        </script>
+execute:
+  echo: false
+---
+## How sample proportions vary
+
+```{ojs}
+big = ({width: 950, marginLeft: 60, marginTop: 30, marginBottom: 55, style: {fontSize: "18px"}})
+jstat = require("jstat@1.9.6")
+viewof p = Inputs.range([0.01, 0.99], {value: 0.3, step: 0.01, label: "True proportion p"})
+viewof n = Inputs.range([5, 200], {value: 20, step: 1, label: "Sample size n"})
+```
+
+```{ojs}
+logfact = { const t = [0]; for (let i = 1; i <= 1000; i++) t.push(t[i - 1] + Math.log(i)); return t; }
+dbinom = (k, n, p) => k < 0 || k > n ? 0 : Math.exp(logfact[n] - logfact[k] - logfact[n - k] + k * Math.log(p) + (n - k) * Math.log1p(-p))
+se = Math.sqrt(p * (1 - p) / n)
+bars = d3.range(n + 1).map(k => ({x: k / n, prob: dbinom(k, n, p)}))
+Plot.plot({
+  ...big, height: 230,
+  x: {label: "Sample proportion p̂", domain: [0, 1]}, y: {label: "Probability"},
+  ariaLabel: `Exact distribution of the sample proportion for p = ${p.toFixed(2)} and n = ${n}, with a normal curve`,
+  marks: [
+    Plot.rectY(bars, {x1: d => d.x - 0.4 / n, x2: d => d.x + 0.4 / n, y: "prob", fill: "#1a73e8"}),
+    Plot.line(d3.range(0, 1.0001, 0.002), {x: d => d, y: d => jstat.normal.pdf(d, p, se) / n, stroke: "#e8710a", strokeWidth: 3}),
+    Plot.ruleY([0])
+  ]
+})
+```
+
+::: {aria-live="polite"}
+```{ojs}
+md`SD of p̂ = √(p(1 − p)/n) = **${se.toFixed(4)}**. np = ${(n * p).toFixed(1)} and n(1 − p) = ${(n * (1 - p)).toFixed(1)}. The orange normal curve fits well when both are at least 10, a common rule of thumb.`
+```
+
+<small>Bars are exact binomial chances, not a simulation.</small>
+:::

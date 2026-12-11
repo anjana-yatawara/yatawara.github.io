@@ -1,0 +1,61 @@
+---
+title: "Poisson approximation"
+format:
+  revealjs:
+    controls-layout: bottom-right
+    code-copy: false
+    include-in-header:
+      text: |
+        <style>
+        .reveal form[class*="oi-"] { --label-width: 9em; --input-width: 20em; font-size: .7em; margin: .25em 0; }
+        .reveal form[class*="oi-"] :is(input, select, button) { font: inherit; accent-color: #1a73e8; }
+        .reveal form[class*="oi-"] :is([type=checkbox], [type=radio]) { width: 1em; height: 1em; }
+        .reveal form[class*="oi-"] button { padding: .1em .8em; border: 2px solid #1a73e8; border-radius: 2em; background: #fff; color: #174ea6; white-space: nowrap; cursor: pointer; }
+        .reveal .column form[class*="oi-"] { --label-width: 6.5em; --input-width: 10em; }
+        </style>
+        <script>
+        new MutationObserver(() => {
+          document.querySelectorAll('form[class*="oi-"] [type=range]').forEach(r => r.setAttribute("aria-label", r.form.textContent.trim()));
+          document.querySelectorAll('svg[class*="plot"]').forEach(s => { s.setAttribute("role", "img"); s.querySelectorAll("[aria-label]").forEach(g => g.removeAttribute("aria-label")); });
+          document.querySelectorAll(".slide-menu-button a:not([aria-label])").forEach(a => a.setAttribute("aria-label", "Slide menu"));
+        }).observe(document.documentElement, {childList: true, subtree: true});
+        document.querySelector('meta[name="viewport"]')?.setAttribute("content", "width=device-width, initial-scale=1");
+        addEventListener("visibilitychange", () => window.Reveal?.layout?.());
+        </script>
+execute:
+  echo: false
+---
+## Poisson approximation
+
+```{ojs}
+big = ({width: 950, marginLeft: 60, marginTop: 30, marginBottom: 55, style: {fontSize: "18px"}})
+viewof n = Inputs.range([5, 500], {value: 50, step: 5, label: "Trials n"})
+viewof p = Inputs.range([0.002, 0.3], {value: 0.04, step: 0.002, label: "Chance p"})
+```
+
+```{ojs}
+logfact = { const t = [0]; for (let i = 1; i <= 1000; i++) t.push(t[i - 1] + Math.log(i)); return t; }
+dbinom = (k, n, p) => k < 0 || k > n ? 0 : Math.exp(logfact[n] - logfact[k] - logfact[n - k] + k * Math.log(p) + (n - k) * Math.log1p(-p))
+dpois = (k, lambda) => k < 0 ? 0 : Math.exp(k * Math.log(lambda) - lambda - logfact[k])
+lambda = n * p
+kmin = Math.max(0, Math.floor(lambda - 5 * Math.sqrt(lambda) - 2))
+kmax = Math.min(n, Math.max(8, Math.ceil(lambda + 5 * Math.sqrt(lambda) + 2)))
+rows = d3.range(kmin, kmax + 1).map(k => ({k, binom: dbinom(k, n, p), pois: dpois(k, lambda)}))
+gap = d3.max(d3.range(n + 60), k => Math.abs(dbinom(k, n, p) - dpois(k, lambda)))
+Plot.plot({
+  ...big, height: 280,
+  x: {label: "Number of successes"}, y: {label: "Probability"},
+  ariaLabel: `Binomial with n = ${n} and p = ${+p.toFixed(3)} beside a Poisson with mean ${lambda.toFixed(2)}`,
+  marks: [
+    Plot.rectY(rows, {x1: d => d.k - 0.42, x2: d => d.k, y: "binom", fill: "#1a73e8"}),
+    Plot.rectY(rows, {x1: d => d.k, x2: d => d.k + 0.42, y: "pois", fill: "white", stroke: "#e8710a", strokeWidth: 2}),
+    Plot.ruleY([0])
+  ]
+})
+```
+
+::: {aria-live="polite"}
+```{ojs}
+md`Filled bars: binomial. Outlined bars: Poisson with λ = np = ${lambda.toFixed(2)}. Largest difference between them: **${gap.toFixed(4)}**.`
+```
+:::

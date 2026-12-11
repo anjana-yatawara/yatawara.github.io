@@ -1,0 +1,63 @@
+---
+title: "Many tests"
+format:
+  revealjs:
+    controls-layout: bottom-right
+    code-copy: false
+    include-in-header:
+      text: |
+        <style>
+        .reveal form[class*="oi-"] { --label-width: 9em; --input-width: 20em; font-size: .7em; margin: .25em 0; }
+        .reveal form[class*="oi-"] :is(input, select, button) { font: inherit; accent-color: #1a73e8; }
+        .reveal form[class*="oi-"] :is([type=checkbox], [type=radio]) { width: 1em; height: 1em; }
+        .reveal form[class*="oi-"] button { padding: .1em .8em; border: 2px solid #1a73e8; border-radius: 2em; background: #fff; color: #174ea6; white-space: nowrap; cursor: pointer; }
+        .reveal .column form[class*="oi-"] { --label-width: 6.5em; --input-width: 10em; }
+        </style>
+        <script>
+        new MutationObserver(() => {
+          document.querySelectorAll('form[class*="oi-"] [type=range]').forEach(r => r.setAttribute("aria-label", r.form.textContent.trim()));
+          document.querySelectorAll('svg[class*="plot"]').forEach(s => { s.setAttribute("role", "img"); s.querySelectorAll("[aria-label]").forEach(g => g.removeAttribute("aria-label")); });
+          document.querySelectorAll(".slide-menu-button a:not([aria-label])").forEach(a => a.setAttribute("aria-label", "Slide menu"));
+        }).observe(document.documentElement, {childList: true, subtree: true});
+        document.querySelector('meta[name="viewport"]')?.setAttribute("content", "width=device-width, initial-scale=1");
+        addEventListener("visibilitychange", () => window.Reveal?.layout?.());
+        </script>
+execute:
+  echo: false
+---
+## Many tests and false alarms
+
+:::: {.columns}
+::: {.column width="44%"}
+```{ojs}
+big = ({width: 950, marginLeft: 60, marginTop: 30, marginBottom: 55, style: {fontSize: "18px"}})
+viewof m = Inputs.range([1, 100], {value: 20, step: 1, label: "Number of tests"})
+viewof alpha = Inputs.range([0.01, 0.1], {value: 0.05, step: 0.01, label: "α per test"})
+```
+:::
+::: {.column width="56%"}
+```{ojs}
+raw = m => 1 - (1 - alpha) ** m
+bonf = m => 1 - (1 - alpha / m) ** m
+Plot.plot({
+  ...big, width: 560, height: 360,
+  x: {label: "Number of tests", domain: [1, 100]}, y: {label: "Chance of a false alarm (%)", domain: [0, 100], percent: true},
+  ariaLabel: `Chance of at least one false positive. Unadjusted at ${m} tests: ${(100 * raw(m)).toFixed(1)} percent. Bonferroni: ${(100 * bonf(m)).toFixed(1)} percent.`,
+  marks: [
+    Plot.line(d3.range(1, 101), {x: d => d, y: raw, stroke: "#1a73e8", strokeWidth: 3}),
+    Plot.line(d3.range(1, 101), {x: d => d, y: bonf, stroke: "#e8710a", strokeWidth: 3, strokeDasharray: "8 6"}),
+    Plot.dot([m], {x: d => d, y: raw, r: 9, fill: "#1a73e8"}),
+    Plot.dot([m], {x: d => d, y: bonf, r: 9, fill: "#e8710a", symbol: "square"})
+  ]
+})
+```
+:::
+::::
+
+::: {aria-live="polite"}
+```{ojs}
+md`${m} tests where nothing is going on. Chance of at least one false alarm: **${(100 * raw(m)).toFixed(1)}%** (solid). With Bonferroni, testing each at α/${m} = ${+(alpha / m).toPrecision(3)}: **${(100 * bonf(m)).toFixed(1)}%** (dashed).`
+```
+
+<small>Assumes the tests are independent. `p.adjust(p, "bonferroni")` does this in R.</small>
+:::

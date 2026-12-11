@@ -1,0 +1,61 @@
+---
+title: "Markov chains"
+format:
+  revealjs:
+    controls-layout: bottom-right
+    code-copy: false
+    include-in-header:
+      text: |
+        <style>
+        .reveal form[class*="oi-"] { --label-width: 9em; --input-width: 20em; font-size: .7em; margin: .25em 0; }
+        .reveal form[class*="oi-"] :is(input, select, button) { font: inherit; accent-color: #1a73e8; }
+        .reveal form[class*="oi-"] :is([type=checkbox], [type=radio]) { width: 1em; height: 1em; }
+        .reveal form[class*="oi-"] button { padding: .1em .8em; border: 2px solid #1a73e8; border-radius: 2em; background: #fff; color: #174ea6; white-space: nowrap; cursor: pointer; }
+        .reveal .column form[class*="oi-"] { --label-width: 6.5em; --input-width: 10em; }
+        </style>
+        <script>
+        new MutationObserver(() => {
+          document.querySelectorAll('form[class*="oi-"] [type=range]').forEach(r => r.setAttribute("aria-label", r.form.textContent.trim()));
+          document.querySelectorAll('svg[class*="plot"]').forEach(s => { s.setAttribute("role", "img"); s.querySelectorAll("[aria-label]").forEach(g => g.removeAttribute("aria-label")); });
+          document.querySelectorAll(".slide-menu-button a:not([aria-label])").forEach(a => a.setAttribute("aria-label", "Slide menu"));
+        }).observe(document.documentElement, {childList: true, subtree: true});
+        document.querySelector('meta[name="viewport"]')?.setAttribute("content", "width=device-width, initial-scale=1");
+        addEventListener("visibilitychange", () => window.Reveal?.layout?.());
+        </script>
+execute:
+  echo: false
+---
+## A two-state Markov chain
+
+:::: {.columns}
+::: {.column width="44%"}
+```{ojs}
+big = ({width: 950, marginLeft: 60, marginTop: 30, marginBottom: 55, style: {fontSize: "18px"}})
+viewof p = Inputs.range([0.01, 0.99], {value: 0.2, step: 0.01, label: "Sunny → rainy"})
+viewof q = Inputs.range([0.01, 0.99], {value: 0.5, step: 0.01, label: "Rainy → sunny"})
+viewof start = Inputs.radio(["Sunny", "Rainy"], {value: "Sunny", label: "Day 0"})
+rain = { const r = [start === "Rainy" ? 1 : 0]; for (let d = 1; d <= 30; d++) r.push(r[d - 1] * (1 - q) + (1 - r[d - 1]) * p); return r; }
+pi = p / (p + q)
+```
+:::
+::: {.column width="56%"}
+```{ojs}
+Plot.plot({
+  ...big, width: 560, height: 360,
+  x: {label: "Day", domain: [0, 30]}, y: {label: "Chance of rain", domain: [0, 1]},
+  ariaLabel: `Chance of rain by day, settling at ${pi.toFixed(3)}`,
+  marks: [
+    Plot.ruleY([pi], {stroke: "#e8710a", strokeWidth: 2, strokeDasharray: "8 6"}),
+    Plot.line(rain, {x: (d, i) => i, y: d => d, stroke: "#1a73e8", strokeWidth: 3}),
+    Plot.dot(rain, {x: (d, i) => i, y: d => d, r: 5, fill: "#1a73e8"})
+  ]
+})
+```
+:::
+::::
+
+::: {aria-live="polite"}
+```{ojs}
+md`Chance of rain on day 1: **${rain[1].toFixed(3)}**, day 7: **${rain[7].toFixed(3)}**. In the long run: p/(p + q) = **${pi.toFixed(3)}** (dashed), whatever day 0 was.`
+```
+:::

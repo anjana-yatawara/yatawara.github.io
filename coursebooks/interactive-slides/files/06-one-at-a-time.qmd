@@ -1,0 +1,39 @@
+---
+title: "Reveal step by step"
+format:
+  revealjs:
+    include-in-header:
+      text: |
+        <script>
+        document.querySelector('meta[name="viewport"]')?.setAttribute("content", "width=device-width, initial-scale=1");
+        new MutationObserver(() => document.querySelectorAll(".slide-menu-button a:not([aria-label])").forEach(a => a.setAttribute("aria-label", "Slide menu"))).observe(document.documentElement, {childList: true, subtree: true});
+        </script>
+---
+
+## One line at a time
+
+::: {.incremental}
+- Take a sample
+- Compute its mean
+- Repeat
+:::
+
+## Pause
+
+Does a bigger sample change the center?
+
+. . .
+
+No. It changes the spread.
+
+## Question, then answer
+
+With σ = 10 and n = 25, what is the standard error?
+
+::: {.fragment}
+$10 / \sqrt{25} = 2$
+:::
+
+## Point at a part
+
+The standard error has [a spread]{.fragment .highlight-blue} on top and [a sample size]{.fragment .highlight-red} below.

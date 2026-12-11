@@ -105,7 +105,7 @@ hits = cis.filter(d => d.hit).length
 
 ```{ojs}
 Plot.plot({
-  width: 950, height: 320, style: {fontSize: "16px"},
+  width: 950, height: 295, style: {fontSize: "16px"},
   x: {domain: [32, 68], label: "Score"}, y: {axis: null},
   ariaLabel: `One hundred confidence intervals. ${hits} contain the true mean of 50.`,
   marks: [
@@ -161,7 +161,7 @@ recipe('power', 'Power', 'Power of a test', 'Intro', 'A bigger effect or a bigge
 
 ```{ojs}
 jstat = require("jstat@1.9.6")
-viewof effect = Inputs.range([0, 1.5], {value: 0.5, step: 0.05, label: "Effect size"})
+viewof effect = Inputs.range([0, 1.5], {value: 0.5, step: 0.05, label: "Effect (in SDs)"})
 viewof n = Inputs.range([5, 200], {value: 20, step: 5, label: "Sample size n"})
 viewof alpha = Inputs.radio([0.01, 0.05, 0.1], {value: 0.05, label: "α"})
 ```
@@ -189,7 +189,7 @@ Plot.plot({
 ```
 
 ::: {aria-live="polite"}
-Dashed: no effect. Solid: the effect is real. Shaded area = power = **${(100 * power).toFixed(0)}%**
+One-sided z test. Dashed: no effect. Solid: a real effect of this size. Shaded area = power = **${(100 * power).toFixed(0)}%**
 :::
 ''')
 
@@ -201,19 +201,28 @@ base = {
   const z = d3.randomNormal.source(d3.randomLcg(3))(0, 1);
   return d3.range(200).map(() => ({x: z(), e: z()}));
 }
-viewof r = Inputs.range([-1, 1], {value: 0.6, step: 0.01, label: "Correlation r"})
+viewof r = Inputs.range([-1, 1], {value: 0.6, step: 0.01, label: "Population ρ"})
+pts = base.map(d => ({x: d.x, y: r * d.x + Math.sqrt(1 - r * r) * d.e}))
+rs = {
+  const mx = d3.mean(pts, d => d.x), my = d3.mean(pts, d => d.y);
+  return d3.sum(pts, d => (d.x - mx) * (d.y - my)) / Math.sqrt(d3.sum(pts, d => (d.x - mx) ** 2) * d3.sum(pts, d => (d.y - my) ** 2));
+}
 ```
 
 ```{ojs}
 Plot.plot({
-  width: 620, height: 470, style: {fontSize: "18px"},
+  width: 560, height: 420, style: {fontSize: "18px"},
   x: {domain: [-3.5, 3.5], label: "x"}, y: {domain: [-3.5, 3.5], label: "y"},
-  ariaLabel: `Scatterplot of 200 points with correlation ${r}`,
+  ariaLabel: `Scatterplot of 200 points. Their correlation is ${rs.toFixed(2)}.`,
   marks: [
-    Plot.dot(base, {x: "x", y: d => r * d.x + Math.sqrt(1 - r * r) * d.e, r: 5, fill: "#1a73e8", fillOpacity: 0.7})
+    Plot.dot(pts, {x: "x", y: "y", r: 5, fill: "#1a73e8", fillOpacity: 0.7})
   ]
 })
 ```
+
+::: {aria-live="polite"}
+Correlation of these 200 points: **r = ${rs.toFixed(2)}**. The slider sets the correlation ρ of the population they come from.
+:::
 ''')
 
 recipe('bayes', 'A positive test', 'What does a positive test mean?', 'Intro', 'Count people, not probabilities. Most positives can be healthy people.', r'''

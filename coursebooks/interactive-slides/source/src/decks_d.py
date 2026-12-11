@@ -96,7 +96,7 @@ t = {
 
 ```{ojs}
 htl.html`<table style="font-size: 0.8em; margin: 0.4em 0;">
-  <caption>The model says pass when the fitted probability is at least ${cut.toFixed(2)}</caption>
+  <caption>Model: σ(−2.8 + 0.7 × hours). It says pass when this is at least ${cut.toFixed(2)}.</caption>
   <thead><tr><td></td><th scope="col">Model says pass</th><th scope="col">Model says not pass</th></tr></thead>
   <tbody>
     <tr><th scope="row">Passed</th><td>${t.tp}</td><td>${t.fn}</td></tr>
@@ -162,7 +162,7 @@ Plot.plot({
   x: {domain: [0, 8], label: "x"}, y: {label: "Density"},
   ariaLabel: `Histogram of 120 values with a kernel density estimate, bandwidth ${h}`,
   marks: [
-    Plot.rectY(data, Plot.binX({y: (bin, {x1, x2}) => bin.length / data.length / (x2 - x1)}, {x: d => d, thresholds: d3.range(0, 8.01, 0.25), fill: "#d2e3fc"})),
+    Plot.rectY(data, Plot.binX({y: (bin, {x1, x2}) => bin.length / data.length / (x2 - x1)}, {x: d => d, thresholds: d3.range(0, 8.01, 0.25), fill: "#d2e3fc", stroke: "#5f6368"})),
     Plot.line(d3.range(0, 8.01, 0.02), {x: d => d, y: kde, stroke: "#1a73e8", strokeWidth: 4}),
     Plot.ruleX(data, {x: d => d, y1: 0, y2: 0.02, stroke: "#202124"}),
     Plot.ruleY([0])
@@ -180,25 +180,31 @@ recipe('distributions', 'Distribution explorer', 'A family of distributions', 'T
 jstat = require("jstat@1.9.6")
 viewof family = Inputs.select(["Normal", "Gamma", "Beta", "Chi-square", "t"], {label: "Family"})
 spec = ({
-  "Normal":     {a: ["Mean", -3, 3, 0], b: ["SD", 0.3, 3, 1], dom: [-8, 8], pdf: (x, a, b) => jstat.normal.pdf(x, a, b), mean: (a, b) => a, variance: (a, b) => b * b},
-  "Gamma":      {a: ["Shape", 0.5, 10, 2], b: ["Scale", 0.2, 3, 1], dom: [0, 20], pdf: (x, a, b) => jstat.gamma.pdf(x, a, b), mean: (a, b) => a * b, variance: (a, b) => a * b * b},
-  "Beta":       {a: ["a", 0.5, 10, 2], b: ["b", 0.5, 10, 5], dom: [0, 1], pdf: (x, a, b) => jstat.beta.pdf(x, a, b), mean: (a, b) => a / (a + b), variance: (a, b) => a * b / ((a + b) ** 2 * (a + b + 1))},
-  "Chi-square": {a: ["Degrees of freedom", 1, 30, 4], b: ["Not used", 0, 1, 0], dom: [0, 60], pdf: (x, a) => jstat.chisquare.pdf(x, a), mean: a => a, variance: a => 2 * a},
-  "t":          {a: ["Degrees of freedom", 1, 30, 3], b: ["Not used", 0, 1, 0], dom: [-6, 6], pdf: (x, a) => jstat.studentt.pdf(x, a), mean: a => a > 1 ? 0 : NaN, variance: a => a > 2 ? a / (a - 2) : NaN}
+  "Normal":     {a: ["Mean μ", -3, 3, 0, 0.1], b: ["SD σ", 0.3, 3, 1, 0.1], dom: () => [-12, 12],
+                 pdf: (x, a, b) => jstat.normal.pdf(x, a, b), mean: (a, b) => a, variance: (a, b) => b * b},
+  "Gamma":      {a: ["Shape α", 0.5, 10, 2, 0.1], b: ["Scale θ", 0.2, 3, 1, 0.1], dom: (a, b) => [0, jstat.gamma.inv(0.995, a, b)],
+                 pdf: (x, a, b) => jstat.gamma.pdf(x, a, b), mean: (a, b) => a * b, variance: (a, b) => a * b * b},
+  "Beta":       {a: ["α", 0.5, 10, 2, 0.1], b: ["β", 0.5, 10, 5, 0.1], dom: () => [0, 1],
+                 pdf: (x, a, b) => jstat.beta.pdf(x, a, b), mean: (a, b) => a / (a + b), variance: (a, b) => a * b / ((a + b) ** 2 * (a + b + 1))},
+  "Chi-square": {a: ["Degrees of freedom", 1, 30, 4, 1], b: null, dom: a => [0, jstat.chisquare.inv(0.995, a)],
+                 pdf: (x, a) => jstat.chisquare.pdf(x, a), mean: a => a, variance: a => 2 * a},
+  "t":          {a: ["Degrees of freedom", 1, 30, 3, 1], b: null, dom: () => [-6, 6],
+                 pdf: (x, a) => jstat.studentt.pdf(x, a), mean: a => a > 1 ? 0 : NaN, variance: a => a > 2 ? a / (a - 2) : a > 1 ? Infinity : NaN}
 })[family]
 ```
 
 ```{ojs}
-viewof a = Inputs.range([spec.a[1], spec.a[2]], {value: spec.a[3], step: 0.1, label: spec.a[0]})
-viewof b = Inputs.range([spec.b[1], spec.b[2]], {value: spec.b[3], step: 0.1, label: spec.b[0], disabled: spec.b[0] === "Not used"})
+viewof a = Inputs.range([spec.a[1], spec.a[2]], {value: spec.a[3], step: spec.a[4], label: spec.a[0]})
+viewof b = spec.b ? Inputs.range([spec.b[1], spec.b[2]], {value: spec.b[3], step: spec.b[4], label: spec.b[0]}) : Object.assign(html`<span></span>`, {value: null})
 ```
 
 ```{ojs}
-grid = d3.range(400).map(i => spec.dom[0] + (spec.dom[1] - spec.dom[0]) * (i + 0.5) / 400)
-show = v => Number.isFinite(v) ? v.toFixed(2) : "not finite"
+dom = spec.dom(a, b)
+grid = d3.range(400).map(i => dom[0] + (dom[1] - dom[0]) * (i + 0.5) / 400)
+show = v => Number.isNaN(v) ? "does not exist" : v === Infinity ? "infinite" : v.toFixed(2)
 Plot.plot({
   width: 950, height: 300, style: {fontSize: "18px"},
-  x: {label: "x"}, y: {label: "Density"},
+  x: {label: "x", domain: dom}, y: {label: "Density"},
   ariaLabel: `Density of the ${family} distribution`,
   marks: [
     Plot.line(grid, {x: d => d, y: d => spec.pdf(d, a, b), stroke: "#1a73e8", strokeWidth: 3}),
@@ -339,7 +345,7 @@ Plot.plot({
   x: {domain: [-1, 1], label: null}, y: {domain: [-1, 1], label: null},
   ariaLabel: `${pts.length} random points in a square. ${inside} fall inside the circle.`,
   marks: [
-    Plot.dot(pts, {x: "x", y: "y", r: 2, fill: d => d.inside ? "#1a73e8" : "#e8710a"}),
+    Plot.dot(pts, {x: "x", y: "y", r: 2.5, symbol: d => d.inside ? "circle" : "times", fill: d => d.inside ? "#1a73e8" : "none", stroke: d => d.inside ? "none" : "#e8710a"}),
     Plot.line(d3.range(0, 6.3, 0.02), {x: t => Math.cos(t), y: t => Math.sin(t), stroke: "#202124", strokeWidth: 2}),
     Plot.frame()
   ]
@@ -404,7 +410,7 @@ Plot.plot({
   x: {domain: [-5, 5], label: "x"}, y: {domain: [0, 0.6], label: "Density"},
   ariaLabel: "Histogram of the sampled values with the standard normal density",
   marks: [
-    Plot.rectY(chain.xs, Plot.binX({y: (bin, {x1, x2}) => bin.length / chain.xs.length / (x2 - x1)}, {x: d => d, thresholds: d3.range(-5, 5.01, 0.5), fill: "#d2e3fc"})),
+    Plot.rectY(chain.xs, Plot.binX({y: (bin, {x1, x2}) => bin.length / chain.xs.length / (x2 - x1)}, {x: d => d, thresholds: d3.range(-5, 5.01, 0.5), fill: "#d2e3fc", stroke: "#5f6368"})),
     Plot.line(d3.range(-5, 5.01, 0.05), {x: d => d, y: d => Math.exp(-d * d / 2) / Math.sqrt(2 * Math.PI), stroke: "#1a73e8", strokeWidth: 3, clip: true}),
     Plot.ruleY([0])
   ]

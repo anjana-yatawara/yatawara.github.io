@@ -1,0 +1,59 @@
+---
+title: "Standard deviation"
+format:
+  revealjs:
+    controls-layout: bottom-right
+    code-copy: false
+    include-in-header:
+      text: |
+        <style>
+        .reveal form[class*="oi-"] { --label-width: 9em; --input-width: 20em; font-size: .7em; margin: .25em 0; }
+        .reveal form[class*="oi-"] :is(input, select, button) { font: inherit; accent-color: #1a73e8; }
+        .reveal form[class*="oi-"] :is([type=checkbox], [type=radio]) { width: 1em; height: 1em; }
+        .reveal form[class*="oi-"] button { padding: .1em .8em; border: 2px solid #1a73e8; border-radius: 2em; background: #fff; color: #174ea6; white-space: nowrap; cursor: pointer; }
+        .reveal .column form[class*="oi-"] { --label-width: 6.5em; --input-width: 10em; }
+        </style>
+        <script>
+        new MutationObserver(() => {
+          document.querySelectorAll('form[class*="oi-"] [type=range]').forEach(r => r.setAttribute("aria-label", r.form.textContent.trim()));
+          document.querySelectorAll('svg[class*="plot"]').forEach(s => { s.setAttribute("role", "img"); s.querySelectorAll("[aria-label]").forEach(g => g.removeAttribute("aria-label")); });
+          document.querySelectorAll(".slide-menu-button a:not([aria-label])").forEach(a => a.setAttribute("aria-label", "Slide menu"));
+        }).observe(document.documentElement, {childList: true, subtree: true});
+        document.querySelector('meta[name="viewport"]')?.setAttribute("content", "width=device-width, initial-scale=1");
+        addEventListener("visibilitychange", () => window.Reveal?.layout?.());
+        </script>
+execute:
+  echo: false
+---
+## Standard deviation
+
+```{ojs}
+big = ({width: 950, marginLeft: 60, marginTop: 30, marginBottom: 55, style: {fontSize: "18px"}})
+viewof spread = Inputs.range([0, 2], {value: 1, step: 0.05, label: "Spread"})
+base = [-1.6, -1.1, -0.7, -0.4, -0.1, 0.2, 0.5, 0.9, 1.1, 1.2]
+data = base.map((b, i) => ({i, value: 50 + 10 * spread * b}))
+m = d3.mean(data, d => d.value)
+s = d3.deviation(data, d => d.value)
+```
+
+```{ojs}
+Plot.plot({
+  ...big, height: 280,
+  x: {domain: [10, 90], label: "Value"}, y: {axis: null, domain: [-1, 10]},
+  ariaLabel: `Ten values with mean ${m.toFixed(1)} and standard deviation ${s.toFixed(2)}. A band shows the mean plus or minus one standard deviation.`,
+  marks: [
+    Plot.rect([0], {x1: m - s, x2: m + s, y1: -0.6, y2: 9.6, fill: "#e8f0fe", stroke: "#5f6368", strokeDasharray: "6 5"}),
+    Plot.link(data, {x1: m, x2: "value", y1: "i", y2: "i", stroke: "#5f6368", strokeWidth: 2}),
+    Plot.ruleX([m], {stroke: "#e8710a", strokeWidth: 4}),
+    Plot.dot(data, {x: "value", y: "i", r: 8, fill: "#1a73e8"})
+  ]
+})
+```
+
+::: {aria-live="polite"}
+```{ojs}
+md`Mean ${m.toFixed(1)}. Standard deviation **${s.toFixed(2)}**. The shaded band is the mean ± 1 SD.`
+```
+:::
+
+Like `sd()` in R, this divides by n − 1.

@@ -7,7 +7,7 @@ def links():
     bad = []
     for f in S.glob('*.html'):
         t = f.read_text()
-        for m in re.finditer(r'(?:href|src|data-run)="([^"]+)"', t):
+        for m in re.finditer(r'(?:href|src|data-run|data-full)="([^"]+)"', t):
             u = html.unescape(m.group(1))
             if u.startswith(('http', 'mailto:', '#')): continue
             p = S / u.split('#')[0].split('?')[0]
@@ -48,7 +48,11 @@ async def main():
             await pg.goto(f'http://localhost:{PORT}/09-curve.html'); await pg.click('[data-run]'); await pg.wait_for_timeout(5000)
             fr = pg.frame_locator('.stage iframe'); print('live preview has a slider:', await fr.locator('input[type=range]').count() > 0)
             await ctx.grant_permissions(['clipboard-read', 'clipboard-write']); await pg.click('[data-copy]'); await pg.wait_for_timeout(300)
-            clip = await pg.evaluate('navigator.clipboard.readText()'); print('copy button copied the file:', clip.rstrip() == (S / 'files/09-curve.qmd').read_text().rstrip(), '| button says:', await pg.inner_text('[data-copy]'))
+            clip = await pg.evaluate('navigator.clipboard.readText()'); href = await pg.get_attribute('.codecard a[download]', 'href'); print('copy button copied the file:', href, clip.rstrip() == (S / href).read_text().rstrip(), '| button says:', await pg.inner_text('[data-copy]'))
+            # the finder on the ready-made page
+            await pg.goto(f'http://localhost:{PORT}/recipes.html'); await pg.fill('#find', 't test'); await pg.wait_for_timeout(600)
+            print('finder "t test" shows:', await pg.evaluate("[...document.querySelectorAll('.tile:not([hidden]) b')].map(b => b.innerText).join(' | ')"))
+            await pg.fill('#find', 'zzzz'); await pg.wait_for_timeout(400); print('no match message shown:', await pg.is_visible('.empty'))
             await b.close()
     finally: srv.terminate()
 asyncio.run(main())

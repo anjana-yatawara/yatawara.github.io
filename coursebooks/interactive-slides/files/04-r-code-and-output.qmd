@@ -1,0 +1,38 @@
+---
+title: "Regression"
+format:
+  revealjs:
+    code-copy: false
+    include-in-header:
+      text: |
+        <script>
+        document.querySelector('meta[name="viewport"]')?.setAttribute("content", "width=device-width, initial-scale=1");
+        new MutationObserver(() => document.querySelectorAll(".slide-menu-button a:not([aria-label])").forEach(a => a.setAttribute("aria-label", "Slide menu"))).observe(document.documentElement, {childList: true, subtree: true});
+        </script>
+---
+
+## A plot
+
+```{r}
+#| fig-alt: "Scatterplot. Heavier cars get fewer miles per gallon."
+library(ggplot2)
+ggplot(mtcars, aes(wt, mpg)) +
+  geom_point(size = 3, colour = "#1a73e8") +
+  labs(x = "Weight (1000 lb)", y = "Miles per gallon") +
+  theme_minimal(base_size = 20)
+```
+
+## Code and its result
+
+```{r}
+#| echo: true
+#| code-line-numbers: false
+fit <- lm(mpg ~ wt, data = mtcars)
+round(coef(fit), 2)
+```
+
+## A table
+
+```{r}
+knitr::kable(head(mtcars[, c("mpg", "wt", "hp")], 5))
+```

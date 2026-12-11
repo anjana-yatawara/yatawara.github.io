@@ -4,19 +4,22 @@ sys.path.insert(0, 'src')
 from decks_all import D
 from playwright.async_api import async_playwright
 from PIL import Image
-PORT = 8766; OUT = pathlib.Path('posters'); OUT.mkdir(exist_ok=True)
+import os
+PORT = int(os.environ.get('PORT', 8766)); SITE = os.environ.get('DECKS_DIR', 'decks/_site'); OUT = pathlib.Path(os.environ.get('POSTERS', 'posters')); OUT.mkdir(exist_ok=True)
 PREP = {'13-build': ['Add 100'] * 3, '18-steps': ['Next step'] * 3, 'r-bootstrap': ['Add 500'] * 2, 'r-bias': ['Add 1000'], 'r-monte-carlo': ['Add 1000'] * 2, 'r-metropolis': ['Add 500'] * 2, '14-play': ['__play__'], '06-reveal': ['__next__'] * 3}
 IGNORE = ('source-sans-pro', 'GLOBAL is not defined', 'favicon')
 ERRJS = '''(() => { const s = document.querySelector('.reveal .slides section.present'); if (!s) return ['no slide'];
   const bad = [...s.querySelectorAll('.observablehq--error, [class*="ojs-error"], .callout-important')].map(e => e.innerText.slice(0, 160));
   const t = s.innerText; for (const w of ['NaN', 'undefined', 'Infinity', 'RuntimeError', 'SyntaxError', 'OJS ', 'toFixed', '${', 'Math.']) if (t.includes(w)) bad.push('text has ' + w + ': ' + t.replace(/\\s+/g, ' ').slice(Math.max(0, t.indexOf(w) - 60), t.indexOf(w) + 40));
   if (s.scrollHeight > 705) bad.push('content is taller than the slide: ' + s.scrollHeight + 'px of 700');
+  const h = s.querySelector('h2'); if (h && h.offsetHeight > 1.5 * parseFloat(getComputedStyle(h).lineHeight)) bad.push('title wraps: ' + h.textContent);
+  s.querySelectorAll('a[href], button, input, select, textarea, [tabindex]').forEach(e => { if (e.disabled || e.tabIndex < 0 || e.offsetParent === null) return; const r = e.getBoundingClientRect(); if (r.width < 8 || r.height < 8) bad.push('tiny focusable ' + e.tagName + ' ' + (e.title || e.textContent.trim().slice(0, 20))); });
   return bad; })()'''
 AXE = 'tools/node_modules/axe-core/axe.min.js'
 AXERUN = "axe.run(document, {runOnly: ['wcag2a','wcag2aa','wcag21a','wcag21aa']}).then(r => r.violations.map(v => v.id + ' [' + v.impact + '] x' + v.nodes.length + ' ' + v.nodes.slice(0,2).map(n => n.target.join(' ')).join(' | ')))"
 only = sys.argv[1:]
 async def main():
-    srv = subprocess.Popen([sys.executable, '-m', 'http.server', str(PORT)], cwd='decks/_site', stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL); time.sleep(1)
+    srv = subprocess.Popen([sys.executable, '-m', 'http.server', str(PORT)], cwd=SITE, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL); time.sleep(1)
     problems = 0
     try:
         async with async_playwright() as p:
@@ -32,7 +35,7 @@ async def main():
                 await pg.add_script_tag(path=AXE)
                 await pg.evaluate(f'Reveal.slide({min(d["poster"], n - 1)})'); await pg.wait_for_timeout(1200)
                 for lab in PREP.get(slug, []):
-                    if lab == '__play__': await pg.click('section.present input[type=checkbox]'); await pg.wait_for_timeout(5000); await pg.click('section.present input[type=checkbox]')
+                    if lab == '__play__': await pg.click('section.present button:text-is("Play")'); await pg.wait_for_timeout(5000); await pg.click('section.present button:text-is("Pause")')
                     elif lab == '__next__': await pg.evaluate('Reveal.next()')
                     else: await pg.click(f'section.present button:text-is("{lab}")')
                     await pg.wait_for_timeout(350)

@@ -1,0 +1,74 @@
+---
+title: "Collinearity"
+format:
+  revealjs:
+    controls-layout: bottom-right
+    code-copy: false
+    include-in-header:
+      text: |
+        <style>
+        .reveal form[class*="oi-"] { --label-width: 9em; --input-width: 20em; font-size: .7em; margin: .25em 0; }
+        .reveal form[class*="oi-"] :is(input, select, button) { font: inherit; accent-color: #1a73e8; }
+        .reveal form[class*="oi-"] :is([type=checkbox], [type=radio]) { width: 1em; height: 1em; }
+        .reveal form[class*="oi-"] button { padding: .1em .8em; border: 2px solid #1a73e8; border-radius: 2em; background: #fff; color: #174ea6; white-space: nowrap; cursor: pointer; }
+        .reveal .column form[class*="oi-"] { --label-width: 6.5em; --input-width: 10em; }
+        </style>
+        <script>
+        new MutationObserver(() => {
+          document.querySelectorAll('form[class*="oi-"] [type=range]').forEach(r => r.setAttribute("aria-label", r.form.textContent.trim()));
+          document.querySelectorAll('svg[class*="plot"]').forEach(s => { s.setAttribute("role", "img"); s.querySelectorAll("[aria-label]").forEach(g => g.removeAttribute("aria-label")); });
+          document.querySelectorAll(".slide-menu-button a:not([aria-label])").forEach(a => a.setAttribute("aria-label", "Slide menu"));
+        }).observe(document.documentElement, {childList: true, subtree: true});
+        document.querySelector('meta[name="viewport"]')?.setAttribute("content", "width=device-width, initial-scale=1");
+        addEventListener("visibilitychange", () => window.Reveal?.layout?.());
+        </script>
+execute:
+  echo: false
+---
+## Correlated predictors
+
+```{ojs}
+big = ({width: 950, marginLeft: 60, marginTop: 30, marginBottom: 55, style: {fontSize: "18px"}})
+viewof r = Inputs.range([0, 0.99], {value: 0.9, step: 0.01, label: "Correlation r"})
+unit = v => { const m = d3.mean(v), s = d3.deviation(v); return v.map(a => (a - m) / s); }
+z1 = unit([0.0, 0.3, -0.27, -0.89, -0.45, -0.99, 0.06, 1.34, -0.49, -0.62, 0.49, 0.36, 0.11, -0.93, -0.03, 0.7, -1.34, -0.46, -1.9, -1.29, -1.84, -0.24, -1.27, 0.27, 0.16, -0.19, -2.52, -0.54, -0.05, 0.11])
+z2raw = unit([-1.53, -0.48, -0.98, -0.81, 1.06, -0.81, -0.03, 0.88, -0.58, -0.11, 0.11, 0.06, -1.23, 0.08, 1.36, -1.55, 0.86, 0.12, -0.64, 2.0, 0.76, -1.2, 0.07, 0.58, -0.19, 0.68, -0.07, 0.67, 1.44, -0.68])
+proj = d3.sum(z1, (a, i) => a * z2raw[i]) / d3.sum(z1, a => a * a)
+z2 = unit(z2raw.map((a, i) => a - proj * z1[i]))
+x2 = z1.map((a, i) => r * a + Math.sqrt(1 - r * r) * z2[i])
+vif = r => 1 / (1 - r * r)
+```
+
+:::: {.columns}
+::: {.column width="45%"}
+```{ojs}
+Plot.plot({
+  ...big, width: 450, height: 270,
+  x: {label: "x₁", domain: [-3.5, 3.5]}, y: {label: "x₂", domain: [-3.5, 3.5]},
+  ariaLabel: `Scatter plot of two predictors with correlation ${r}`,
+  marks: [Plot.dot(z1, {x: d => d, y: (d, i) => x2[i], r: 6, fill: "#1a73e8"})]
+})
+```
+:::
+::: {.column width="55%"}
+```{ojs}
+Plot.plot({
+  ...big, width: 540, height: 270,
+  x: {label: "Correlation r", domain: [0, 1]}, y: {label: "SE grows by (×)", domain: [1, 8]},
+  ariaLabel: `Standard error multiplier against correlation. At r = ${r} it is ${Math.sqrt(vif(r)).toFixed(2)}.`,
+  marks: [
+    Plot.line(d3.range(0, 0.9901, 0.005), {x: d => d, y: d => Math.sqrt(vif(d)), stroke: "#1a73e8", strokeWidth: 3}),
+    Plot.dot([r], {x: d => d, y: d => Math.sqrt(vif(d)), r: 9, fill: "#e8710a"})
+  ]
+})
+```
+:::
+::::
+
+::: {aria-live="polite"}
+```{ojs}
+md`VIF = 1/(1 − r²) = **${vif(r).toFixed(2)}**. Each slope's standard error is √VIF = **${Math.sqrt(vif(r)).toFixed(2)}** times as large as with uncorrelated predictors.`
+```
+
+<small>Holding the noise and the spread of each predictor fixed. In R: <code>car::vif(fit)</code>.</small>
+:::

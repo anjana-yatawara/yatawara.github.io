@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Set up | Interactive slides for statistics</title>
-<meta name="description" content="Install Quarto and render your first slides.">
+<title>Set up your computer | Interactive slides for statistics</title>
+<meta name="description" content="Install R and RStudio, make a project and render your first slides, step by step with pictures.">
 <meta name="theme-color" content="#ffffff">
-<meta property="og:title" content="Set up | Interactive slides for statistics">
-<meta property="og:description" content="Install Quarto and render your first slides.">
+<meta property="og:title" content="Set up your computer | Interactive slides for statistics">
+<meta property="og:description" content="Install R and RStudio, make a project and render your first slides, step by step with pictures.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css?family=Google+Sans+Text:400,500,700|Google+Sans:400,500,700&amp;display=swap" rel="stylesheet">
@@ -22,34 +22,116 @@
 <button type="button" class="menu" aria-expanded="false" aria-controls="contents">Contents</button>
 </header>
 <div class="shell">
-<nav class="side" id="contents" aria-label="Contents"><h2>Start</h2><ol><li><a href="index.html"><span>Overview</span></a></li><li><a href="setup.html" aria-current="page"><span>Set up</span></a></li></ol><h2>Slides</h2><ol><li><a href="01-title.html"><span class="n">1</span><span>A title slide</span></a></li><li><a href="02-text.html"><span class="n">2</span><span>Slides and text</span></a></li><li><a href="03-math.html"><span class="n">3</span><span>Equations</span></a></li><li><a href="04-r.html"><span class="n">4</span><span>R output</span></a></li><li><a href="05-layout.html"><span class="n">5</span><span>Layout</span></a></li><li><a href="06-reveal.html"><span class="n">6</span><span>Reveal step by step</span></a></li><li><a href="07-look.html"><span class="n">7</span><span>Make it yours</span></a></li></ol><h2>Interaction</h2><ol><li><a href="08-slider.html"><span class="n">8</span><span>Your first slider</span></a></li><li><a href="09-curve.html"><span class="n">9</span><span>A slider moves a curve</span></a></li><li><a href="10-area.html"><span class="n">10</span><span>Shade an area</span></a></li><li><a href="11-choose.html"><span class="n">11</span><span>Choose with buttons</span></a></li><li><a href="12-draw.html"><span class="n">12</span><span>A button draws a sample</span></a></li><li><a href="13-build.html"><span class="n">13</span><span>Build a sampling distribution</span></a></li><li><a href="14-play.html"><span class="n">14</span><span>Play and pause</span></a></li><li><a href="15-link.html"><span class="n">15</span><span>Two views, one control</span></a></li><li><a href="16-rdata.html"><span class="n">16</span><span>Use your R data</span></a></li><li><a href="17-check.html"><span class="n">17</span><span>Guess, then check</span></a></li><li><a href="18-steps.html"><span class="n">18</span><span>Step through an algorithm</span></a></li><li><a href="19-ronly.html"><span class="n">19</span><span>A slider with R only</span></a></li></ol><h2>For statistics</h2><ol><li><a href="recipes.html"><span>Recipes</span></a></li><li><a href="map.html"><span>What each course needs</span></a></li></ol><h2>Before class</h2><ol><li><a href="accessibility.html"><span>Accessibility</span></a></li><li><a href="share.html"><span>Present and share</span></a></li></ol></nav>
+<nav class="side" id="contents" aria-label="Contents"><h2>Start</h2><ol><li><a href="index.html"><span>Overview</span></a></li><li><a href="setup.html" aria-current="page"><span>Set up your computer</span></a></li><li><a href="other-ways.html"><span>Other ways to make slides</span></a></li></ol><h2>Make slides</h2><ol><li><a href="01-title.html"><span class="n">1</span><span>Make a title slide</span></a></li><li><a href="02-text.html"><span class="n">2</span><span>Add slides and bullet points</span></a></li><li><a href="03-math.html"><span class="n">3</span><span>Write equations</span></a></li><li><a href="04-r.html"><span class="n">4</span><span>Show R code and its output</span></a></li><li><a href="05-layout.html"><span class="n">5</span><span>Put things side by side</span></a></li><li><a href="06-reveal.html"><span class="n">6</span><span>Show points one at a time</span></a></li><li><a href="07-look.html"><span class="n">7</span><span>Change colors and fonts</span></a></li></ol><h2>Make them interactive</h2><ol><li><a href="08-slider.html"><span class="n">8</span><span>Add a slider</span></a></li><li><a href="09-curve.html"><span class="n">9</span><span>Let a slider move a curve</span></a></li><li><a href="10-area.html"><span class="n">10</span><span>Shade an area under a curve</span></a></li><li><a href="11-choose.html"><span class="n">11</span><span>Let students pick an option</span></a></li><li><a href="12-draw.html"><span class="n">12</span><span>Draw a random sample with a button</span></a></li><li><a href="13-build.html"><span class="n">13</span><span>Build a simulation one click at a time</span></a></li><li><a href="14-play.html"><span class="n">14</span><span>Add Play and Pause buttons</span></a></li><li><a href="15-link.html"><span class="n">15</span><span>One slider, two plots</span></a></li><li><a href="16-rdata.html"><span class="n">16</span><span>Use your own data from R</span></a></li><li><a href="17-check.html"><span class="n">17</span><span>Ask a question, then show the answer</span></a></li><li><a href="18-steps.html"><span class="n">18</span><span>Step through an algorithm</span></a></li><li><a href="19-ronly.html"><span class="n">19</span><span>A slider made with R only</span></a></li></ol><h2>Ready-made slides</h2><ol><li><a href="recipes.html"><span>All ready-made slides</span></a></li></ol><details><summary>Describe data <span class="range">20–23</span></summary><ol><li><a href="r-histogram.html"><span class="n">20</span><span>Histogram bins change the picture</span></a></li><li><a href="r-mean-median.html"><span class="n">21</span><span>Mean versus median</span></a></li><li><a href="r-boxplot.html"><span class="n">22</span><span>Boxplots and outliers</span></a></li><li><a href="r-sd.html"><span class="n">23</span><span>Standard deviation</span></a></li></ol></details><details><summary>Probability <span class="range">24–30</span></summary><ol><li><a href="r-expected-value.html"><span class="n">24</span><span>Expected value</span></a></li><li><a href="r-bayes.html"><span class="n">25</span><span>What a positive test means</span></a></li><li><a href="r-binomial-calc.html"><span class="n">26</span><span>Binomial probabilities</span></a></li><li><a href="r-binomial.html"><span class="n">27</span><span>Binomial shape and the normal curve</span></a></li><li><a href="r-poisson-calc.html"><span class="n">28</span><span>Poisson probabilities</span></a></li><li><a href="r-poisson-approx.html"><span class="n">29</span><span>Poisson approximation to the binomial</span></a></li><li><a href="r-dice.html"><span class="n">30</span><span>Sums of dice</span></a></li></ol></details><details><summary>Normal, t, chi-square and F <span class="range">31–35</span></summary><ol><li><a href="r-normal-calc.html"><span class="n">31</span><span>Normal probabilities (z)</span></a></li><li><a href="r-normal-inverse.html"><span class="n">32</span><span>Normal cutoffs from a probability</span></a></li><li><a href="r-t-calc.html"><span class="n">33</span><span>t probabilities and critical values</span></a></li><li><a href="r-chisq-f.html"><span class="n">34</span><span>Chi-square and F tail areas</span></a></li><li><a href="r-distributions.html"><span class="n">35</span><span>Explore families of distributions</span></a></li></ol></details><details><summary>Sampling <span class="range">36–37</span></summary><ol><li><a href="r-clt.html"><span class="n">36</span><span>Sample means from any population</span></a></li><li><a href="r-sample-proportions.html"><span class="n">37</span><span>How sample proportions vary</span></a></li></ol></details><details><summary>Confidence intervals <span class="range">38–41</span></summary><ol><li><a href="r-confidence-intervals.html"><span class="n">38</span><span>What 95% confidence means</span></a></li><li><a href="r-margin-of-error.html"><span class="n">39</span><span>Margin of error and sample size</span></a></li><li><a href="r-z-vs-t.html"><span class="n">40</span><span>Why small samples need t</span></a></li><li><a href="r-bootstrap.html"><span class="n">41</span><span>The bootstrap</span></a></li></ol></details><details><summary>Hypothesis tests <span class="range">42–48</span></summary><ol><li><a href="r-p-value.html"><span class="n">42</span><span>The p-value as an area</span></a></li><li><a href="r-power.html"><span class="n">43</span><span>Power of a test</span></a></li><li><a href="r-one-sample-t.html"><span class="n">44</span><span>One-sample t test</span></a></li><li><a href="r-two-sample-t.html"><span class="n">45</span><span>Two-sample t test</span></a></li><li><a href="r-many-tests.html"><span class="n">46</span><span>Many tests and false alarms</span></a></li><li><a href="r-chisq-2x2.html"><span class="n">47</span><span>Chi-square test for a 2 × 2 table</span></a></li><li><a href="r-anova.html"><span class="n">48</span><span>One-way ANOVA</span></a></li></ol></details><details><summary>Regression <span class="range">49–58</span></summary><ol><li><a href="r-correlation.html"><span class="n">49</span><span>What a correlation looks like</span></a></li><li><a href="r-residuals.html"><span class="n">50</span><span>Residual plots</span></a></li><li><a href="r-r-squared.html"><span class="n">51</span><span>What R² measures</span></a></li><li><a href="r-influence.html"><span class="n">52</span><span>One point can move the line</span></a></li><li><a href="r-bands.html"><span class="n">53</span><span>Confidence and prediction bands</span></a></li><li><a href="r-log-transform.html"><span class="n">54</span><span>A log transform straightens a curve</span></a></li><li><a href="r-simpson.html"><span class="n">55</span><span>Simpson&#x27;s paradox</span></a></li><li><a href="r-interaction.html"><span class="n">56</span><span>Interaction: different slopes</span></a></li><li><a href="r-collinearity.html"><span class="n">57</span><span>Correlated predictors</span></a></li><li><a href="r-overfitting.html"><span class="n">58</span><span>Overfitting</span></a></li></ol></details><details><summary>Classification <span class="range">59–62</span></summary><ol><li><a href="r-logistic.html"><span class="n">59</span><span>Logistic regression by eye</span></a></li><li><a href="r-threshold.html"><span class="n">60</span><span>Thresholds and two kinds of mistakes</span></a></li><li><a href="r-roc.html"><span class="n">61</span><span>ROC curve and AUC</span></a></li><li><a href="r-knn.html"><span class="n">62</span><span>k-nearest neighbors</span></a></li></ol></details><details><summary>Nonparametric methods <span class="range">63–68</span></summary><ol><li><a href="r-permutation.html"><span class="n">63</span><span>Permutation test</span></a></li><li><a href="r-sign-test.html"><span class="n">64</span><span>Sign test</span></a></li><li><a href="r-rank-sum.html"><span class="n">65</span><span>Wilcoxon rank-sum test</span></a></li><li><a href="r-spearman.html"><span class="n">66</span><span>Spearman versus Pearson</span></a></li><li><a href="r-ks.html"><span class="n">67</span><span>Empirical CDF and the KS distance</span></a></li><li><a href="r-kernel-density.html"><span class="n">68</span><span>Kernel density bandwidth</span></a></li></ol></details><details><summary>Design of experiments <span class="range">69–72</span></summary><ol><li><a href="r-random-assignment.html"><span class="n">69</span><span>Random assignment</span></a></li><li><a href="r-pairing.html"><span class="n">70</span><span>Paired designs</span></a></li><li><a href="r-factorial.html"><span class="n">71</span><span>Two factors: a 2 × 2 design</span></a></li><li><a href="r-sample-size.html"><span class="n">72</span><span>Sample size for two groups</span></a></li></ol></details><details><summary>Bayesian thinking <span class="range">73–74</span></summary><ol><li><a href="r-bayes-update.html"><span class="n">73</span><span>From prior to posterior</span></a></li><li><a href="r-coin-flips.html"><span class="n">74</span><span>Update with real coin flips</span></a></li></ol></details><details><summary>Estimation theory <span class="range">75–78</span></summary><ol><li><a href="r-likelihood.html"><span class="n">75</span><span>The likelihood function</span></a></li><li><a href="r-bias.html"><span class="n">76</span><span>Why divide by n − 1</span></a></li><li><a href="r-max-uniform.html"><span class="n">77</span><span>Estimating a maximum</span></a></li><li><a href="r-bivariate-normal.html"><span class="n">78</span><span>Regression to the mean</span></a></li></ol></details><details><summary>Simulation and random processes <span class="range">79–82</span></summary><ol><li><a href="r-monte-carlo.html"><span class="n">79</span><span>Monte Carlo estimate of π</span></a></li><li><a href="r-random-walk.html"><span class="n">80</span><span>Random walks</span></a></li><li><a href="r-markov-chain.html"><span class="n">81</span><span>A two-state Markov chain</span></a></li><li><a href="r-metropolis.html"><span class="n">82</span><span>The Metropolis algorithm</span></a></li></ol></details><details><summary>Time series and multivariate <span class="range">83–85</span></summary><ol><li><a href="r-ar1.html"><span class="n">83</span><span>Autocorrelation in a time series</span></a></li><li><a href="r-pca.html"><span class="n">84</span><span>Principal components</span></a></li><li><a href="r-kmeans.html"><span class="n">85</span><span>k-means clustering</span></a></li></ol></details><h2>Before class</h2><ol><li><a href="map.html"><span>Which slide for which course</span></a></li><li><a href="accessibility.html"><span>Accessibility</span></a></li><li><a href="share.html"><span>Present and share</span></a></li></ol></nav>
 <main id="main">
 <p class="where">Start</p>
-<h1>Set up</h1>
-<p class="lead">Ten minutes, once. If you use RStudio or Positron, most of it is already done.</p>
+<h1>Set up your computer</h1>
+<p class="lead">About 20 minutes, once. You need two free programs, R and RStudio. RStudio already contains Quarto, the program that turns a text file into slides.</p>
+<p class="note">Can't install programs on your computer? <a href="other-ways.html#posit-cloud">Posit Cloud</a> runs RStudio in a web browser, and <a href="other-ways.html#one-file">one HTML file</a> needs no install at all.</p>
+
 <ol class="steps">
-<li><h2>Check that Quarto is installed</h2><p>RStudio and Positron come with it. Type this in a terminal.</p><div class="one"><section class="card codecard" aria-label="Terminal: check the version">
-<div class="cardhead"><span class="file">Terminal</span><button type="button" class="btn line small" data-copy="code-42">Copy</button></div>
-<pre class="code" tabindex="0" role="region" aria-label="Code: Terminal: check the version"><code id="code-42">quarto --version
-</code></pre></section></div><p style="margin-top:.75rem">No version number? Install Quarto from <a href="https://quarto.org/docs/get-started/">quarto.org</a>.</p></li>
-<li><h2>Install three R packages</h2><p>Only for slides that run R code.</p><div class="one"><section class="card codecard" aria-label="R console">
-<div class="cardhead"><span class="file">R console</span><button type="button" class="btn line small" data-copy="code-43">Copy</button></div>
-<pre class="code" tabindex="0" role="region" aria-label="Code: R console"><code id="code-43">install.packages(c(<span class="tk-s">"knitr"</span>, <span class="tk-s">"rmarkdown"</span>, <span class="tk-s">"ggplot2"</span>))
-</code></pre></section></div></li>
-<li><h2>Make a file</h2><p>Create a text file called <code>slides.qmd</code>. Paste this in.</p><div class="one"><section class="card codecard" aria-label="slides.qmd">
-<div class="cardhead"><span class="file">slides.qmd</span><button type="button" class="btn line small" data-copy="code-44">Copy</button></div>
-<pre class="code" tabindex="0" role="region" aria-label="Code: slides.qmd"><code id="code-44"><span class="tk-f">---</span>
-<span class="tk-k">title</span>: <span class="tk-s">"Sampling</span> <span class="tk-s">distributions"</span>
-<span class="tk-k">subtitle</span>: <span class="tk-s">"STAT</span> <span class="tk-s">101,</span> <span class="tk-s">week</span> <span class="tk-s">6"</span>
-<span class="tk-k">author</span>: <span class="tk-s">"Your</span> <span class="tk-s">Name"</span>
-<span class="tk-k">format</span>: <span class="l l-Scalar l-Scalar-Plain">revealjs</span>
-<span class="tk-f">---</span>
-</code></pre></section></div></li>
-<li><h2>Render</h2><p>Click <b>Render</b> in RStudio, or <b>Preview</b> in Positron. Or type this in a terminal.</p><div class="one"><section class="card codecard" aria-label="Terminal: preview the slides">
-<div class="cardhead"><span class="file">Terminal</span><button type="button" class="btn line small" data-copy="code-45">Copy</button></div>
-<pre class="code" tabindex="0" role="region" aria-label="Code: Terminal: preview the slides"><code id="code-45">quarto preview slides.qmd
-</code></pre></section></div><p style="margin-top:.75rem">A browser opens with your slides. It refreshes every time you save the file.</p></li>
+<li id="install-r"><h2>Install R</h2>
+<div class="prose"><ul>
+<li>Go to <a href="https://cran.r-project.org/">cran.r-project.org</a>.</li>
+<li><b>Windows:</b> click <b>Download R for Windows</b>, then <b>base</b>, then the download link at the top. Open the file and accept every default.</li>
+<li><b>Mac:</b> click <b>Download R for macOS</b>. Pick the file for your Mac's chip: <b>arm64</b> for Apple chips (M1 or newer) or <b>x86_64</b> for Intel. The Apple menu, <b>About This Mac</b>, tells you which you have. Open the file and accept every default.</li>
+</ul></div></li>
+
+<li id="install-rstudio"><h2>Install RStudio</h2>
+<div class="prose"><ul>
+<li>Go to <a href="https://posit.co/download/rstudio-desktop/">posit.co/download/rstudio-desktop</a> and download RStudio Desktop. It is free.</li>
+<li><b>Windows:</b> open the file and accept every default. <b>Mac:</b> open the file and drag RStudio into Applications.</li>
+<li>From now on, open <b>RStudio</b>, not R. RStudio uses R for you.</li>
+</ul></div>
+<figure class="shot"><img src="assets/setup/s00-panes.webp" width="1440" height="900" alt="RStudio with four panes: a file open at top left, the Console at bottom left, Environment at top right, and Files, Viewer and Presentation tabs at bottom right." loading="lazy"><figcaption>RStudio has four panes. Your file is at top left, the Console at bottom left, and the slides appear in the Presentation tab at bottom right.</figcaption></figure></li>
+
+<li id="check-quarto"><h2>Check that Quarto is there</h2>
+<div class="prose"><p>In RStudio, open the <b>Help</b> menu and choose <b>About RStudio</b>. The version list ends with Quarto. On a Mac, the menus sit in the bar at the top of the screen.</p></div>
+<figure class="shot"><img src="assets/setup/s01-about.webp" width="720" height="610" alt="The About RStudio window. The last part of the version line reads Quarto 1.10.19, outlined in orange." loading="lazy"><figcaption>RStudio 2026.11.1 comes with Quarto 1.10.19. Every example in this book was tested with it and with Quarto 1.11.9.</figcaption></figure>
+<div class="prose"><p>No Quarto in the list? Update RStudio, or install Quarto from <a href="https://quarto.org/docs/get-started/">quarto.org</a>.</p></div></li>
+
+<li id="packages"><h2>Install two R packages</h2>
+<div class="prose"><p>Only needed for slides that run R code. Click in the <b>Console</b>, paste this line, and press <kbd>Enter</kbd>. A few steps of this book use one more package; that step says which.</p></div>
+<div class="one"><div class="card codecard" role="group" aria-label="R console">
+<div class="cardhead"><span class="file">R console</span><button type="button" class="btn line small" data-copy="code-87">Copy</button></div>
+<pre class="code" tabindex="0" role="region" aria-label="Code: R console"><code id="code-87">install.packages(c(<span class="tk-s">"knitr"</span>, <span class="tk-s">"rmarkdown"</span>))
+</code></pre></div></div>
+<figure class="shot"><img src="assets/setup/s02-console.webp" width="780" height="370" alt="The RStudio Console with the line install.packages(c(&quot;knitr&quot;, &quot;rmarkdown&quot;)) typed at the prompt, outlined in orange." loading="lazy"><figcaption>Type or paste the line after the <code>&gt;</code> sign and press Enter.</figcaption></figure></li>
+
+<li id="project"><h2>Make a folder for your slides</h2>
+<div class="prose"><p>An RStudio project is a folder that RStudio remembers. Make it once and keep every deck in it.</p><ol>
+<li><b>File</b>, then <b>New Project…</b></li>
+<li><b>New Directory</b>, then <b>Quarto Project</b>.</li>
+<li>Type a folder name, such as <code>my-slides</code>. <b>Browse…</b> chooses where it goes, such as Documents.</li>
+<li>Leave <b>Use visual markdown editor</b> unticked. Click <b>Create Project</b>.</li>
+</ol></div>
+<div class="shots">
+<figure class="shot"><img src="assets/setup/s03-file-menu.webp" width="640" height="560" alt="The File menu open, with New Project outlined in orange." loading="lazy"><figcaption>File, New Project…</figcaption></figure>
+<figure class="shot"><img src="assets/setup/s04-new-directory.webp" width="840" height="640" alt="The New Project Wizard with New Directory outlined." loading="lazy"><figcaption>New Directory</figcaption></figure>
+<figure class="shot"><img src="assets/setup/s05-quarto-project.webp" width="840" height="640" alt="The list of project types with Quarto Project outlined." loading="lazy"><figcaption>Quarto Project</figcaption></figure>
+<figure class="shot"><img src="assets/setup/s06-project-form.webp" width="840" height="640" alt="The Create Quarto Project form: 1, the directory name my-slides; 2, Use visual markdown editor, unticked; 3, the Create Project button." loading="lazy"><figcaption>1 folder name, 2 visual editor unticked, 3 Create Project</figcaption></figure>
+</div></li>
+
+<li id="new-file"><h2>Make a slide file</h2>
+<div class="prose"><ol>
+<li><b>File</b>, then <b>New File</b>, then <b>Quarto Presentation…</b></li>
+<li>Type a title. Keep <b>Reveal JS</b>.</li>
+<li>Untick <b>Use visual markdown editor</b>. It starts ticked, and the visual editor can change code you paste.</li>
+<li>Click <b>Create Empty Document</b>. You get a file with only a header.</li>
+</ol></div>
+<div class="shots">
+<figure class="shot"><img src="assets/setup/s07-new-file.webp" width="820" height="560" alt="The File menu with 1, New File, and 2, Quarto Presentation, outlined." loading="lazy"><figcaption>File, New File, Quarto Presentation…</figcaption></figure>
+<figure class="shot"><img src="assets/setup/s08-new-presentation.webp" width="840" height="700" alt="The New Quarto Document window: 1, the title box; 2, Reveal JS selected; 3, Use visual markdown editor unticked; 4, the Create Empty Document button." loading="lazy"><figcaption>1 title, 2 Reveal JS, 3 visual editor unticked, 4 Create Empty Document</figcaption></figure>
+</div>
+<figure class="shot"><img src="assets/setup/s09-empty-document.webp" width="780" height="500" alt="A new file in RStudio with three header lines: title, format revealjs, and the dashes around them. The Source button is selected above the file." loading="lazy"><figcaption>The new file. <b>Source</b>, above the file, is selected. If you see <b>Visual</b> selected instead, click <b>Source</b>.</figcaption></figure></li>
+
+<li id="paste"><h2>Paste code from this book</h2>
+<div class="prose"><ol>
+<li>On any page of this book, press <b>Copy</b> on the code.</li>
+<li>Click in the RStudio file. Select everything (<kbd>Ctrl+A</kbd> on Windows, <kbd>Cmd+A</kbd> on a Mac) and paste (<kbd>Ctrl+V</kbd> on Windows, <kbd>Cmd+V</kbd> on a Mac).</li>
+<li>Save (<kbd>Ctrl+S</kbd> on Windows, <kbd>Cmd+S</kbd> on a Mac). Give the file a name ending in <code>.qmd</code>, such as <code>my-first-slides.qmd</code>.</li>
+</ol><p>Or press <b>Download</b> instead of Copy, move the file into your project folder, and open it from the <b>Files</b> tab.</p></div>
+<div class="shots">
+<figure class="shot"><img src="assets/setup/s10-pasted.webp" width="780" height="840" alt="The file after pasting: the header with title, format and setup lines, followed by the slides." loading="lazy"><figcaption>After pasting. The long header lines are the setup lines; leave them in.</figcaption></figure>
+<figure class="shot"><img src="assets/setup/s11-save.webp" width="840" height="700" alt="The Save File window: 1, the file name my-first-slides.qmd; 2, the Save button." loading="lazy"><figcaption>1 file name, 2 Save</figcaption></figure>
+</div></li>
+
+<li id="render"><h2>Render</h2>
+<div class="prose"><ol>
+<li>Once: click the small gear next to <b>Render</b> and choose <b>Preview in Viewer Pane</b>. This keeps the slides inside RStudio.</li>
+<li>Click <b>Render</b> (<kbd>Ctrl+Shift+K</kbd> on Windows, <kbd>Cmd+Shift+K</kbd> on a Mac). The slides appear in the <b>Presentation</b> tab.</li>
+<li>Click the slide, then use the arrow keys. Sliders work here.</li>
+</ol></div>
+<div class="shots">
+<figure class="shot"><img src="assets/setup/s12-gear.webp" width="780" height="500" alt="The gear menu next to Render, with Preview in Viewer Pane outlined." loading="lazy"><figcaption>The gear menu: Preview in Viewer Pane</figcaption></figure>
+<figure class="shot"><img src="assets/setup/s13-render.webp" width="780" height="500" alt="The toolbar above the file with the Render button outlined." loading="lazy"><figcaption>Render</figcaption></figure>
+</div>
+<figure class="shot"><img src="assets/setup/s14-viewer.webp" width="1440" height="900" alt="RStudio after Render. The Presentation tab at bottom right shows the title slide, and the Present button above it is outlined." loading="lazy"><figcaption>The slides appear in the Presentation tab. <b>Present</b> is outlined.</figcaption></figure>
+<figure class="shot"><img src="assets/setup/s15-slider.webp" width="660" height="540" alt="The Presentation tab showing a slide titled One slider. A slider for the sample size is set to 25, and the sentence below reads: with sigma 10 and n 25, the standard error is 2.00." loading="lazy"><figcaption>A working slider inside RStudio.</figcaption></figure></li>
+
+<li id="present"><h2>Present</h2>
+<div class="prose"><p>Click <b>Present</b> in the Presentation tab. The slides open in your web browser. Press <kbd>F</kbd> for full screen, <kbd>S</kbd> for speaker notes, and <kbd>Esc</kbd> to leave full screen. <a href="share.html">More on presenting</a>.</p></div></li>
+
+<li id="next-time"><h2>Next time</h2>
+<div class="prose"><p>Open RStudio and choose <b>File</b>, then <b>Recent Projects</b> (or <b>Open Project…</b>). Or double-click the <code>.Rproj</code> file in your folder. Then open your <code>.qmd</code> file from the <b>Files</b> tab, edit, save and Render.</p></div>
+<figure class="shot"><img src="assets/setup/s16-open-project.webp" width="640" height="560" alt="The File menu with 1, Open Project, and 2, Recent Projects, outlined." loading="lazy"><figcaption>1 Open Project…, 2 Recent Projects</figcaption></figure></li>
 </ol>
+
+<h2 id="starter">Or start from a ready folder</h2>
+<div class="prose"><p>The starter project has a project file, a first deck with a slider, and a theme. Unzip it, double-click <code>my-slides.Rproj</code>, open <code>my-first-slides.qmd</code>, and click Render. A README inside lists the same steps.</p></div>
+<p><a class="btn fill" href="files/starter-project.zip" download>Download the starter project (.zip)</a></p>
+
+<h2 id="trouble">If something goes wrong</h2>
+<div class="scroll"><table class="t"><thead><tr><th scope="col" style="width:38%">What you see</th><th scope="col">What to do</th></tr></thead><tbody>
+<tr><td>You double-clicked the <code>.html</code> file and a slide with a slider is blank or shows “This document uses OJS, which requires JavaScript features disabled when running in file://”.</td><td>Browsers block slider code in a file opened straight from your disk. Open the slides with Render or Present in RStudio, or put them on a website (<a href="share.html#web">how</a>). Slides without sliders open either way.</td></tr>
+<tr><td>The slides open, but the sliders never appear.</td><td>Connect to the internet. Sliders load small libraries from the web each time the deck opens.</td></tr>
+<tr><td>Pasted code looks different, or the file looks like a word processor.</td><td>You are in the Visual editor. Click <b>Source</b> above the file, select everything, and paste again.</td></tr>
+<tr><td>“there is no package called ‘knitr’” or ‘rmarkdown’.</td><td>Run the install line from <a href="#packages">step 4</a>.</td></tr>
+<tr><td>The slides open in a separate window.</td><td>That is <b>Preview in Window</b>. It works too. To keep slides inside RStudio, choose <b>Preview in Viewer Pane</b> in the gear menu.</td></tr>
+<tr><td>Render does nothing, or “quarto not found”.</td><td>Update RStudio, or install Quarto from <a href="https://quarto.org/docs/get-started/">quarto.org</a>, then restart RStudio.</td></tr>
+<tr><td>An error names a line of your file.</td><td>Compare that line with the code on this site. A missing comma, bracket or backtick is the usual cause. Copy the whole example again if in doubt.</td></tr>
+</tbody></table></div>
+<p class="note">Screenshots: RStudio 2026.11.1 with R 4.6.2, taken in the browser edition (RStudio Server). The desktop app has the same menus and buttons.</p>
 <h2>Coming from R Markdown?</h2>
 <div class="scroll"><table class="t"><thead><tr><th scope="col">R Markdown</th><th scope="col">Quarto</th></tr></thead><tbody>
 <tr><td><code>slides.Rmd</code></td><td><code>slides.qmd</code></td></tr>
@@ -57,13 +139,12 @@
 <tr><td><code>```{r, echo=FALSE}</code></td><td><code>#| echo: false</code> on the first line of the chunk. The old form still works.</td></tr>
 <tr><td>Knit</td><td>Render</td></tr>
 </tbody></table></div>
-<p class="note">Prefer to start from a finished file? <a href="files/starter.zip" download>Download the starter deck</a>. It has a theme, a slide with math, and a slide with a slider.</p>
-<nav class="pager" aria-label="Previous and next page"><a class="prev" href="index.html"><small>Previous</small><b>Overview</b></a><a class="next" href="01-title.html"><small>Next</small><b>A title slide</b></a></nav>
+<nav class="pager" aria-label="Previous and next page"><a class="prev" href="index.html"><small>Previous</small><b>Overview</b></a><a class="next" href="other-ways.html"><small>Next</small><b>Other ways to make slides</b></a></nav>
 </main>
 </div>
 <footer>
 <p>Made by <a href="https://www.yatawara.com/">Anjana Yatawara</a>, California State University, Bakersfield.</p>
-<p>Every example on this site was rendered with Quarto 1.11 and R 4.3, opened in a browser, and tested.</p>
+<p>Every example was rendered with Quarto 1.11.9 and with Quarto 1.10.19, the version inside RStudio 2026.11, and tested in Chrome. The numbers the slides show were checked against R 4.6.2.</p>
 </footer>
 <div id="live" class="sr" aria-live="polite"></div>
 <script src="assets/book.js"></script>

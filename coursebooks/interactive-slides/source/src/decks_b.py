@@ -168,10 +168,10 @@ means = {
 ```{ojs}
 Plot.plot({
   width: 950, height: 330, style: {fontSize: "18px"},
-  x: {domain: [0, 3], label: "Sample mean"}, y: {label: "Count"},
+  x: {domain: [0, 4], label: "Sample mean"}, y: {label: "Count"},
   ariaLabel: `Histogram of ${reps} sample means for samples of size ${n}`,
   marks: [
-    Plot.rectY(means, Plot.binX({y: "count"}, {x: d => d, thresholds: d3.range(0, 3.01, 0.05), fill: "#1a73e8"})),
+    Plot.rectY(means, Plot.binX({y: "count"}, {x: d => d, thresholds: d3.range(0, 4.01, 0.05), fill: "#1a73e8"})),
     Plot.ruleY([0])
   ]
 })
@@ -188,7 +188,7 @@ deck('14-play', 'Play and pause', r'''
 ## The law of large numbers
 
 ```{ojs}
-viewof play = Inputs.toggle({label: "Play"})
+viewof play = Inputs.button([["Play", () => true], ["Pause", () => false]], {value: false, label: "Coin flips"})
 viewof again = Inputs.button("Start again")
 mutable flips = []
 ```
@@ -221,11 +221,13 @@ Plot.plot({
 })
 ```
 
+::: {aria-live="polite"}
 Flips: ${flips.length}. Proportion of heads: **${flips.length ? d3.mean(flips).toFixed(3) : "none yet"}**
+:::
 ''', head=L('The law of large numbers'), deck_title='The law of large numbers',
-  say='A switch starts a loop. The loop adds one flip, waits, and repeats.',
-  new=[('Inputs.toggle({label: "Play"})', 'An on and off switch.'), ('mutable flips = []', 'A value that other chunks are allowed to change.'), ('while (play) { ... yield; }', 'A loop that runs while the switch is on.'), ('await Promises.delay(40)', 'Wait 40 milliseconds between steps.')],
-  note='Motion stops when the switch is off, and it never starts on its own. That matters for accessibility.')
+  say='Press Play to start a loop. The loop adds one flip, waits, and repeats until you press Pause.',
+  new=[('Inputs.button([["Play", () => true], ["Pause", () => false]])', 'Two buttons that set one value: <code>true</code> or <code>false</code>.'), ('mutable flips = []', 'A value that other chunks are allowed to change.'), ('while (play) { ... yield; }', 'A loop that runs while <code>play</code> is <code>true</code>.'), ('await Promises.delay(40)', 'Wait 40 milliseconds between steps.')],
+  note='Nothing moves until someone presses Play, and Pause stops it. Accessibility rules require a way to pause anything that moves.')
 
 deck('15-link', 'Two views, one control', r'''
 ## Density and cumulative probability
@@ -317,16 +319,16 @@ What is the standard error of the mean?
 
 ```{ojs}
 viewof guess = Inputs.text({label: "Your answer", placeholder: "Type a number"})
-viewof show = Inputs.toggle({label: "Show the answer"})
+viewof show = Inputs.button([["Show the answer", () => true], ["Hide it", () => false]], {value: false})
 ```
 
 ```{ojs}
 feedback = Number(guess) === 2 ? "Correct." : "Divide σ by the square root of n: 16 / 8 = 2."
-md`${show ? "**The answer is 2.** " + feedback : "Type an answer first. Then switch on the answer."}`
+md`${show ? "**The answer is 2.** " + feedback : "Type an answer first. Then press Show the answer."}`
 ```
 ''', head=L('Check your understanding'), deck_title='Check your understanding',
-  say='Ask before you tell. The answer stays hidden until you switch it on.',
-  new=[('Inputs.text(...)', 'A box to type in.'), ('Number(guess)', 'Turn what was typed into a number, like <code>as.numeric</code>.'), ('test ? a : b', 'Like <code>ifelse(test, a, b)</code>.')])
+  say='Ask before you tell. The answer stays hidden until someone presses Show the answer.',
+  new=[('Inputs.text(...)', 'A box to type in.'), ('Inputs.button([["Show the answer", () => true], ["Hide it", () => false]], ...)', 'Two buttons that set one value: <code>true</code> or <code>false</code>.'), ('Number(guess)', 'Turn what was typed into a number, like <code>as.numeric</code>.'), ('test ? a : b', 'Like <code>ifelse(test, a, b)</code>.')])
 
 deck('18-steps', 'Step through an algorithm', r'''
 ## Newton's method finds the maximum
@@ -339,7 +341,7 @@ viewof k = Inputs.button(
 ```
 
 ```{ojs}
-S = 30    // sum of 10 Poisson counts
+S = 30    // 10 Poisson counts that add up to 30
 m = 10    // number of counts
 loglik = lam => S * Math.log(lam) - m * lam
 path = {
@@ -355,7 +357,7 @@ path = {
 ```{ojs}
 Plot.plot({
   width: 950, height: 340, style: {fontSize: "18px"},
-  x: {label: "λ", domain: [0.5, 5]}, y: {label: "Log-likelihood"},
+  x: {label: "λ", domain: [0.5, 5]}, y: {label: "Log-likelihood (up to a constant)"},
   ariaLabel: `Poisson log-likelihood curve with ${k} Newton steps marked`,
   marks: [
     Plot.line(d3.range(0.5, 5.01, 0.02), {x: d => d, y: loglik, stroke: "#1a73e8", strokeWidth: 3}),
